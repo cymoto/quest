@@ -39,8 +39,10 @@ public partial class ClassCard : PanelContainer
         _style = QuestTheme.Box(Ui.Panel, Ui.AccentDim, padX: 4, padY: 4);
         AddThemeStyleboxOverride("panel", _style);
         var box = new VBoxContainer();
+        // "separation" is the gap between a container's children; 1 pixel keeps the tallest card on screen.
+        box.AddThemeConstantOverride("separation", 1);
         AddChild(box);
-        box.AddChild(Ui.Label(HeroClasses.DisplayName(ClassKey), Ui.Large, Ui.Accent));
+        box.AddChild(TitleRow());
         box.AddChild(SpriteBox());
         box.AddChild(Ui.Label(StatText(), Ui.Small, Ui.Dim));
         foreach (var line in ClassInfo.AbilityLines(ClassKey)) box.AddChild(Wrapped(line));
@@ -53,6 +55,36 @@ public partial class ClassCard : PanelContainer
         // A PanelContainer draws no focus outline of its own, so the card lights its border itself.
         FocusEntered += () => SetFocused(true);
         FocusExited += () => SetFocused(false);
+    }
+
+    /// <summary>The hero's framed portrait with the class name beside it.</summary>
+    private Control TitleRow()
+    {
+        // An HBoxContainer lays its children out left to right; Alignment centres them vertically in the row.
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Begin };
+        row.AddThemeConstantOverride("separation", 4);
+        row.AddChild(PortraitBox());
+        var name = Ui.Label(HeroClasses.DisplayName(ClassKey), Ui.Large, Ui.Accent);
+        name.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(name);
+        return row;
+    }
+
+    private Control PortraitBox()
+    {
+        // A TextureRect is a Control that shows a texture. ExpandMode.IgnoreSize lets us set its size freely,
+        // and StretchMode.Scale stretches the 12x12 face to fill it: exactly 2x, so the pixels stay square.
+        var face = new TextureRect
+        {
+            Texture = HeroPortrait.Texture(ClassKey),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            CustomMinimumSize = new Vector2(HeroPortrait.CropSize * HeroPortrait.Scale, HeroPortrait.CropSize * HeroPortrait.Scale),
+        };
+        var frame = new PanelContainer();
+        frame.AddThemeStyleboxOverride("panel", QuestTheme.Box(Ui.Background, Ui.AccentDim, padX: 1, padY: 1));
+        frame.AddChild(face);
+        return frame;
     }
 
     private Control SpriteBox()

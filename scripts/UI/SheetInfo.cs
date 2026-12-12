@@ -19,6 +19,7 @@ public sealed class SheetInfo
     public Vector2 Feet;
     /// <summary>Godot's container of named animations (each a list of frames with timings) for an AnimatedSprite2D.</summary>
     public SpriteFrames Frames;
+    public Texture2D Sheet1x;
     public Texture2D Sheet3x;
     public readonly Dictionary<string, Vector2> Anchors = new();
     public readonly List<string> AnimationNames = new();

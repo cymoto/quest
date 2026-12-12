@@ -4,8 +4,9 @@ using Quest.Combat;
 namespace Quest.UI.Combat.Hud;
 
 /// <summary>
-/// The strip along the top of the combat screen: one framed box per hero with name, HP and shield bars,
-/// the class's own meter (faith, cannon) or status, and two pips showing whether skill and ult are ready.
+/// The strip along the top of the combat screen: one framed box per hero with their portrait, name, HP and
+/// shield bars, the class's own meter (faith, cannon) or status, and two pips showing whether skill and ult
+/// are ready.
 /// These are static drawing helpers called from CombatHud._Draw with the HUD node as the canvas.
 /// </summary>
 public static class PartyFrames
@@ -14,7 +15,9 @@ public static class PartyFrames
     public const float Height = 35;
     private const float Width = 117;
     private const float Gap = 2;
-    private const float BarWidth = 62;
+    private const float BarWidth = 48;
+    // Everything but the portrait starts this far in from the frame's left edge.
+    private const float TextLeft = HeroPortrait.BoxSize + 6;
 
     public static void Draw(CanvasItem ci, CombatSnapshot snapshot, int localPlayer)
     {
@@ -26,12 +29,17 @@ public static class PartyFrames
 
     private static void DrawFrame(CanvasItem ci, HeroState hero, Rect2 rect, bool isLocal)
     {
-        Ui.DrawPanel(ci, rect, isLocal ? Ui.Accent : Ui.AccentDim);
-        var at = rect.Position + new Vector2(4, 0);
-        DrawNameLine(ci, hero, at, rect.Size.X - 8, isLocal);
+        var frame = isLocal ? Ui.Accent : Ui.AccentDim;
+        Ui.DrawPanel(ci, rect, frame);
+        float portraitTop = (Height - HeroPortrait.BoxSize) / 2;
+        HeroPortrait.Draw(ci, hero.ClassKey, rect.Position + new Vector2(3, portraitTop), frame, hero.Down);
+        var at = rect.Position + new Vector2(TextLeft, 0);
+        // The ready pips sit at the right end of the name line, so the bars below get the full width.
+        float pipsWidth = 20;
+        DrawNameLine(ci, hero, at, rect.Size.X - TextLeft - 4 - pipsWidth, isLocal);
         DrawHpAndShield(ci, hero, at + new Vector2(0, 11));
         DrawClassLine(ci, hero, at + new Vector2(0, 23));
-        DrawReadyPips(ci, hero, rect.End + new Vector2(-4, -Height + 13));
+        DrawReadyPips(ci, hero, new Vector2(rect.End.X - 4, rect.Position.Y + 3));
     }
 
     private static void DrawNameLine(CanvasItem ci, HeroState hero, Vector2 at, float width, bool isLocal)
@@ -56,7 +64,7 @@ public static class PartyFrames
     {
         if (hero.Faith != null && !hero.Down)
         {
-            Bars.DrawWithText(ci, topLeft, BarWidth, 3, hero.Faith.Value / hero.FaithMax, Ui.Gold, $"Faith {hero.Faith:0}", Ui.Gold);
+            Bars.DrawWithText(ci, topLeft, BarWidth - 8, 3, hero.Faith.Value / hero.FaithMax, Ui.Gold, $"Faith {hero.Faith:0}", Ui.Gold);
             return;
         }
         string status = HudText.Status(hero);
