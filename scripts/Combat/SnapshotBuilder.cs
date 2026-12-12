@@ -48,6 +48,7 @@ public static class SnapshotBuilder
         DrawScale = e.Type.DrawScale, IsBoss = e.IsBoss, Row = e.Pos.Row, Col = e.Pos.Col, Facing = e.Facing,
         Hp = e.Hp, MaxHp = e.MaxHp, Shield = e.Shield, MaxShield = e.MaxShield, Frozen = e.Frozen,
         Slowed = e.SpeedFactor < 1, Aiming = e.Timer(EnemyTimers.Aim) > 0, Buffed = e.Buffed, Carried = e.Carried,
+        Pose = e.Type.Pose(e),
     };
 
     private static ShotState Shot(Projectile p) => new()

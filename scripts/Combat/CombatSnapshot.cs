@@ -86,6 +86,8 @@ public sealed class EnemyState
     /// <summary>True while a necromancer's aura buffs this enemy.</summary>
     public bool Buffed { get; set; }
     public bool Carried { get; set; }
+    /// <summary>A special look from its type ("leap", "faded", "burrowed", "fuse"), or null.</summary>
+    public string Pose { get; set; }
 }
 
 public sealed class ShotState

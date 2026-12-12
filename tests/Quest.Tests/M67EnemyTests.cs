@@ -63,3 +63,66 @@ public class ArmoredSkeletonTests
         Assert.Null(armored.Type.Tint);
     }
 }
+
+/// <summary>The bone hound's leap (PLAN.md section 6.2, M6.7).</summary>
+public class BoneHoundTests
+{
+    private static (CombatSim Sim, HeroUnit Elf, EnemyUnit Hound) HoundBehindElf(int houndCol = 5)
+    {
+        var sim = CombatTestKit.Solo("elf", 2, houndCol - 1);
+        return (sim, sim.OnlyHero(), sim.Spawn("bone_hound", 2, houndCol));
+    }
+
+    [Fact]
+    public void A_bone_hound_leaps_over_the_hero_in_front_and_lands_facing_back()
+    {
+        var (sim, elf, hound) = HoundBehindElf();
+        sim.Run(hound.StepInterval + 0.01);
+        Assert.Equal(new GridPos(2, 3), hound.Pos);
+        Assert.Equal(Facing.Right, hound.Facing);
+        Assert.Equal(elf.MaxHp, elf.Hp, 6);
+        sim.Run(hound.StepInterval);
+        Assert.True(elf.Hp < elf.MaxHp); // it bites on its next step
+    }
+
+    [Fact]
+    public void A_bone_hound_leaps_only_once()
+    {
+        var (sim, elf, hound) = HoundBehindElf();
+        sim.Run(hound.StepInterval + 0.01); // leaps to column 3, facing the elf with column 5 free behind her
+        sim.Run(hound.StepInterval);
+        Assert.Equal(new GridPos(2, 3), hound.Pos);
+        Assert.True(elf.Hp < elf.MaxHp);
+    }
+
+    [Fact]
+    public void A_bone_hound_does_not_leap_when_the_square_behind_the_hero_is_taken()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 2, 4), ("pirate", 2, 3));
+        var hound = sim.Spawn("bone_hound", 2, 5);
+        sim.Run(hound.StepInterval + 0.01);
+        Assert.Equal(new GridPos(2, 5), hound.Pos);
+        Assert.True(sim.Heroes[0].Hp < sim.Heroes[0].MaxHp);
+    }
+
+    [Fact]
+    public void A_bone_hound_does_not_leap_off_the_grid()
+    {
+        var (sim, elf, hound) = HoundBehindElf(houndCol: 1);
+        sim.Run(hound.StepInterval + 0.01);
+        Assert.Equal(new GridPos(2, 1), hound.Pos);
+        Assert.True(elf.Hp < elf.MaxHp);
+    }
+
+    [Fact]
+    public void A_bone_hound_in_mid_leap_cannot_be_hit()
+    {
+        var (sim, _, hound) = HoundBehindElf();
+        sim.Run(hound.StepInterval + 0.01);
+        sim.DamageEnemy(hound, 10, null);
+        Assert.Equal(hound.MaxHp, hound.Hp, 6);
+        sim.Run(sim.Tuning.Num("enemies.bone_hound.airTime"));
+        sim.DamageEnemy(hound, 10, null);
+        Assert.Equal(hound.MaxHp - 10, hound.Hp, 6);
+    }
+}

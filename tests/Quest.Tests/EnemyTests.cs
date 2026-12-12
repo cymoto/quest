@@ -189,7 +189,6 @@ public class BossTests
 public class PlaceholderEnemyTests
 {
     [Theory]
-    [InlineData("bone_hound", 25)]
     [InlineData("wyrm", 40)]
     public void Planned_and_unknown_enemies_spawn_as_tinted_skeletons(string type, double hp)
     {

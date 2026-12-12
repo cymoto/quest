@@ -32,6 +32,12 @@ public abstract class EnemyType
     /// <summary>The damage a hit really does after the enemy's own defences (armor); 0 means it is immune.</summary>
     public virtual double DamageTaken(EnemyUnit enemy, double damage, DamageKind kind, CombatSim sim) => damage;
 
+    /// <summary>
+    /// A special look the screen should show right now ("leap", "faded", "burrowed", "fuse"), or null for the usual
+    /// walk. The screen plays the animation of that name when the sheet has one.
+    /// </summary>
+    public virtual string Pose(EnemyUnit enemy) => null;
+
     /// <summary>The numbers this type spawns with.</summary>
     public abstract EnemyStats Stats(CombatSim sim);
 

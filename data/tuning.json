@@ -178,6 +178,7 @@
       "speed": 2,
       "reach": 1,
       "leapsPerLife": 1,
+      "airTime": 0.25,
       "_guess": "PLAN 6.2: once per life, leaps over the standing hero in front if the square behind that hero is free, lands facing back and bites from behind."
     },
     "rock_troll": {

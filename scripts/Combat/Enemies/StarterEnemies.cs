@@ -25,6 +25,6 @@ public static class StarterEnemies
         registry.Register(new NecromancerType());
         registry.Register(new BossType(tuning.Num("enemies.boss.drawScale")));
         registry.Register(new ArmoredType());
-        registry.Register(new PlaceholderType("bone_hound", tuning.Has("enemies.bone_hound.hp")));
+        registry.Register(new HoundType());
     }
 }
