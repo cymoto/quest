@@ -9,6 +9,7 @@ Story events are plain JSON. A file holds a list of events. The starter events a
   "id": "stranger",
   "title": "A wounded stranger",
   "mood": "forest",
+  "image": "stranger",
   "text": "A man lies by the road to {place}, clutching his side.",
   "choices": [
     { "label": "Help him", "tags": ["mercy"],
@@ -40,12 +41,17 @@ Story events are plain JSON. A file holds a list of events. The starter events a
 | `id` | Optional unique name. |
 | `title`, `text` | Required. |
 | `mood` | Background: `day`, `dusk`, `night`, `forest`, `crypt`. |
+| `image` | Optional picture shown above the event's text: the file name, without `.png`, of a scene in `assets/story/scenes/`. A missing or unknown name just shows no picture. |
 | `requires` | Optional condition. The event only appears in runs where it is true, e.g. `"cleric"`. |
 | `choices` | 1 to 4 choices. |
 
 Choice fields: `label` (required), `tags` (optional labels, not used by the game), `requires` (choice hidden unless true), `chosen`, `outvoted`.
 
 Text placeholders: `{place}`, `{villain}`, `{voters}` (e.g. "Elf and Pirate"), `{voter}` (first voter).
+
+## Event pictures
+
+Each starter event has a small pixel art scene in `assets/story/scenes/<image>.png`, 96 by 54 pixels, in the same palette and outline style as the sprites. The story screen shows it above the text, scaled up in whole steps with Nearest filtering so it stays crisp. To add one, draw a 96 by 54 PNG, save it there and set `image` to its file name. `assets/story/scenes_preview.png` shows all of them on one sheet.
 
 ## Effects
 
@@ -62,7 +68,7 @@ Text placeholders: `{place}`, `{villain}`, `{voters}` (e.g. "Elf and Pirate"), `
 | `{"say":"text"}` | Narration (same as a plain string). |
 | `{"if":cond,"then":[...],"else":[...]}` | Run one list or the other. Can nest. |
 
-Known enemy types: `skeleton`, `skeleton_archer`, `spearman`, plus `armored_skeleton` and `bone_hound` (planned, no art or combat rules yet). An unknown name still loads and shows by name, so writers can reference enemies before they exist.
+Known enemy types: `skeleton`, `skeleton_archer`, `spearman`, `rock_troll`, `club_troll`, `ice_wizard`, `necromancer`, plus `armored_skeleton` and `bone_hound` (planned, no art or combat rules yet). An unknown name still loads and shows by name, so writers can reference enemies before they exist.
 
 Adding a new kind of effect is one new handler keyed by its name; the format doesn't change.
 

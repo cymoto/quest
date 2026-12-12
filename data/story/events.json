@@ -4,6 +4,7 @@
       "id": "shrine",
       "title": "Wayside shrine",
       "mood": "day",
+      "image": "shrine",
       "text": "A moss-covered shrine stands where three roads meet. Its offering bowl is full of old coins, and nobody is watching.",
       "choices": [
         {
@@ -77,6 +78,7 @@
       "id": "ferry",
       "title": "The ferryman",
       "mood": "dusk",
+      "image": "ferry",
       "text": "A grey river blocks the road to {place}. An old ferryman wants a silver piece from each of you before he will cast off.",
       "choices": [
         {
@@ -142,6 +144,7 @@
       "id": "stranger",
       "title": "Wounded stranger",
       "mood": "day",
+      "image": "stranger",
       "text": "A man in a torn cloak lies against a milestone, clutching his side. He says skeletons took his cart an hour ago.",
       "choices": [
         {
@@ -224,6 +227,7 @@
       "id": "bridge",
       "title": "Bridge of bones",
       "mood": "dusk",
+      "image": "bridge",
       "text": "The only bridge over the chasm is built from ribs and thigh bones lashed together with old rope. It creaks in the wind.",
       "choices": [
         {
@@ -290,6 +294,7 @@
       "id": "tavern",
       "title": "The Last Lantern",
       "mood": "night",
+      "image": "tavern",
       "text": "A tavern sits at the edge of {place}, its windows bright. Sailors are dicing in the corner and the stew smells good.",
       "choices": [
         {
@@ -376,6 +381,7 @@
       "id": "crypt",
       "title": "Sealed crypt",
       "mood": "crypt",
+      "image": "crypt",
       "text": "Stairs lead down to a crypt door sealed with a holy sigil. Something on the other side is scratching.",
       "choices": [
         {
@@ -450,6 +456,7 @@
       "id": "orchard",
       "title": "Glowing orchard",
       "mood": "forest",
+      "image": "orchard",
       "text": "Every apple in this orchard glows a soft green. The trees are planted in perfect rows over what looks like old graves.",
       "choices": [
         {
@@ -522,6 +529,7 @@
       "id": "merchant",
       "title": "Stuck cart",
       "mood": "day",
+      "image": "merchant",
       "text": "A merchant's cart is stuck to the axles in mud. The merchant waves you over, sweating.",
       "choices": [
         {
@@ -600,6 +608,7 @@
       "id": "fog",
       "title": "Fog bank",
       "mood": "night",
+      "image": "fog",
       "text": "A cold fog rolls off the marsh and swallows the road. Somewhere inside it, bones are clicking.",
       "choices": [
         {
@@ -663,6 +672,7 @@
       "id": "herald",
       "title": "Skeleton herald",
       "mood": "dusk",
+      "image": "herald",
       "text": "A skeleton in a rotted tabard steps into the road and unrolls a scroll. {villain} challenges you to come and fight.",
       "choices": [
         {
@@ -729,6 +739,7 @@
       "id": "cove",
       "title": "Smugglers' cove",
       "mood": "night",
+      "image": "cove",
       "text": "Lanterns bob in a hidden cove below the cliffs. Smugglers are unloading crates in the dark.",
       "choices": [
         {
@@ -795,6 +806,7 @@
       "id": "chapel",
       "title": "Ruined chapel",
       "mood": "crypt",
+      "image": "chapel",
       "text": "Half the chapel roof has fallen in. The altar is still standing and a reliquary glints on top of it.",
       "choices": [
         {
@@ -862,6 +874,7 @@
       "id": "wolves",
       "title": "Hungry wolves",
       "mood": "forest",
+      "image": "wolves",
       "text": "A pack of thin grey wolves blocks the forest path. They are not attacking yet, but they are very interested in your packs.",
       "choices": [
         {
@@ -924,6 +937,7 @@
       "id": "coin",
       "title": "Cursed coin",
       "mood": "dusk",
+      "image": "coin",
       "text": "A gold coin lies in the middle of the road, perfectly clean. The grass around it is dead in a neat circle.",
       "choices": [
         {
@@ -990,6 +1004,7 @@
       "id": "bell",
       "title": "Bell tower",
       "mood": "day",
+      "image": "bell",
       "text": "An abandoned bell tower overlooks the valley toward {place}. The bell rope is still there.",
       "choices": [
         {
@@ -1060,6 +1075,7 @@
       "id": "gravedigger",
       "title": "The gravedigger",
       "mood": "night",
+      "image": "gravedigger",
       "text": "An old gravedigger is filling in fresh graves by lantern light. He says they keep climbing back out.",
       "choices": [
         {
@@ -1124,6 +1140,7 @@
       "id": "caravan",
       "title": "Bone caravan",
       "mood": "dusk",
+      "image": "caravan",
       "text": "A wagon rolls toward {place}, stacked with cages of rattling bones. A hooded driver hums to himself.",
       "choices": [
         {
@@ -1205,6 +1222,7 @@
       "id": "mine",
       "title": "Collapsed mine",
       "mood": "crypt",
+      "image": "mine",
       "text": "The entrance to an old mine has caved in. A single beam holds up the rubble, and someone is knocking from the other side.",
       "choices": [
         {
@@ -1287,6 +1305,7 @@
       "id": "pitfighter",
       "title": "The pit fighter",
       "mood": "day",
+      "image": "pitfighter",
       "text": "A huge pit fighter blocks the bridge into {place} and bellows for your strongest to come and wrestle.",
       "choices": [
         {
@@ -1354,6 +1373,1698 @@
           ],
           "outvoted": [
             "{voter} pats the cannon meaningfully."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troll_toll",
+      "title": "Troll at the toll bridge",
+      "mood": "dusk",
+      "image": "troll_toll",
+      "text": "A grey troll the size of a cottage sits on the only bridge to {place}, juggling boulders. He wants something to eat before anyone crosses.",
+      "choices": [
+        {
+          "label": "Hand over your rations",
+          "tags": [
+            "cautious",
+            "mercy"
+          ],
+          "chosen": [
+            "He eats everything, sack and all, and waves you across. Empty stomachs make for slow feet.",
+            {
+              "stat": "AGI",
+              "add": -1,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voters} kept a heel of bread hidden and share it later.",
+            {
+              "heal": 8,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Knock him off the bridge",
+          "tags": [
+            "brave",
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "share": 0.75
+              },
+              "then": [
+                "Everyone hits him at once. The troll topples into the river with an enormous splash.",
+                {
+                  "stat": "STR",
+                  "add": 2,
+                  "to": "voters"
+                }
+              ],
+              "else": [
+                "{voters} charge alone. The troll shrugs them off, hurls a rock, and stomps after you toward the next fight.",
+                {
+                  "hurt": 10,
+                  "to": "voters"
+                },
+                {
+                  "spawn": "rock_troll",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} glare at the troll the whole way across. He glares back."
+          ]
+        },
+        {
+          "label": "Ask him a riddle",
+          "tags": [
+            "sneaky",
+            "nature"
+          ],
+          "requires": "elf",
+          "chosen": [
+            "The elf asks a riddle with no answer. The troll is still thinking when you reach the far side.",
+            {
+              "fight": "headstart"
+            },
+            {
+              "stat": "AGI",
+              "add": 2,
+              "to": "elf"
+            }
+          ],
+          "outvoted": [
+            "The elf mutters the riddle anyway. The troll scratches his head for an hour."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frozen_lake",
+      "title": "The frozen lake",
+      "mood": "night",
+      "image": "frozen_lake",
+      "text": "A lake has frozen solid in the middle of summer. Under the ice, a skeleton in a blue robe stares up at you, still holding a crystal staff.",
+      "choices": [
+        {
+          "label": "Cross the ice",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "chance": 0.5
+              },
+              "then": [
+                "The ice holds. You cross in silence and save half a day.",
+                {
+                  "fight": "headstart"
+                }
+              ],
+              "else": [
+                "The ice cracks under {voter}. As you haul them out, the blue skeleton's eyes light up.",
+                {
+                  "hurt": 12,
+                  "to": "random_voter"
+                },
+                {
+                  "spawn": "ice_wizard",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} test every step with a spear butt and slow everyone down a little."
+          ]
+        },
+        {
+          "label": "Walk the long way around",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "The shoreline path is muddy and slow, and {villain} hears you are coming.",
+            {
+              "boss": 5
+            }
+          ],
+          "outvoted": [
+            "{voters} grumble about cold feet the whole way."
+          ]
+        },
+        {
+          "label": "Break the wizard out and smash him",
+          "tags": [
+            "brave",
+            "holy"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "votes": 2
+              },
+              "then": [
+                "Two blows crack the ice, a third cracks the skull. The staff shatters into harmless snow.",
+                {
+                  "remove": "ice_wizard",
+                  "count": 2
+                },
+                {
+                  "stat": "STR",
+                  "add": 1,
+                  "to": "voters"
+                }
+              ],
+              "else": [
+                "{voter} chips at the ice alone until their fingers go numb.",
+                {
+                  "stat": "AGI",
+                  "add": -1,
+                  "to": "voters"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} spit on the ice for luck as you leave."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "candle_circle",
+      "title": "Circle of candles",
+      "mood": "crypt",
+      "image": "candle_circle",
+      "text": "In a burial vault, a hooded skeleton stands inside a ring of green candles, chanting. The bones on the floor around it are starting to twitch.",
+      "choices": [
+        {
+          "label": "Charge the circle",
+          "tags": [
+            "brave",
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "votes": 3
+              },
+              "then": [
+                "You break the ring before the chant ends. The twitching bones go still for good.",
+                {
+                  "remove": "skeleton",
+                  "count": 2
+                },
+                {
+                  "stat": "STR",
+                  "add": 2,
+                  "to": "voters"
+                }
+              ],
+              "else": [
+                "{voters} reach the circle too late. The necromancer finishes its chant and slips away into the dark.",
+                {
+                  "spawn": "necromancer",
+                  "count": 1
+                },
+                {
+                  "spawn": "skeleton",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} hang back by the door, ready to run."
+          ]
+        },
+        {
+          "label": "Snuff the candles from the shadows",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            "One by one the candles go out. The chant falters and the risen dead shuffle aimlessly.",
+            {
+              "remove": "skeleton",
+              "count": 1
+            },
+            {
+              "fight": "slow"
+            }
+          ],
+          "outvoted": [
+            "{voters} pinch out a candle on the way past. It still counts.",
+            {
+              "ready": "skill",
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Consecrate the circle",
+          "tags": [
+            "holy"
+          ],
+          "requires": "cleric",
+          "chosen": [
+            "The Cleric pours holy water into the ring. The necromancer crumbles mid-word.",
+            {
+              "remove": "skeleton",
+              "count": 2
+            },
+            {
+              "stat": "FAI",
+              "add": 2,
+              "to": "cleric"
+            }
+          ],
+          "outvoted": [
+            "The Cleric says a quiet prayer for whoever is buried here.",
+            {
+              "heal": 5,
+              "to": "party"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spear_wall",
+      "title": "Wall of spears",
+      "mood": "day",
+      "image": "spear_wall",
+      "text": "A line of skeleton spearmen has locked shields across the pass to {place}. They haven't seen you yet.",
+      "choices": [
+        {
+          "label": "Smash through the shields",
+          "tags": [
+            "brave",
+            "honor"
+          ],
+          "chosen": [
+            "It's a brutal shove, but the line breaks and scatters into the rocks.",
+            {
+              "hurt": 8,
+              "to": "party"
+            },
+            {
+              "stat": "DEF",
+              "add": 2,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} take the brunt of the spears covering the others.",
+            {
+              "hurt": 5,
+              "to": "voters"
+            },
+            {
+              "stat": "DEF",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Climb the ridge around them",
+          "tags": [
+            "sneaky",
+            "nature"
+          ],
+          "chosen": [
+            "You pass above the spearmen unseen, but they march on behind you.",
+            {
+              "spawn": "spearman",
+              "count": 2
+            },
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voters} scout the ridge and come back with sharper eyes.",
+            {
+              "stat": "AGI",
+              "add": 2,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Fire the cannon into the line",
+          "tags": [
+            "bold"
+          ],
+          "requires": "pirate",
+          "chosen": [
+            "One cannonball, a lot of flying shields. The pass is clear.",
+            {
+              "stat": "STR",
+              "add": 2,
+              "to": "pirate"
+            }
+          ],
+          "outvoted": [
+            "The pirate sulks with an unlit fuse."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "watchtower",
+      "title": "Archers' watchtower",
+      "mood": "dusk",
+      "image": "watchtower",
+      "text": "A crumbling watchtower overlooks the road. Bony archers line the top, waiting for something to walk into range.",
+      "choices": [
+        {
+          "label": "Sneak past in the long grass",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "share": 0.75
+              },
+              "then": [
+                "Everyone keeps low. Not a single arrow flies.",
+                {
+                  "fight": "headstart"
+                }
+              ],
+              "else": [
+                "Someone stands up too early. The archers follow you at a distance.",
+                {
+                  "spawn": "skeleton_archer",
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} wanted to run for it. They still do."
+          ]
+        },
+        {
+          "label": "Set the tower on fire",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "The old timbers go up fast. Burning arrows rain down as it collapses.",
+            {
+              "hurt": 6,
+              "to": "random"
+            },
+            {
+              "remove": "skeleton_archer",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voters} warm their hands on the embers you leave behind.",
+            {
+              "heal": 4,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Outshoot them",
+          "tags": [
+            "nature",
+            "bold"
+          ],
+          "requires": "elf",
+          "chosen": [
+            "The elf picks the archers off one by one from the treeline.",
+            {
+              "remove": "skeleton_archer",
+              "count": 2
+            },
+            {
+              "stat": "AGI",
+              "add": 2,
+              "to": "elf"
+            }
+          ],
+          "outvoted": [
+            "The elf counts the archers out loud, just in case."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sleeping_giant",
+      "title": "Sleeping giant",
+      "mood": "forest",
+      "image": "sleeping_giant",
+      "text": "A mossy troll with a club as big as a tree is asleep across the forest path, snoring loud enough to shake the leaves.",
+      "choices": [
+        {
+          "label": "Tiptoe past",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "Nobody makes a sound. You feel very light on your feet afterwards.",
+                {
+                  "stat": "AGI",
+                  "add": 2,
+                  "to": "party"
+                }
+              ],
+              "else": [
+                "A twig snaps. One eye opens. The troll follows you, grumbling.",
+                {
+                  "spawn": "club_troll",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} hold their breath the whole way anyway."
+          ]
+        },
+        {
+          "label": "Hit him while he sleeps",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "He wakes up very angry and very confused. You win, but it costs you.",
+            {
+              "hurt": 15,
+              "to": "strongest"
+            },
+            {
+              "stat": "STR",
+              "add": 3,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} think a sleeping enemy deserves a fair fight.",
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Leave him a gift",
+          "tags": [
+            "mercy",
+            "nature"
+          ],
+          "chosen": [
+            "You leave a honeycomb by his nose. In the next fight, a tree trunk comes crashing into the enemy line from somewhere.",
+            {
+              "fight": "shield"
+            }
+          ],
+          "outvoted": [
+            "{voters} quietly leave an apple by his hand."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forge",
+      "title": "The cold forge",
+      "mood": "day",
+      "image": "forge",
+      "text": "An abandoned smithy by the road still has coal, a whetstone and an anvil. There is time for one job before dark.",
+      "choices": [
+        {
+          "label": "Sharpen every blade",
+          "tags": [
+            "bold",
+            "brave"
+          ],
+          "chosen": [
+            "Edges you could shave with. {voters} insist on doing theirs twice.",
+            {
+              "stat": "STR",
+              "add": 3,
+              "to": "voters"
+            },
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "nonvoters"
+            }
+          ],
+          "outvoted": [
+            "{voters} sharpen theirs while nobody is looking.",
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Hammer out the dents in your armor",
+          "tags": [
+            "cautious",
+            "honor"
+          ],
+          "chosen": [
+            "Every buckle fixed, every plate straightened.",
+            {
+              "stat": "DEF",
+              "add": 3,
+              "to": "voters"
+            },
+            {
+              "stat": "DEF",
+              "add": 1,
+              "to": "nonvoters"
+            }
+          ],
+          "outvoted": [
+            "{voters} patch their own armor by the fire.",
+            {
+              "stat": "DEF",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Cast extra shot",
+          "tags": [
+            "greed"
+          ],
+          "requires": "pirate",
+          "chosen": [
+            "The pirate melts down a hinge for cannonballs. Plenty of them.",
+            {
+              "ready": "ult",
+              "to": "pirate"
+            },
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "pirate"
+            }
+          ],
+          "outvoted": [
+            "The pirate pockets a few nails. You never know."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hedge_witch",
+      "title": "The hedge witch",
+      "mood": "forest",
+      "image": "hedge_witch",
+      "text": "An old woman stirs a bubbling pot in a clearing. She offers each of you a cup and swears it will make you stronger.",
+      "choices": [
+        {
+          "label": "Drink it",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "chance": 0.5
+              },
+              "then": [
+                "It tastes like pond water and thunder. You feel wonderful.",
+                {
+                  "stat": "FAI",
+                  "add": 3,
+                  "to": "voters"
+                }
+              ],
+              "else": [
+                "It tastes like pond water and regret.",
+                {
+                  "hurt": 10,
+                  "to": "voters"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} take a sip anyway when the others aren't looking.",
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Trade her a story instead",
+          "tags": [
+            "mercy",
+            "nature"
+          ],
+          "chosen": [
+            "She laughs at the pirate's tallest tale and wraps your wounds in moss.",
+            {
+              "heal": 12,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voters} tell her a joke on the way out. She cackles."
+          ]
+        },
+        {
+          "label": "Ask what she knows about {villain}",
+          "tags": [
+            "cautious",
+            "sneaky"
+          ],
+          "chosen": [
+            "She draws a crooked map in the dirt that shows a weakness in {villain}'s guard.",
+            {
+              "boss": -10
+            }
+          ],
+          "outvoted": [
+            "{voters} linger to ask anyway. She only winks."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "storm",
+      "title": "Storm on the pass",
+      "mood": "night",
+      "image": "storm",
+      "text": "Lightning splits the sky over the mountain pass. Rain comes down sideways, and there's a dark cave just off the trail.",
+      "choices": [
+        {
+          "label": "Shelter in the cave",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You dry off by a small fire and sleep. In the morning you find paw prints all around the cave mouth.",
+            {
+              "heal": 15,
+              "to": "party"
+            },
+            {
+              "spawn": "bone_hound",
+              "count": 2
+            }
+          ],
+          "outvoted": [
+            "{voters} keep watch at the cave mouth all night.",
+            {
+              "stat": "DEF",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Push on through the storm",
+          "tags": [
+            "brave",
+            "bold"
+          ],
+          "chosen": [
+            "Soaked and freezing, you cross the pass before anything can follow you.",
+            {
+              "hurt": 8,
+              "to": "party"
+            },
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voters} lean into the wind and lead from the front.",
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Pray for the storm to pass",
+          "tags": [
+            "holy"
+          ],
+          "requires": "cleric",
+          "chosen": [
+            "The Cleric kneels and prays. The rain stops, briefly, just long enough.",
+            {
+              "ready": "ult",
+              "to": "cleric"
+            }
+          ],
+          "outvoted": [
+            "The Cleric prays quietly anyway. It doesn't stop the rain, but it helps."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pilgrims",
+      "title": "Lost pilgrims",
+      "mood": "day",
+      "image": "pilgrims",
+      "text": "A line of pilgrims in white robes is walking the wrong way. They are heading straight for the land {villain} rules.",
+      "choices": [
+        {
+          "label": "Escort them to safety",
+          "tags": [
+            "mercy",
+            "honor"
+          ],
+          "chosen": [
+            "It costs you a day, but they bless every one of you at the shrine gate.",
+            {
+              "stat": "FAI",
+              "add": 2,
+              "to": "voters"
+            },
+            {
+              "boss": 5
+            }
+          ],
+          "outvoted": [
+            "{voters} walk with the pilgrims a little way and give them directions.",
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Point them the right way and move on",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "They thank you and turn around. One presses a small charm into {voter}'s hand.",
+            {
+              "heal": 5,
+              "to": "random_voter"
+            }
+          ],
+          "outvoted": [
+            "{voters} wanted to do more and look back as you leave."
+          ]
+        },
+        {
+          "label": "Ask them to pray against {villain}",
+          "tags": [
+            "holy"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "has": [
+                  "cleric",
+                  "paladin"
+                ]
+              },
+              "then": [
+                "With the Cleric and paladin leading, the whole column prays for an hour. Something far away cracks.",
+                {
+                  "boss": -15
+                }
+              ],
+              "else": [
+                "They pray as best they can. It's something.",
+                {
+                  "boss": -5
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} join the pilgrims' song for a verse."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghost_ship",
+      "title": "Ghost ship",
+      "mood": "night",
+      "image": "ghost_ship",
+      "text": "A ship with tattered sails has run aground on the beach near {place}. Its lanterns are lit, but nobody alive is aboard.",
+      "choices": [
+        {
+          "label": "Board her and loot the hold",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "Powder, rope and a chest of rusty coins. The dead crew wake up as you leave and follow you inland.",
+            {
+              "ready": "ult",
+              "to": "party"
+            },
+            {
+              "spawn": "skeleton",
+              "count": 3
+            }
+          ],
+          "outvoted": [
+            "{voters} grab a coil of rope on the way past.",
+            {
+              "ready": "skill",
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Burn her where she lies",
+          "tags": [
+            "holy",
+            "brave"
+          ],
+          "chosen": [
+            "The fire lights the whole coast. The dead crew never rise.",
+            {
+              "remove": "skeleton",
+              "count": 1
+            },
+            {
+              "fight": "shield"
+            }
+          ],
+          "outvoted": [
+            "{voters} toss a lantern into the hold on the way past."
+          ]
+        },
+        {
+          "label": "Raise her old flag",
+          "tags": [
+            "honor",
+            "bold"
+          ],
+          "requires": "pirate",
+          "chosen": [
+            "The pirate runs up the black flag. The skeletal crew salute, and refuse to fight for {villain}.",
+            {
+              "remove": "skeleton",
+              "count": 2
+            },
+            {
+              "stat": "FAI",
+              "add": 2,
+              "to": "pirate"
+            }
+          ],
+          "outvoted": [
+            "The pirate salutes the wreck anyway."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wishing_well",
+      "title": "The wishing well",
+      "mood": "dusk",
+      "image": "wishing_well",
+      "text": "A stone well in an empty village square. A sign reads: one wish, if everyone wishes for the same thing.",
+      "choices": [
+        {
+          "label": "Wish for {villain} to fall",
+          "tags": [
+            "brave",
+            "honor"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "The water glows. Somewhere far away, {villain} stumbles.",
+                {
+                  "boss": -20
+                }
+              ],
+              "else": [
+                "Nothing happens. The sign did say everyone."
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} make their own wish, quietly."
+          ]
+        },
+        {
+          "label": "Wish for strength",
+          "tags": [
+            "bold",
+            "greed"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "Your arms ache with new strength.",
+                {
+                  "stat": "STR",
+                  "add": 3,
+                  "to": "party"
+                }
+              ],
+              "else": [
+                "The water ripples. Only {voters} feel a little stronger.",
+                {
+                  "stat": "STR",
+                  "add": 1,
+                  "to": "voters"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} think strength should be earned."
+          ]
+        },
+        {
+          "label": "Wish for everyone to be safe",
+          "tags": [
+            "mercy",
+            "holy"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "A warm wind blows through the square and closes every cut.",
+                {
+                  "heal": 30,
+                  "to": "party"
+                }
+              ],
+              "else": [
+                "A little warmth rises from the water.",
+                {
+                  "heal": 8,
+                  "to": "party"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} wish for it anyway."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deserter",
+      "title": "The deserter",
+      "mood": "dusk",
+      "image": "deserter",
+      "text": "A lone skeleton in a broken helmet is hiding behind a hay cart. It holds up its empty hands and clacks its jaw, as if begging.",
+      "choices": [
+        {
+          "label": "Spare it and hear it out",
+          "tags": [
+            "mercy",
+            "sneaky"
+          ],
+          "chosen": [
+            "It draws the enemy camp in the dirt with a finger bone, then wanders off happily.",
+            {
+              "remove": "skeleton",
+              "count": 2
+            },
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voters} slip the deserter a bone to chew on."
+          ]
+        },
+        {
+          "label": "Finish it",
+          "tags": [
+            "brave",
+            "honor"
+          ],
+          "chosen": [
+            "One clean blow. Its jaw is still clacking as it falls.",
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} look away."
+          ]
+        },
+        {
+          "label": "Recruit it as a scout",
+          "tags": [
+            "bold",
+            "sneaky"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "chance": 0.5
+              },
+              "then": [
+                "It scouts honestly and points out an ambush before it happens.",
+                {
+                  "fight": "headstart"
+                },
+                {
+                  "remove": "skeleton_archer",
+                  "count": 1
+                }
+              ],
+              "else": [
+                "It scouts straight back to {villain}. The next fight knows you're coming.",
+                {
+                  "fight": "ambush"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} keep a close eye on it until it leaves."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rockslide",
+      "title": "Rockslide",
+      "mood": "day",
+      "image": "rockslide",
+      "text": "Boulders crash down the cliff above the road. At the top, a stone-grey troll is picking up the next one.",
+      "choices": [
+        {
+          "label": "Sprint for the far side",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "AGI",
+                "atLeast": 8,
+                "who": "voters"
+              },
+              "then": [
+                "{voter} leads the dash and spots every gap. Nobody gets hit.",
+                {
+                  "fight": "headstart"
+                }
+              ],
+              "else": [
+                "Too slow. A boulder clips someone on the way across.",
+                {
+                  "hurt": 15,
+                  "to": "random"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} keep to the cliff wall and creep along behind."
+          ]
+        },
+        {
+          "label": "Climb up and fight the troll",
+          "tags": [
+            "brave"
+          ],
+          "chosen": [
+            "It takes a long climb and a longer fight, but the troll won't be throwing anything at the next battle.",
+            {
+              "hurt": 10,
+              "to": "voters"
+            },
+            {
+              "remove": "rock_troll",
+              "count": 1
+            },
+            {
+              "stat": "STR",
+              "add": 2,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} throw stones back up at the troll. It's satisfying."
+          ]
+        },
+        {
+          "label": "Raise the shield over everyone",
+          "tags": [
+            "honor",
+            "brave"
+          ],
+          "requires": "paladin",
+          "chosen": [
+            "The paladin holds his shield high while rocks bounce off it. His arm will ache for days, and it's stronger for it.",
+            {
+              "stat": "DEF",
+              "add": 3,
+              "to": "paladin"
+            },
+            {
+              "ready": "skill",
+              "to": "paladin"
+            }
+          ],
+          "outvoted": [
+            "The paladin covers whoever is closest anyway.",
+            {
+              "stat": "DEF",
+              "add": 1,
+              "to": "paladin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frost_altar",
+      "title": "Altar of frost",
+      "mood": "crypt",
+      "image": "frost_altar",
+      "text": "Deep in a cold vault, a crystal staff rests on an altar covered in frost. The walls are lined with frozen skeletons in blue robes.",
+      "choices": [
+        {
+          "label": "Take the staff",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "The staff makes your hands numb but your feet quick. Behind you, the ice starts to crack.",
+            {
+              "stat": "AGI",
+              "add": 3,
+              "to": "voters"
+            },
+            {
+              "spawn": "ice_wizard",
+              "count": 2
+            }
+          ],
+          "outvoted": [
+            "{voters} touch the staff for a moment. Their fingers tingle.",
+            {
+              "stat": "AGI",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Shatter it",
+          "tags": [
+            "brave",
+            "holy"
+          ],
+          "chosen": [
+            "The staff bursts into a cloud of snow. Every frozen wizard on the wall crumbles.",
+            {
+              "remove": "ice_wizard",
+              "count": 2
+            },
+            {
+              "fight": "slow"
+            }
+          ],
+          "outvoted": [
+            "{voters} kick the altar on the way out."
+          ]
+        },
+        {
+          "label": "Leave the vault quietly",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "Some things are better left frozen."
+          ],
+          "outvoted": [
+            "{voters} would rather have taken something."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "singing_graves",
+      "title": "Singing graves",
+      "mood": "night",
+      "image": "singing_graves",
+      "text": "A graveyard is singing. A purple-hooded skeleton conducts from the top of a tomb while the graves hum along.",
+      "choices": [
+        {
+          "label": "Drown it out with a war song",
+          "tags": [
+            "bold",
+            "brave"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "votes": 3
+              },
+              "then": [
+                "Your song is louder and far worse. The necromancer loses the tune and flees.",
+                {
+                  "stat": "STR",
+                  "add": 1,
+                  "to": "party"
+                },
+                {
+                  "remove": "necromancer",
+                  "count": 1
+                }
+              ],
+              "else": [
+                "{voters} sing alone and badly. The necromancer just sings louder, and the graves start to open.",
+                {
+                  "spawn": "skeleton",
+                  "count": 2
+                },
+                {
+                  "spawn": "necromancer",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} hum along under their breath. It's catchy."
+          ]
+        },
+        {
+          "label": "Sneak around the graveyard",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            "You slip past, but the song follows you for miles.",
+            {
+              "spawn": "necromancer",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voters} cover their ears."
+          ]
+        },
+        {
+          "label": "Sing a hymn back",
+          "tags": [
+            "holy"
+          ],
+          "requires": "cleric",
+          "chosen": [
+            "The Cleric's hymn rises over the song. The graves fall silent, one by one, and the necromancer crumbles.",
+            {
+              "heal": 10,
+              "to": "party"
+            },
+            {
+              "stat": "FAI",
+              "add": 2,
+              "to": "cleric"
+            }
+          ],
+          "outvoted": [
+            "The Cleric hums the hymn anyway as you leave.",
+            {
+              "heal": 4,
+              "to": "party"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tournament",
+      "title": "Tournament of bones",
+      "mood": "day",
+      "image": "tournament",
+      "text": "Skeleton knights are holding a tournament in a ruined castle yard. Their champion, in rusted armor, points a lance at your party.",
+      "choices": [
+        {
+          "label": "Send your strongest to joust",
+          "tags": [
+            "brave",
+            "honor"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "STR",
+                "atLeast": 9,
+                "who": "party"
+              },
+              "then": [
+                "Your champion unhorses the skeleton in one pass. The crowd of bones goes wild.",
+                {
+                  "stat": "STR",
+                  "add": 2,
+                  "to": "strongest"
+                },
+                {
+                  "remove": "armored_skeleton",
+                  "count": 1
+                }
+              ],
+              "else": [
+                "Your champion is unhorsed in one pass. The bones laugh, which is a terrible sound.",
+                {
+                  "hurt": 15,
+                  "to": "strongest"
+                },
+                {
+                  "spawn": "armored_skeleton",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} cheer from the stands anyway."
+          ]
+        },
+        {
+          "label": "Steal their horses",
+          "tags": [
+            "sneaky",
+            "greed"
+          ],
+          "chosen": [
+            "Bony horses are fast, if uncomfortable. You arrive well ahead of the knights.",
+            {
+              "fight": "headstart"
+            },
+            {
+              "stat": "AGI",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} take a saddle as a souvenir."
+          ]
+        },
+        {
+          "label": "Decline politely and leave",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "The champion bows. There is honor even among the dead."
+          ],
+          "outvoted": [
+            "{voters} wanted a go at the lance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hermit",
+      "title": "The mountain hermit",
+      "mood": "dusk",
+      "image": "hermit",
+      "text": "A hermit who once trained the kings of {place} offers to teach you one thing before nightfall. You'll have to agree on what.",
+      "choices": [
+        {
+          "label": "Teach us the sword",
+          "tags": [
+            "brave",
+            "bold"
+          ],
+          "chosen": [
+            "Hours of drills until your arms shake.",
+            {
+              "stat": "STR",
+              "add": 3,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} watch the lesson closely from the side.",
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Teach us to stand our ground",
+          "tags": [
+            "honor",
+            "cautious"
+          ],
+          "chosen": [
+            "He knocks you down again and again until you stop falling.",
+            {
+              "stat": "DEF",
+              "add": 3,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} practice their footing on their own.",
+            {
+              "stat": "DEF",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Teach us to be quick",
+          "tags": [
+            "nature",
+            "sneaky"
+          ],
+          "chosen": [
+            "Chasing a goat up the mountainside, mostly.",
+            {
+              "stat": "AGI",
+              "add": 3,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} chase the goat anyway.",
+            {
+              "stat": "AGI",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Teach us to pray",
+          "tags": [
+            "holy",
+            "mercy"
+          ],
+          "chosen": [
+            "A quiet evening of prayer under the first stars.",
+            {
+              "stat": "FAI",
+              "add": 3,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} say a short prayer before sleep.",
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troll_child",
+      "title": "The troll child",
+      "mood": "forest",
+      "image": "troll_child",
+      "text": "A baby troll, already bigger than the paladin, is stuck in a hunter's net and crying. Something very large is crashing through the trees nearby.",
+      "choices": [
+        {
+          "label": "Cut it free",
+          "tags": [
+            "mercy",
+            "nature"
+          ],
+          "chosen": [
+            "The baby lumbers off into the trees. Its mother watches you for a long moment, then follows.",
+            {
+              "heal": 10,
+              "to": "party"
+            },
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} saw at the net a little before you all leave."
+          ]
+        },
+        {
+          "label": "Get out of here, fast",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You run. The crashing gets farther away, then stops."
+          ],
+          "outvoted": [
+            "{voters} look back. The mother troll has found her child."
+          ]
+        },
+        {
+          "label": "Sell it at the next market",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "You never make it to the market. The mother troll finds you first, and follows you to the next fight.",
+            {
+              "spawn": "club_troll",
+              "count": 1
+            },
+            {
+              "hurt": 10,
+              "to": "random"
+            }
+          ],
+          "outvoted": [
+            "{voters} were already counting the money."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knight_grave",
+      "title": "A knight's grave",
+      "mood": "dusk",
+      "image": "knight_grave",
+      "text": "On a hill above the road, a sword stands in a mound of stones. A worn plaque names a knight who died fighting {villain} long ago.",
+      "choices": [
+        {
+          "label": "Kneel and pay your respects",
+          "tags": [
+            "honor",
+            "holy"
+          ],
+          "chosen": [
+            "A quiet moment, and a strange sense that someone is watching over you.",
+            {
+              "stat": "FAI",
+              "add": 2,
+              "to": "voters"
+            },
+            {
+              "fight": "shield"
+            }
+          ],
+          "outvoted": [
+            "{voters} bow their heads on the way past.",
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Take the sword",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "It's a fine blade. The wind howls as you pull it out, and {villain} seems to grow stronger.",
+            {
+              "stat": "STR",
+              "add": 3,
+              "to": "voters"
+            },
+            {
+              "boss": 10
+            }
+          ],
+          "outvoted": [
+            "{voters} thought that sword would have looked good on them."
+          ]
+        },
+        {
+          "label": "Swear to finish what the knight started",
+          "tags": [
+            "honor",
+            "brave"
+          ],
+          "requires": "paladin",
+          "chosen": [
+            "The paladin swears an oath on the hilt. The blade glows and his own shield feels lighter.",
+            {
+              "ready": "ult",
+              "to": "paladin"
+            },
+            {
+              "boss": -10
+            }
+          ],
+          "outvoted": [
+            "The paladin makes the oath silently anyway."
           ]
         }
       ]

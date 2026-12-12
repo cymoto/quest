@@ -33,7 +33,7 @@ The designer unzips this into the Godot project folder, so these sit next to `pr
 - **PLAN.md** – this plan. **README.md** – the short start-here note.
 - **assets/sprites/** – all sprite sheets (section 14).
 - **data/tuning.json** – every gameplay number: hero stats and abilities, enemy stats, fight sizes, story fight-start effects, campaign shape. The game must read every number from here, never hard-code one. Entries marked `_guess` were not prototyped.
-- **data/story/events.json** – 19 starter story events, plus lists of places, villains and quest lines, and the known enemy types.
+- **data/story/events.json** – 39 starter story events, each with a pixel art scene in **assets/story/scenes/**, plus lists of places, villains and quest lines, and the known enemy types.
 - **data/story/EVENT_FORMAT.md** – the story event format: fields, effects, targets, conditions and text placeholders. It is the specification for the story event loader in section 9.
 
 Suggested folders for code and scenes (create them in milestone 1):
@@ -232,6 +232,7 @@ It returns: won or lost, each hero's HP and down state after the fight, and a su
 
 - A progress track across the top: the 13 nodes, with the current one highlighted.
 - A scene strip with the party walking a side-scrolling road, a background per event mood (day, dusk, night, forest, crypt), and a small crown on the host's hero.
+- The event's scene picture above the text (added 2026-12-12): `image` names a 96 by 54 PNG in assets/story/scenes/, shown scaled up in whole steps with Nearest filtering; an event with no picture, or an unknown name, shows the text with no gap.
 - The story text and up to 4 lettered choices, with each player's vote shown on the choice.
 - A side panel: each hero's HP bar and stats (with plus or minus against their base), and a preview of the next fight's enemies and start-state changes.
 - After the boss, an end screen with a log of every vote: the split, tie-breaks, and who was outvoted.
@@ -301,7 +302,7 @@ Each milestone ends with a playable or testable build and its acceptance checks 
 
 **M2 – Rules core and tests**
 - The test runner, the seeded random generator, the stat formulas, and the event data loader with its checks.
-- Acceptance: rules tests pass for STR, DEF, AGI (cooldowns and reload) and FAI (including current HP moving with FAI); the same seed always gives the same random sequence; data/story/events.json loads all 19 events with no problems reported, and a deliberately broken test event is reported by id and skipped.
+- Acceptance: rules tests pass for STR, DEF, AGI (cooldowns and reload) and FAI (including current HP moving with FAI); the same seed always gives the same random sequence; data/story/events.json loads all 39 events with no problems reported, and a deliberately broken test event is reported by id and skipped.
 
 **M3 – Grid combat with one hero and skeletons**
 - The combat simulation (section 4) and Combat scene: grid, hero movement and facing, the enemy registry with the skeleton, the shared melee step, waves, win and lose. A debug key to switch which hero you play.

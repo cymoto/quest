@@ -99,6 +99,7 @@ project.godot        Godot project settings (480x270 base resolution, scaled up 
 Quest.csproj         the game's C# project
 data/                game data, loaded at runtime (edit these to tune the game)
 assets/sprites/      sprite sheets with a JSON file each (frames, animations, anchor points)
+assets/story/scenes/ one small pixel art picture per story event, shown above the event's text
 scenes/              one .tscn per screen; each just attaches a script that builds the screen in code
 scripts/             all C# code (see below)
 tests/Quest.Tests/   rules tests (xUnit), compiled against the pure rules code in scripts/
@@ -150,7 +151,7 @@ the simulation directly, so an online client can draw the same screen from snaps
 - **`data/tuning.json`** holds every gameplay number: hero stats and abilities, enemy stats, wave sizes, spawn
   chances, story fight-start effects and the campaign shape. Change a number, then press **F3** in the game to
   reload it. Keys starting with `_` are notes. Entries marked `_guess` are placeholders nobody has tested yet.
-- **`data/story/events.json`** holds the story events, plus the lists of places, villains, quests and enemy
+- **`data/story/events.json`** holds the 39 story events (each names its picture in `assets/story/scenes/` with `image`), plus the lists of places, villains, quests and enemy
   names. **`data/story/EVENT_FORMAT.md`** explains how to write an event: choices, effects, targets, conditions
   and text placeholders like `{place}` and `{voters}`. A broken event is skipped and reported by its id in
   Godot's Output panel, so a typo never crashes the game.
