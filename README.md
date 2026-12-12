@@ -114,7 +114,7 @@ assets/story/scenes/ one small pixel art picture per story event, shown above th
 assets/story/road/   the road the party walks along on the story screen, a back and a front layer per mood and time of day
 assets/fight/backgrounds/ the ground under each fight, one picture per mood and time of day (e.g. forest_night.png)
 assets/fonts/        the pixel font (Micro 5, SIL Open Font License; OFL.txt must ship with it)
-assets/shaders/      small shaders, such as the white hit flash
+assets/shaders/      small shaders: the white hit flash, and the story scenes' flickering lamps, twinkling stars, fog and lightning
 scenes/              one .tscn per screen; each just attaches a script that builds the screen in code
 scripts/             all C# code (see below)
 tests/Quest.Tests/   rules tests (xUnit), compiled against the pure rules code in scripts/

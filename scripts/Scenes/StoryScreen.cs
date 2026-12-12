@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Quest.Core;
 using Quest.Autoload;
 using Quest.Campaign;
 using Quest.Story;
@@ -126,11 +127,14 @@ public partial class StoryScreen : Control
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
         TextureFilter = TextureFilterEnum.Nearest,
+        // Flickering lamps, twinkling stars and drifting fog, drawn by a shader over the still picture.
+        Material = StorySceneMotion.MakeMaterial(),
     };
 
     /// <summary>Shows the event's picture, or hides the slot when it has none or the file is missing.</summary>
-    private void ShowScene(string image)
+    private void ShowScene(string image, Scenery scenery)
     {
+        StorySceneMotion.Apply((ShaderMaterial)_scene.Material, image, scenery);
         string path = $"{SceneFolder}{image}.png";
         // ResourceLoader.Exists checks for an imported resource without loading it.
         bool found = !string.IsNullOrEmpty(image) && ResourceLoader.Exists(path);
@@ -154,7 +158,7 @@ public partial class StoryScreen : Control
     {
         var node = Run.Current;
         _visibleChoices = Run.VisibleChoices();
-        ShowScene(node.Event.Image);
+        ShowScene(node.Event.Image, node.Event.Scenery);
         _title.Text = node.Event.Title;
         _text.Text = TextPlaceholders.FillWorld(node.Event.Text, Run.Data);
         _choices.ShowChoices(_visibleChoices);
