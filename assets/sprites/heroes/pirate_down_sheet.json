@@ -1,0 +1,60 @@
+{
+  "name": "pirate_down_sheet",
+  "files": {
+    "1x": "pirate_down_sheet_1x.png",
+    "3x": "pirate_down_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 48,
+  "frame_count": 2,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "down",
+  "view": "front (looking at the player)",
+  "kind": "heroe",
+  "side_sheet": "pirate_sheet.json",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle"
+    },
+    {
+      "index": 1,
+      "name": "fire"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "loop": true
+    },
+    "attack": {
+      "frames": [
+        1,
+        0
+      ],
+      "ms_per_frame": [
+        200,
+        300
+      ],
+      "loop": false,
+      "note": "ball leaves 0.05 s in"
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 37,
+    "note": "set the sprite origin here and put it on the grid square floor, like the side sheet. The frame is taller than the side sheet so weapons can reach into the square above or below; never flip this sheet."
+  },
+  "anchors": {
+    "muzzle": {
+      "frame": "fire",
+      "x": 6,
+      "y": 45,
+      "note": "cannon mouth; the ball, smoke and the fire ult start here and go down"
+    }
+  },
+  "notes": "Same frame names and animations as pirate_sheet. Use this sheet while the unit faces down. Do not mirror it: left and right hands stay where they are drawn."
+}

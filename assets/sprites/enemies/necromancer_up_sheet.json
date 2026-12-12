@@ -1,0 +1,87 @@
+{
+  "name": "necromancer_up_sheet",
+  "files": {
+    "1x": "necromancer_up_sheet_1x.png",
+    "3x": "necromancer_up_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 48,
+  "frame_count": 5,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "up",
+  "view": "back (looking away from the player)",
+  "kind": "enemy",
+  "side_sheet": "necromancer_sheet.json",
+  "frames": [
+    {
+      "index": 0,
+      "name": "walk_1"
+    },
+    {
+      "index": 1,
+      "name": "walk_2"
+    },
+    {
+      "index": 2,
+      "name": "cast_windup"
+    },
+    {
+      "index": 3,
+      "name": "cast"
+    },
+    {
+      "index": 4,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true
+    },
+    "cast": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "ms_per_frame": [
+        250,
+        200,
+        150
+      ],
+      "loop": false
+    },
+    "death": {
+      "frames": [
+        4
+      ],
+      "loop": false,
+      "note": "hold, then fade out over 0.5 s"
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 37,
+    "note": "set the sprite origin here and put it on the grid square floor, like the side sheet. The frame is taller than the side sheet so weapons can reach into the square above or below; never flip this sheet."
+  },
+  "anchors": {
+    "gem": {
+      "frame": "walk_1",
+      "x": 26,
+      "y": 18,
+      "note": "staff gem"
+    },
+    "cast_gem": {
+      "frame": "cast",
+      "x": 25,
+      "y": 4,
+      "note": "staff gem at the end of the cast"
+    }
+  },
+  "notes": "Same frame names and animations as necromancer_sheet. Use this sheet while the unit faces up. Do not mirror it: left and right hands stay where they are drawn."
+}

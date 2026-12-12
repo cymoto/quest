@@ -120,5 +120,72 @@
       "note": "the bright right edge is the wave front"
     },
     "note": "The Paladin's holy wave ult: a wall of holy light exactly as tall as the 6 grid rows (6 x 32 px at 1x). Put its top on the grid's top edge and its right edge on the wave front, and slide it from the left edge of the grid to the right. Loop frames 0, 1, 2 at 80 ms each. A camera flash when it starts and gold motes off the front look good."
-  }
+  },
+  "arrow_vertical": {
+    "files": [
+      "arrow_vertical_1x.png",
+      "arrow_vertical_3x.png"
+    ],
+    "size_1x": [
+      1,
+      13
+    ],
+    "points": "up",
+    "tip": {
+      "x": 0,
+      "y": 0
+    },
+    "note": "The arrow turned to fly up a column. Flip it vertically for arrows flying down. Tint as the side arrow."
+  },
+  "holy_arrow_vertical": {
+    "files": [
+      "holy_arrow_vertical_1x.png",
+      "holy_arrow_vertical_3x.png"
+    ],
+    "frame_size_1x": [
+      21,
+      56
+    ],
+    "frame_count": 11,
+    "points": "up",
+    "tip": {
+      "x": 10,
+      "y": 2
+    },
+    "note": "The holy arrow turned to fly up a column; flip vertically to fly down. Frame i is i * 0.5 s of charge, as the side version."
+  },
+  "holy_lance_vertical": {
+    "files": [
+      "holy_lance_vertical_1x.png",
+      "holy_lance_vertical_3x.png"
+    ],
+    "frame_size_1x": [
+      12,
+      96
+    ],
+    "frame_count": 3,
+    "points": "up",
+    "start": {
+      "x": 5,
+      "y": 95
+    },
+    "note": "The holy lance beam going up a column: three grid squares tall (3 x 32 px at 1x, because squares are 40 wide but 32 tall). Put the start point on his up-sheet lance tip; flip vertically when he faces down and use the down-sheet lance tip. Same timing as holy_lance."
+  },
+  "angel_wings_front": {
+    "files": [
+      "angel_wings_front_1x.png",
+      "angel_wings_front_3x.png"
+    ],
+    "frame_size_1x": [
+      64,
+      40
+    ],
+    "frame_count": 2,
+    "feet_anchor": {
+      "x": 32,
+      "y": 39
+    },
+    "note": "The Cleric's wings when she faces up or down. Put feet_anchor on her feet. Facing down (front view) draw them behind her; facing up (back view) her back is toward us, so draw them in front of her. Same timing as angel_wings."
+  },
+  "_vertical_note": "Effects with \"_vertical\" in the name are for shots and beams that travel up or down a column. cannonball and rock are round and work in every direction; holy_wave always sweeps left to right."
 }

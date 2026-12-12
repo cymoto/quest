@@ -11,6 +11,17 @@
     "promptLagAllowance": 0.5,
     "_guess_promptLagAllowance": "Extra seconds the host waits for a remote player's prompt answer before counting it as a fail."
   },
+  "facing": {
+    "_note": "Four-way facing (PLAN 6.6). All guesses, tunable.",
+    "turnDelay": 0.15,
+    "_guess_turnDelay": "Seconds a hero waits after turning in place before the next move or turn (same as general.moveCooldown).",
+    "enemyTurnUsesStep": true,
+    "_guess_enemyTurnUsesStep": "An enemy turning to face a hero uses its step, so its strike comes one step later.",
+    "rangedShootAlongColumn": true,
+    "_guess_rangedShootAlongColumn": "Archers and rock trolls on column 9 turn and shoot up or down the column at a hero there when no hero is in their row.",
+    "elfVolleyEveryColumn": true,
+    "_guess_elfVolleyEveryColumn": "The Elf volley facing up or down fires one arrow per column (10) instead of per row."
+  },
   "stats": {
     "dmgPerSTR": 0.03,
     "defHalf": 50,

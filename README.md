@@ -103,7 +103,8 @@ Arrow prompts are answered with WASD or the arrow keys. In story events, vote wi
 project.godot        Godot project settings (480x270 base resolution, scaled up in whole steps)
 Quest.csproj         the game's C# project
 data/                game data, loaded at runtime (edit these to tune the game)
-assets/sprites/      sprite sheets with a JSON file each (frames, animations, anchor points)
+assets/sprites/      sprite sheets with a JSON file each (frames, animations, anchor points); side views plus
+                     _down_sheet (front) and _up_sheet (back) views for facing up and down
 assets/story/scenes/ one small pixel art picture per story event, shown above the event's text
 scenes/              one .tscn per screen; each just attaches a script that builds the screen in code
 scripts/             all C# code (see below)
@@ -111,6 +112,7 @@ tests/Quest.Tests/   rules tests (xUnit), compiled against the pure rules code i
 PLAN.md              the full design: every rule, the milestones, and the open guesses
 NOTES.md             working notes: decisions made while building, and the guesses taken
 CLAUDE.md            instructions for Claude Code
+tools/art/           Python (Pillow) scripts that draw the up and down sprite sheets
 ```
 
 ### Scripts
@@ -197,5 +199,5 @@ event from each twin pair (49 events), and the UI has the black and teal theme w
 
 **Deferred:** online co-op. M7 (local network) and M8 (Steam) are on hold while the offline game is finished;
 the M7 groundwork (Host game / Join game, the smoke runs) is in and working but not yet playtested with four
-windows. Next up offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
+windows. The art and plan for facing up and down (M6.6) are in; the code for it is next. Then offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
 See PLAN.md section 16.

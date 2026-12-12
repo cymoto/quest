@@ -1,0 +1,102 @@
+{
+  "name": "paladin_up_sheet",
+  "files": {
+    "1x": "paladin_up_sheet_1x.png",
+    "3x": "paladin_up_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 48,
+  "frame_count": 5,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "up",
+  "view": "back (looking away from the player)",
+  "kind": "heroe",
+  "side_sheet": "paladin_sheet.json",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle"
+    },
+    {
+      "index": 1,
+      "name": "walk_step"
+    },
+    {
+      "index": 2,
+      "name": "attack_windup"
+    },
+    {
+      "index": 3,
+      "name": "attack_thrust"
+    },
+    {
+      "index": 4,
+      "name": "shield"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        1,
+        0
+      ],
+      "ms_per_frame": 150,
+      "loop": false,
+      "note": "one step per grid move"
+    },
+    "attack": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "ms_per_frame": [
+        100,
+        200,
+        80
+      ],
+      "loop": false,
+      "note": "hit lands 0.15 s in"
+    },
+    "shield": {
+      "frames": [
+        4
+      ],
+      "loop": false,
+      "note": "skill, ult and a successful parry"
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 37,
+    "note": "set the sprite origin here and put it on the grid square floor, like the side sheet. The frame is taller than the side sheet so weapons can reach into the square above or below; never flip this sheet."
+  },
+  "anchors": {
+    "lance_tip": {
+      "frame": "attack_thrust",
+      "x": 27,
+      "y": 0,
+      "note": "lance point in the square above; the vertical holy lance starts here and runs up"
+    },
+    "shield_center": {
+      "frame": "shield",
+      "x": 20,
+      "y": 27,
+      "note": "the raised shield is in front of him, hidden by his back; spark here"
+    },
+    "prompt": {
+      "frame": "idle",
+      "x": 20,
+      "y": 11,
+      "note": "centre of the parry prompt"
+    }
+  },
+  "notes": "Same frame names and animations as paladin_sheet. Use this sheet while the unit faces up. Do not mirror it: left and right hands stay where they are drawn."
+}

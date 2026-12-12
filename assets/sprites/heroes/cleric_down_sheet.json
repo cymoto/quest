@@ -1,0 +1,143 @@
+{
+  "name": "cleric_down_sheet",
+  "files": {
+    "1x": "cleric_down_sheet_1x.png",
+    "3x": "cleric_down_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 48,
+  "frame_count": 5,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "down",
+  "view": "front (looking at the player)",
+  "kind": "heroe",
+  "side_sheet": "cleric_sheet.json",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle"
+    },
+    {
+      "index": 1,
+      "name": "swing"
+    },
+    {
+      "index": 2,
+      "name": "crouch"
+    },
+    {
+      "index": 3,
+      "name": "pray"
+    },
+    {
+      "index": 4,
+      "name": "shoot"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "loop": true
+    },
+    "attack": {
+      "frames": [
+        1,
+        0
+      ],
+      "ms_per_frame": [
+        300,
+        220
+      ],
+      "loop": false,
+      "note": "hit lands 0.25 s in"
+    },
+    "kneel": {
+      "frames": [
+        2
+      ],
+      "ms_per_frame": 120,
+      "loop": false,
+      "note": "skill pressed: she sets the censer down and drops to her knees; play pray next"
+    },
+    "pray": {
+      "frames": [
+        3
+      ],
+      "loop": true,
+      "note": "held while the skill charges (up to 5 s); the growing glow and rising motes are drawn in code"
+    },
+    "shoot": {
+      "frames": [
+        2,
+        4
+      ],
+      "ms_per_frame": [
+        120,
+        870
+      ],
+      "loop": false,
+      "note": "skill released: she stands, then fires with both hands out. The holy arrow leaves 70 ms into frame 4; show effects/angel_wings behind her during frame 4"
+    },
+    "recover": {
+      "frames": [
+        2
+      ],
+      "ms_per_frame": 140,
+      "loop": false,
+      "note": "picks the censer back up; play idle next"
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 37,
+    "note": "set the sprite origin here and put it on the grid square floor, like the side sheet. The frame is taller than the side sheet so weapons can reach into the square above or below; never flip this sheet."
+  },
+  "anchors": {
+    "censer_idle": {
+      "frame": "idle",
+      "x": 13,
+      "y": 34,
+      "note": "censer vent"
+    },
+    "censer_swing": {
+      "frame": "swing",
+      "x": 19,
+      "y": 41,
+      "note": "censer vent at the end of the swing, in the square below"
+    },
+    "censer_ground": {
+      "frame": "crouch",
+      "x": 31,
+      "y": 34,
+      "note": "censer set down while she kneels"
+    },
+    "charge_glow": {
+      "frame": "pray",
+      "x": 20,
+      "y": 31,
+      "note": "centre of the charge glow"
+    },
+    "prayer_hands": {
+      "frame": "pray",
+      "x": 20,
+      "y": 32,
+      "note": "folded hands"
+    },
+    "arrow_spawn": {
+      "frame": "shoot",
+      "x": 20,
+      "y": 38,
+      "note": "the holy arrow starts here and flies down"
+    },
+    "prompt": {
+      "frame": "idle",
+      "x": 20,
+      "y": 13,
+      "note": "centre of the heal prompt"
+    }
+  },
+  "notes": "Same frame names and animations as cleric_sheet. Use this sheet while the unit faces down. Do not mirror it: left and right hands stay where they are drawn."
+}
