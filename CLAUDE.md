@@ -14,6 +14,14 @@ Godot 4.8 .NET (C#) four-hero co-op grid game. README.md is for people; this fil
 - Leave PLAN.md and the data files in place; the game loads data/ at runtime.
 - Keep README.md in sync with the code (folders, main scripts, how to run, status) as milestones land.
 
+## Test-driven development
+
+Use TDD wherever possible: write a failing test first (run it and see it fail), then the smallest code that
+makes it pass, then refactor with the tests green. For a bug, the first step is a test that reproduces it.
+Rules code (scripts/Core, Data, Story, Campaign, Combat) is always done this way, tested in tests/Quest.Tests.
+Graphics and purely visual work (drawing, layout, colours, the theme, animation) are the exception: check those
+by running the game or with `--screenshot` instead.
+
 ## Code style
 
 Keep things small: small functions with clear names that say what they do, and good object-oriented design,
