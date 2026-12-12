@@ -232,6 +232,21 @@ public class ClericTests
     }
 
     [Fact]
+    public void The_heal_cannot_be_cast_again_while_its_prompt_is_waiting()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("elf", 2, 3));
+        var (cleric, elf) = (sim.Heroes[0], sim.Heroes[1]);
+        elf.Hp = 10;
+        FillFaith(cleric, 100);
+        Assert.True(sim.Use(cleric, AbilitySlot.Ult));
+        var firstPrompt = cleric.Kit.ActivePrompt;
+        FillFaith(cleric, 50); // faith refilled while the prompt waits
+        Assert.False(sim.Use(cleric, AbilitySlot.Ult));
+        Assert.Same(firstPrompt, cleric.Kit.ActivePrompt);
+        Assert.Equal(50, Kit(cleric).Faith, 6);
+    }
+
+    [Fact]
     public void Going_down_cancels_a_charge_with_no_cooldown()
     {
         var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("elf", 0, 0));

@@ -96,13 +96,13 @@ public sealed class ClericKit : HeroKit
     // ---- heal ----
 
     /// <summary>
-    /// Needs enough faith and a hero in front, else it fails and the meter stays. Casting empties the meter;
-    /// the heal is the full amount times how full it was.
+    /// Needs enough faith, a hero in front and no heal prompt already waiting, else it fails and the meter
+    /// stays. Casting empties the meter; the heal is the full amount times how full it was.
     /// </summary>
     public override bool UseUlt()
     {
         var target = Sim.Grid.HeroAt(Hero.Ahead());
-        if (target == null || _faith.Value < Num("faith.ultMinFaith")) return false;
+        if (_healPrompt != null || target == null || _faith.Value < Num("faith.ultMinFaith")) return false;
         double amount = Num("faith.ultHealAtFull") * _faith.Empty();
         Sim.Emit(new CombatEvent(CombatEventKind.FaithChanged, Hero.Id, Amount: 0, Pos: Hero.Pos));
         if (Hero.PlayerControlled) StartHealPrompt(target, amount);

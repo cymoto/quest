@@ -76,6 +76,8 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | A run keeps the first event of each twin group in the shuffled pool | `CampaignGenerator.OnePerTwinGroup` |
 | The Story screen's walking strip is 44 px tall (was 62) to make room for the 2x scene picture; long events scroll so the choices stay in view | `StoryScreen.BuildLayout` |
 | Spawn roll: one roll picks archer, then spearman, else skeleton; an archer over the cap becomes a skeleton | `WaveDirector.PickRandomType` |
+| The Cleric's heal can't be cast again while its arrow prompt is still waiting (the first heal would be lost) | `ClericKit.UseUlt` |
+| A player who leaves mid-fight lets go of their hero's held attacks, the same as going down | `HeroKit.OnLeave` |
 
 ## Solo balance run (milestone 5)
 
