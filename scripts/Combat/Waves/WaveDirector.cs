@@ -91,14 +91,7 @@ public sealed class WaveDirector
     }
 
     /// <summary>One roll: archer (only under the archer cap), then spearman, otherwise skeleton.</summary>
-    private string PickRandomType()
-    {
-        double roll = _sim.Rng.NextDouble();
-        if (roll < _plan.ArcherChance)
-            return _sim.LivingArcherCount() < _plan.MaxArchers ? StarterEnemies.Archer : StarterEnemies.Skeleton;
-        if (roll < _plan.ArcherChance + _plan.SpearmanChance) return StarterEnemies.Spearman;
-        return StarterEnemies.Skeleton;
-    }
+    private string PickRandomType() => _plan.PickType(_sim.Rng.NextDouble(), _sim.LivingCount);
 
     /// <summary>Debug: no more waves; the fight ends once the enemies on the grid are gone.</summary>
     public void SkipRemainingWaves()

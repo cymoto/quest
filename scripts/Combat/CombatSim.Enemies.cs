@@ -12,6 +12,9 @@ public sealed partial class CombatSim
 
     public int LivingArcherCount() => Enemies.Count(e => !e.IsDead && e.Type.IsArcher);
 
+    /// <summary>How many enemies of this type id are alive (the boss isn't counted).</summary>
+    public int LivingCount(string typeId) => Enemies.Count(e => !e.IsDead && !e.IsBoss && e.Type.Id == typeId);
+
     /// <summary>Spawns an enemy on the spawn column in a random row with no hero. Null when every row is taken.</summary>
     public EnemyUnit SpawnEnemy(string typeId)
     {

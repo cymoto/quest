@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Quest.Combat.Enemies;
 using Quest.Core;
 
 namespace Quest.Combat.Waves;
@@ -23,6 +24,10 @@ public sealed class FightPlan
     public double ArcherChance;
     public double SpearmanChance;
     public int MaxArchers;
+    /// <summary>Chances for any enemy type, rolled before the archer and spearman chances, in file order.</summary>
+    public List<(string Type, double Chance)> EnemyChances = new();
+    /// <summary>The most of a type that may be alive at once; a roll for a type at its cap gives a skeleton.</summary>
+    public Dictionary<string, int> MaxAlive = new();
     /// <summary>The wave (counting from 1) the boss arrives with, or 0 for no boss.</summary>
     public int BossWave;
 
@@ -42,6 +47,10 @@ public sealed class FightPlan
             MaxArchers = tuning.Int($"{key}.maxArchers"),
             BossWave = tuning.Has($"{key}.bossArrivesWithWave") ? tuning.Int($"{key}.bossArrivesWithWave") : 0,
         };
+        if (tuning.Has($"{key}.enemyChances")) plan.EnemyChances = tuning.NumsByKey($"{key}.enemyChances");
+        if (tuning.Has($"{key}.maxAlive"))
+            foreach (var (type, count) in tuning.Counts($"{key}.maxAlive")) plan.MaxAlive[type] = count;
+        plan.MaxAlive[StarterEnemies.Archer] = plan.MaxArchers;
         double scale = PartyScale(tuning, heroCount);
         foreach (var size in tuning.Ints($"{key}.waves"))
             plan.Waves.Add(new WavePlan { RandomSpawns = ScaledSize(size, scale) });
@@ -62,6 +71,27 @@ public sealed class FightPlan
         plan.ApplyStoryChanges(changes);
         return plan;
     }
+
+    /// <summary>
+    /// The type of a random spawn from one roll (0 to 1): each of the enemy chances in order, then the archer chance,
+    /// then the spearman chance, otherwise a skeleton. A type already at its max alive gives a skeleton instead.
+    /// </summary>
+    public string PickType(double roll, Func<string, int> livingCount)
+    {
+        double edge = 0;
+        foreach (var (type, chance) in Rolls())
+        {
+            edge += chance;
+            if (roll < edge) return IsAtCap(type, livingCount) ? StarterEnemies.Skeleton : type;
+        }
+        return StarterEnemies.Skeleton;
+    }
+
+    private IEnumerable<(string Type, double Chance)> Rolls() =>
+        EnemyChances.Append((StarterEnemies.Archer, ArcherChance)).Append((StarterEnemies.Spearman, SpearmanChance));
+
+    private bool IsAtCap(string type, Func<string, int> livingCount) =>
+        MaxAlive.TryGetValue(type, out int cap) && livingCount(type) >= cap;
 
     /// <summary>0.5 + 0.125 per hero: 5/8 size alone, full size with four.</summary>
     public static double PartyScale(TuningData tuning, int heroCount) =>

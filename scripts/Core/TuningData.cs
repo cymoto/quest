@@ -59,6 +59,10 @@ public sealed class TuningData
     public List<(string Key, int Count)> Counts(string path) =>
         Node(path).AsObject().Where(p => !p.Key.StartsWith("_")).Select(p => (p.Key, Int($"{path}.{p.Key}"))).ToList();
 
+    /// <summary>An object of numbers, e.g. {"bone_hound": 0.1, "wraith": 0.05}, in file order. Keys starting with _ are notes.</summary>
+    public List<(string Key, double Value)> NumsByKey(string path) =>
+        Node(path).AsObject().Where(p => !p.Key.StartsWith("_")).Select(p => (p.Key, Num($"{path}.{p.Key}"))).ToList();
+
     public string[] Strs(string path) =>
         Node(path).AsArray().Select(x => x.GetValue<string>()).ToArray();
 

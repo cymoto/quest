@@ -121,6 +121,7 @@ public class ArcherTests
     {
         var tuning = TestData.Tuning();
         tuning.Set("fights.fight2.archerChance", 1);
+        tuning.Root["fights"]!["fight2"]!["enemyChances"] = new System.Text.Json.Nodes.JsonObject();
         var sim = new CombatSim(new FightSetup { FightKey = "fight2", Seed = "cap", Heroes = { HeroSetup.Fresh(1, "paladin", tuning) } }, tuning);
         sim.OnlyHero().Invulnerable = true;
         sim.OnlyHero().PlayerControlled = false;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Quest.Combat;
 using Quest.Combat.Units;
@@ -366,5 +367,59 @@ public class GraveWormTests
         sim.TakeEvents();
         sim.Run(3 * sim.Tuning.Num("enemies.grave_worm.biteEvery") + 0.02);
         Assert.Equal(3, sim.TakeEvents().Count(e => e.Kind == CombatEventKind.EnemyStruck && e.UnitId == worm.Id));
+    }
+}
+
+/// <summary>enemyChances and maxAlive in fights (PLAN.md section 6.3, M6.7).</summary>
+public class SpawnChanceTests
+{
+    private static Quest.Combat.Waves.FightPlan Plan()
+    {
+        var tuning = TestData.Tuning();
+        tuning.Root["fights"]!["fight1"]!["enemyChances"] = System.Text.Json.Nodes.JsonNode.Parse("""{"bone_hound": 0.1, "armored_skeleton": 0.2}""");
+        tuning.Root["fights"]!["fight1"]!["maxAlive"] = System.Text.Json.Nodes.JsonNode.Parse("""{"bone_hound": 2}""");
+        tuning.Set("fights.fight1.archerChance", 0.2);
+        tuning.Set("fights.fight1.spearmanChance", 0.25);
+        tuning.Set("fights.fight1.maxArchers", 3);
+        return Quest.Combat.Waves.FightPlan.Build(tuning, "fight1", 4, new Quest.Core.NextFightChanges());
+    }
+
+    [Theory]
+    [InlineData(0.05, "bone_hound")]
+    [InlineData(0.15, "armored_skeleton")]
+    [InlineData(0.35, "skeleton_archer")]
+    [InlineData(0.6, "spearman")]
+    [InlineData(0.9, "skeleton")]
+    public void Enemy_chances_come_first_in_order_then_archers_then_spearmen(double roll, string expected)
+    {
+        Assert.Equal(expected, Plan().PickType(roll, _ => 0));
+    }
+
+    [Fact]
+    public void A_type_at_its_max_alive_becomes_a_skeleton()
+    {
+        Assert.Equal("skeleton", Plan().PickType(0.05, type => type == "bone_hound" ? 2 : 0));
+        Assert.Equal("skeleton", Plan().PickType(0.35, type => type == "skeleton_archer" ? 3 : 0));
+    }
+
+    [Fact]
+    public void Chances_and_caps_hold_over_many_seeded_spawns()
+    {
+        var plan = Plan();
+        var rng = new Quest.Core.SeededRandom("chances");
+        var alive = new System.Collections.Generic.Dictionary<string, int>();
+        int hounds = 0, armored = 0;
+        const int spawns = 20000;
+        for (int i = 0; i < spawns; i++)
+        {
+            string type = plan.PickType(rng.NextDouble(), t => alive.GetValueOrDefault(t));
+            alive[type] = alive.GetValueOrDefault(type) + 1;
+            Assert.True(alive.GetValueOrDefault("bone_hound") <= 2);
+            if (type == "bone_hound") hounds++;
+            if (type == "armored_skeleton") armored++;
+            if (i % 3 == 0) alive.Clear(); // enemies die now and then
+        }
+        Assert.InRange(armored / (double)spawns, 0.18, 0.22);
+        Assert.InRange(hounds / (double)spawns, 0.08, 0.11); // a 10% chance, held back a little by the cap
     }
 }
