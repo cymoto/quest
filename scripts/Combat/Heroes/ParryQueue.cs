@@ -122,7 +122,7 @@ public sealed class ParryQueue
         foreach (var attack in landing)
         {
             ReleaseAttack(attack);
-            _sim.DamageHero(_hero, attack.Damage, attack.SourceId);
+            _sim.LandAttack(_hero, attack);
         }
     }
 

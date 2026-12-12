@@ -115,7 +115,14 @@ public sealed partial class CombatSim
     {
         if (hero.IsDown) return;
         if (hero.Kit.TryIntercept(attack)) return;
+        LandAttack(hero, attack);
+    }
+
+    /// <summary>An attack that wasn't parried hits the hero, then its attacker's on-hit effect happens (a wraith drains faith).</summary>
+    public void LandAttack(HeroUnit hero, IncomingAttack attack)
+    {
         DamageHero(hero, attack.Damage, attack.SourceId);
+        attack.Attacker?.Type.OnHitHero(attack.Attacker, hero, this);
     }
 
     /// <summary>DEF reduces the damage, then the shield absorbs what it can, then HP takes the rest.</summary>

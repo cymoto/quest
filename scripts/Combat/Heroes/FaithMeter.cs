@@ -15,7 +15,8 @@ public sealed class FaithMeter
     public double Max { get; }
     public double Share => Max <= 0 ? 0 : Value / Max;
 
-    public void Add(double amount) => Value = Math.Min(Max, Value + amount);
+    /// <summary>Adds faith (or takes it away when negative), kept between 0 and max.</summary>
+    public void Add(double amount) => Value = Math.Clamp(Value + amount, 0, Max);
 
     /// <summary>Empties the meter and returns how full it was (0 to 1).</summary>
     public double Empty()

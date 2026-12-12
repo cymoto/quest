@@ -51,6 +51,9 @@ public abstract class EnemyType
     /// <summary>Called every frame, even while it is carried or frozen (a powder keg's fuse keeps burning).</summary>
     public virtual void UpdateAlways(EnemyUnit enemy, double dt, CombatSim sim) { }
 
+    /// <summary>Called after one of its attacks hits a hero (not when parried).</summary>
+    public virtual void OnHitHero(EnemyUnit enemy, HeroUnit hero, CombatSim sim) { }
+
     /// <summary>Called once when it dies (a fallen powder keg still blows up; a bog slime splits).</summary>
     public virtual void OnDeath(EnemyUnit enemy, CombatSim sim) { }
 

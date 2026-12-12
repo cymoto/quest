@@ -12,14 +12,17 @@ public static class EnemyMoves
     /// The shared melee step. It goes after the nearest standing hero: first to that hero's row, then it turns to
     /// face them, strikes when they are within reach, or walks one square toward them. With nobody standing it
     /// walks forward and turns at the edge. With a hold column it never walks past that column (the ice wizard).
+    /// An enemy that passes through heroes (the wraith) changes row into a hero's square instead of going around,
+    /// and one that can't strike right now (a faded wraith) walks on instead.
     /// </summary>
-    public static void MeleeStep(EnemyUnit enemy, CombatSim sim, int? holdColumn = null)
+    public static void MeleeStep(EnemyUnit enemy, CombatSim sim, int? holdColumn = null, bool passesHeroes = false,
+        bool canStrike = true)
     {
         var target = sim.Grid.NearestStandingHero(enemy.Pos);
         if (target == null) { Wander(enemy, sim, holdColumn); return; }
-        if (MoveTowardRowOf(enemy, target, sim)) return;
+        if (MoveTowardRowOf(enemy, target, sim, passesHeroes)) return;
         if (TurnToward(enemy, target, sim)) return;
-        if (StrikeWithinReach(enemy, sim)) return;
+        if (canStrike && StrikeWithinReach(enemy, sim)) return;
         if (IsHolding(enemy, holdColumn)) return;
         WalkForward(enemy, sim);
     }
@@ -36,11 +39,11 @@ public static class EnemyMoves
     /// Moves one row toward the target's row. If a standing hero fills that square, it steps one square along
     /// its row instead (toward the target's column, or forward), so it can come around the hero.
     /// </summary>
-    public static bool MoveTowardRowOf(EnemyUnit enemy, HeroUnit target, CombatSim sim)
+    public static bool MoveTowardRowOf(EnemyUnit enemy, HeroUnit target, CombatSim sim, bool passesHeroes = false)
     {
         if (enemy.Pos.Row == target.Pos.Row) return false;
         var next = enemy.Pos.Step(target.Pos.Row > enemy.Pos.Row ? 1 : -1, 0);
-        if (sim.Grid.StandingHeroAt(next) == null) { sim.MoveEnemy(enemy, next); return true; }
+        if (passesHeroes || sim.Grid.StandingHeroAt(next) == null) { sim.MoveEnemy(enemy, next); return true; }
         SidestepAround(enemy, sim);
         return true;
     }

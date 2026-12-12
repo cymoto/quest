@@ -60,6 +60,8 @@ public abstract class HeroKit
     /// <summary>The hero's player left the fight. The kit lets go of what it holds, the same as going down.</summary>
     public virtual void OnLeave() => OnDown();
     public virtual void OnEnemyRemoved(EnemyUnit enemy) { }
+    /// <summary>Something drains faith (a wraith's hit). Only the Cleric has faith; for everyone else it does nothing.</summary>
+    public virtual void LoseFaith(double amount) { }
     /// <summary>A holy wave picked this enemy up: forget any attack it had waiting.</summary>
     public virtual void OnEnemyCarried(EnemyUnit enemy) { }
 

@@ -27,5 +27,6 @@ public static class StarterEnemies
         registry.Register(new ArmoredType());
         registry.Register(new HoundType());
         registry.Register(new PowderKegType());
+        registry.Register(new WraithType());
     }
 }

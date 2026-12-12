@@ -184,3 +184,77 @@ public class PowderKegTests
         Assert.Equal(beyond.MaxHp - 35, beyond.Hp, 6);
     }
 }
+
+/// <summary>The wraith (PLAN.md section 6.2, M6.7).</summary>
+public class WraithTests
+{
+    private static double SolidTime(CombatSim sim) => sim.Tuning.Num("enemies.wraith.solidTime");
+
+    [Fact]
+    public void A_wraith_walks_through_a_hero_in_its_way()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 4, 5), ("pirate", 3, 5));
+        var wraith = sim.Spawn("wraith", 2, 5);
+        sim.Run(wraith.StepInterval + 0.01);
+        Assert.Equal(new GridPos(3, 5), wraith.Pos);
+    }
+
+    /// <summary>A frozen wraith with a frozen skeleton behind it, waited until the wraith fades.</summary>
+    private static (CombatSim Sim, HeroUnit Hero, EnemyUnit Wraith, EnemyUnit Behind) FadedWraith(string heroClass)
+    {
+        var sim = CombatTestKit.Solo(heroClass, 2, 2);
+        var wraith = sim.Spawn("wraith", 2, 6);
+        var behind = sim.Spawn("skeleton", 2, 8);
+        wraith.Frozen = behind.Frozen = true;
+        sim.Run(SolidTime(sim) + 0.05);
+        Assert.Equal("faded", wraith.Type.Pose(wraith));
+        return (sim, sim.OnlyHero(), wraith, behind);
+    }
+
+    [Theory]
+    [InlineData("elf", ProjectileKind.Arrow)]
+    [InlineData("pirate", ProjectileKind.Cannonball)]
+    public void Shots_fly_through_a_faded_wraith(string heroClass, ProjectileKind kind)
+    {
+        var (sim, hero, wraith, behind) = FadedWraith(heroClass);
+        sim.ShootFromHero(hero, kind, 2, 20, 10);
+        sim.Run(0.5);
+        Assert.Equal(wraith.MaxHp, wraith.Hp, 6);
+        Assert.True(behind.Hp < behind.MaxHp);
+    }
+
+    [Fact]
+    public void The_holy_arrow_hits_a_faded_wraith()
+    {
+        var (sim, cleric, wraith, behind) = FadedWraith("cleric");
+        sim.ShootFromHero(cleric, ProjectileKind.HolyArrow, 2, 20, 10);
+        sim.Run(0.5);
+        Assert.True(wraith.Hp < wraith.MaxHp);
+        Assert.Equal(behind.MaxHp, behind.Hp, 6);
+    }
+
+    [Fact]
+    public void A_solid_wraith_is_hit_by_an_arrow()
+    {
+        var sim = CombatTestKit.Solo("elf", 2, 2);
+        var wraith = sim.Spawn("wraith", 2, 6);
+        wraith.Frozen = true;
+        sim.ShootFromHero(sim.OnlyHero(), ProjectileKind.Arrow, 2, 20, 10);
+        sim.Run(0.5);
+        Assert.True(wraith.Hp < wraith.MaxHp);
+    }
+
+    [Fact]
+    public void A_wraith_hit_drains_15_faith()
+    {
+        var sim = CombatTestKit.Solo("cleric", 2, 4);
+        var cleric = sim.OnlyHero();
+        var kit = (Quest.Combat.Heroes.ClericKit)cleric.Kit;
+        kit.Meter.Add(50);
+        double before = kit.Faith;
+        var wraith = sim.Spawn("wraith", 2, 5);
+        sim.Run(wraith.StepInterval + 0.01);
+        Assert.True(cleric.Hp < cleric.MaxHp);
+        Assert.Equal(before - 15, kit.Faith, 6);
+    }
+}

@@ -87,6 +87,8 @@ public sealed class ClericKit : HeroKit
         return (int)Math.Round(charge / _curve.FullCharge * (steps - 1));
     }
 
+    public override void LoseFaith(double amount) => AddFaith(-amount);
+
     private void AddFaith(double amount)
     {
         _faith.Add(amount);
