@@ -2,7 +2,10 @@ using Godot;
 
 namespace Quest.UI.Combat;
 
-/// <summary>Draws small HP and shield bars.</summary>
+/// <summary>
+/// Draws small HP and shield bars. Called from a node's _Draw (Godot's custom drawing hook), with that node
+/// passed in as the CanvasItem to draw on.
+/// </summary>
 public static class Bars
 {
     private static readonly Color Back = new(0, 0, 0, 0.7f);

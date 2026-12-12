@@ -36,6 +36,7 @@ public partial class EnemyView : UnitView
         Target = CombatLayout.Feet(state.Row, state.Col) + fanOffset;
         ZIndex = CombatLayout.ZIndex(state.Row, CombatLayout.LayerUnit);
         Sprite.FlipH = state.Facing > 0;
+        // Scale grows the drawing (the boss is drawn bigger); it doesn't change which square it stands on.
         Sprite.Scale = Vector2.One * (float)state.DrawScale;
         Sprite.Modulate = Tint(state);
         if (state.Frozen) Hold("windup");
@@ -56,6 +57,7 @@ public partial class EnemyView : UnitView
         _state.Hp = 0;
         QueueRedraw();
         if (Sheet != null && Sheet.HasAnimation("death")) Sprite.Play("death");
+        // A tween: wait half a second, fade the alpha to 0 over 0.4 s, then delete the node.
         var tween = CreateTween();
         tween.TweenInterval(0.5);
         tween.TweenProperty(this, "modulate:a", 0.0, 0.4);

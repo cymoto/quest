@@ -11,6 +11,8 @@ namespace Quest.UI.Combat;
 /// Debug keys for a fight run on this machine.
 /// F2: play the next hero on the grid, or restart as the next class when alone.
 /// F4: heroes can't die. F6: add the missing classes as idle heroes (no prompts, no input).
+/// F7: win the fight now (to skip ahead through a run).
+/// A plain C# class, not a node: the Combat screen forwards key events to Handle.
 /// </summary>
 public sealed class DebugFightTools
 {
@@ -27,7 +29,7 @@ public sealed class DebugFightTools
     private CombatSim Sim => _session.Sim;
 
     public string StatusLine =>
-        $"F2 switch hero   F4 can't die: {(_invulnerable ? "ON" : "off")}   F6 add idle heroes   F3 reload tuning";
+        $"F2 switch hero   F4 can't die: {(_invulnerable ? "ON" : "off")}   F6 add idle heroes   F7 win   F3 reload tuning";
 
     /// <summary>A fresh fight 1 with one hero of the given class, for testing without the campaign.</summary>
     public static FightSetup DefaultSetup(string classKey) => new()
@@ -54,11 +56,13 @@ public sealed class DebugFightTools
         return setup;
     }
 
+    /// <summary>True when the event was one of our debug actions (then the screen marks it as handled).</summary>
     public bool Handle(InputEvent e)
     {
         if (e.IsActionPressed("debug_switch_hero")) { SwitchHero(); return true; }
         if (e.IsActionPressed("debug_invulnerable")) { ToggleInvulnerable(); return true; }
         if (e.IsActionPressed("debug_add_idle")) { AddIdleHeroes(); return true; }
+        if (e.IsActionPressed("debug_win_fight")) { Sim.DebugWin(); return true; }
         return false;
     }
 

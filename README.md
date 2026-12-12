@@ -56,7 +56,9 @@ Then:
 1. Open Godot, choose **Import**, and pick `project.godot` in this folder.
 2. Press **Build** (top right) once, or let Godot build when you run.
 3. Press **F5** to run. The main menu opens.
-4. To try combat straight away, choose **Quick fight**. It skips the lobby and story and drops all four heroes
+4. **Play solo** starts a full run on your own: lobby (set a seed to replay a run), pick a hero, then the
+   campaign of story events, two fights and the boss, ending on the Run End screen with every vote listed.
+5. To try combat straight away, choose **Quick fight**. It skips the lobby and story and drops all four heroes
    onto the grid against a test wave (`fights.test` in `data/tuning.json`). You play the Paladin; press **F2**
    to take over the next hero. The others stand still, since there are no bots.
 
@@ -76,11 +78,16 @@ dotnet test tests/Quest.Tests     # runs the rules tests (no Godot needed)
 | F3 | Reload `data/tuning.json` while the game runs |
 | F4 | Combat: heroes can't die |
 | F6 | Combat: add the other classes as idle heroes, to test heals, revives and shields |
+| F7 | Combat: win the fight now (skip ahead through a run) |
+
+To check every screen connects, run a whole solo run by itself with no window:
+`godot --headless --path . -- --smoke-run` (prints `SMOKE OK` at the Run End screen; see `SmokeRun.cs`).
 
 ### Controls
 
 Move with WASD or the arrow keys. Basic attack: J, Space or the left mouse button (hold to repeat).
-Skill: K or the right mouse button. Ult: L or Q. Arrow prompts are answered with WASD or the arrow keys.
+Skill: K or the right mouse button (the Cleric holds it to charge and lets go to fire). Ult: L or Q.
+Arrow prompts are answered with WASD or the arrow keys. In story events, vote with the mouse or keys 1-4.
 
 ## Where things are
 
@@ -106,18 +113,28 @@ Rules (pure C#):
 
 | Folder | What's in it |
 |---|---|
-| `scripts/Core` | `TuningData` (reads tuning.json by path, e.g. `Num("paladin.basicDmg")`), `SeededRandom`, `StatRules` (the four stat formulas), `PartyMember` (a hero across a run), `RunData`, `NextFightChanges` |
+| `scripts/Core` | `LobbyState` (players and class picks), `TuningData` (reads tuning.json by path, e.g. `Num("paladin.basicDmg")`), `SeededRandom`, `StatRules` (the four stat formulas), `PartyMember` (a hero across a run), `RunData`, `NextFightChanges` |
 | `scripts/Data` | `EventLoader` and `EventParser`: read story JSON, check every event, skip bad ones with a clear message |
-| `scripts/Story` | The story event model and three registries of small handlers: `Effects/` (stat, heal, spawn, if...), `Conditions/` (votes, share, chance...), `Targets/` (voters, weakest, a class...) |
+| `scripts/Campaign` | `CampaignGenerator` (builds a run's 13 stops from a seed), `CampaignRun` (where the party is, story votes, fight results, the vote log) |
+| `scripts/Story` | `VoteSession` and `VoteCounter` (collecting and counting votes, tie-breaks), `EventResolver` (applies the winning and outvoted outcomes), the story event model and three registries of small handlers: `Effects/` (stat, heal, spawn, if...), `Conditions/` (votes, share, chance...), `Targets/` (voters, weakest, a class...) |
 | `scripts/Combat` | `CombatSim`, the whole fight as data, advanced by `Step(dt)`. `Units/` (heroes, enemies), `Heroes/` (one kit per class with its abilities), `Enemies/` (the enemy registry and shared moves), `Waves/` (fight plans and the wave director), `Prompts/` (arrow prompts) |
 
 Godot code:
 
 | Folder | What's in it |
 |---|---|
-| `scripts/Autoload` | Always-loaded nodes: `Settings` (input actions), `Tuning` (loads tuning.json), `GameSession`, `RunState`, `NetSession` |
-| `scripts/Scenes` | One script per screen: `MainMenu` (with Quick fight), `CombatScreen`, `Gallery` |
-| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui`), and `Combat/` views: grid, heroes, enemies, shots, HUD, prompts |
+| `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Tuning` (loads tuning.json), `GameSession` (the lobby and who you are), `RunState` (loads the story, runs the campaign and switches screens), `NetSession` (networking, M7), `SmokeRun` (the self-playing check) |
+| `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `RunEndScreen`, `Gallery` |
+| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui`, `ClassInfo`, `ClassCard`), `Story/` (progress track, scene strip, choices, outcomes, party panel) and `Combat/` views: grid, heroes, enemies, shots, HUD, prompts |
+
+New to Godot? The Godot scripts are commented for programmers new to game development: start with
+`scripts/Scenes/MainMenu.cs` (nodes, scenes, signals, `_Ready`), `scripts/Autoload/Tuning.cs` (autoloads),
+`scripts/Scenes/CombatScreen.cs` (`_Process` and delta time) and `scripts/UI/Combat/FloatingText.cs` (tweens).
+
+How a run flows: `RunState` builds a `CampaignRun` from the lobby's picks and a seed, then opens the Story
+screen for story stops and the Combat screen for fights. Votes go to `CampaignRun.ResolveStory`; a finished
+fight comes back through `FightLauncher` to `CampaignRun.ApplyFightResult`. After the last stop (or a lost
+fight) it opens Run End.
 
 How a fight runs: `CombatScreen` creates a `CombatSim` inside a `LocalCombatSession`. Every frame it sends the
 player's keys as `CombatCommand`s, steps the simulation, and hands the resulting `CombatSnapshot` and
@@ -153,4 +170,6 @@ the simulation directly, so an online client can draw the same screen from snaps
 Built so far: project setup and sprite import (milestone 1), the rules core with tests (milestone 2), grid
 combat with skeletons and waves (milestone 3), every hero ability including the Paladin's parry queue and
 the Cleric's heal prompt (milestone 4), and every enemy: shield spearman, skeleton archer, the boss, and
-placeholders for enemies that have no art yet (milestone 5). NOTES.md has a solo balance run of fights 1 and 2. See section 16 of PLAN.md for the full list of milestones.
+placeholders for enemies that have no art yet (milestone 5), and story mode with the full solo campaign:
+lobby, class select, story events with voting, fights and the boss, and the Run End screen (milestone 6).
+The Cleric was reworked to her charged holy arrow and faith heal. NOTES.md has a solo balance run of fights 1 and 2. See section 16 of PLAN.md for the full list of milestones.

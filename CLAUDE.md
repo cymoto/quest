@@ -19,6 +19,14 @@ Godot 4.8 .NET (C#) four-hero co-op grid game. README.md is for people; this fil
 Keep things small: small functions with clear names that say what they do, and good object-oriented design,
 so the code is very easy for a person to read and change.
 
+Comment the Godot code generously for a reader who knows programming in general but is new to game development
+and Godot. Wherever the code uses a Godot or game-dev idea, explain it in a short comment at that spot: what a
+node, scene, autoload, signal, tween, CanvasLayer, theme or resource is; when _Ready, _EnterTree, _Process,
+_Draw and _UnhandledInput run; what delta time is and why speeds and timers multiply by it; why something is
+an autoload; input actions, focus, anchors and containers. Explain why, not only what. This applies to
+everything in scripts/Autoload, scripts/Scenes and scripts/UI, both existing code you touch and anything new.
+The pure rules code keeps ordinary comments.
+
 ## Project rules
 
 - Every gameplay number comes from data/tuning.json; never hard-code one.

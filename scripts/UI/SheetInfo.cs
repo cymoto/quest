@@ -3,7 +3,12 @@ using Godot;
 
 namespace Quest.UI;
 
-/// <summary>One sprite sheet after reading its JSON: frames, animations and anchor points.</summary>
+/// <summary>
+/// One sprite sheet after reading its JSON: frames, animations and anchor points.
+/// A sprite sheet is one image holding every animation frame of a character side by side; the game cuts
+/// it into frames. Anchors are named points on the frame (the feet, where an arrow leaves the bow) so
+/// effects line up with the art.
+/// </summary>
 public sealed class SheetInfo
 {
     public string Name;
@@ -12,6 +17,7 @@ public sealed class SheetInfo
     public int FrameHeight;
     /// <summary>Feet anchor in 1x pixels from the frame's top-left.</summary>
     public Vector2 Feet;
+    /// <summary>Godot's container of named animations (each a list of frames with timings) for an AnimatedSprite2D.</summary>
     public SpriteFrames Frames;
     public Texture2D Sheet3x;
     public readonly Dictionary<string, Vector2> Anchors = new();
@@ -31,7 +37,10 @@ public sealed class SheetInfo
         return fromFeet;
     }
 
-    /// <summary>A 3x crop of one frame, for portraits and class cards.</summary>
+    /// <summary>
+    /// A 3x crop of one frame, for portraits and class cards. An AtlasTexture shows only a rectangle (Region)
+    /// of a bigger texture (Atlas), so one image can serve many frames without copying pixels.
+    /// </summary>
     public AtlasTexture Portrait(int frameIndex = 0) => new()
     {
         Atlas = Sheet3x,

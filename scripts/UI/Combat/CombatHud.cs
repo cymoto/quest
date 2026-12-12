@@ -8,6 +8,8 @@ namespace Quest.UI.Combat;
 /// <summary>
 /// The combat HUD: wave counter, a frame per hero along the top, the local player's three abilities
 /// with cooldown rings along the bottom, and a big banner for wave starts.
+/// HUD means "heads-up display": the information drawn over the game. It lives on its own CanvasLayer
+/// (see CombatScreen), so it stays on top and doesn't move with the game world.
 /// </summary>
 public partial class CombatHud : Control
 {
@@ -26,6 +28,7 @@ public partial class CombatHud : Control
     public override void _Ready()
     {
         SetAnchorsPreset(LayoutPreset.FullRect);
+        // The HUD covers the whole screen but shouldn't eat mouse clicks meant for what's underneath.
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
@@ -42,6 +45,7 @@ public partial class CombatHud : Control
         _bannerLeft = BannerSeconds;
     }
 
+    // Counting a timer down by delta (seconds since last frame) each frame: the banner fades after 1.6 s.
     public override void _Process(double delta)
     {
         if (_bannerLeft > 0) _bannerLeft -= delta;
@@ -110,6 +114,8 @@ public partial class CombatHud : Control
         double left = hero.CooldownLeft[slot], length = hero.CooldownLength[slot];
         bool ready = left <= 0 && !hero.Down;
         DrawCircle(centre, radius, ready ? new Color(0.2f, 0.35f, 0.2f) : new Color(0.15f, 0.15f, 0.2f));
+        // DrawArc angles are radians starting from the right (+X) and turning clockwise on screen;
+        // -Pi/2 is straight up, and Tau (2*Pi) is a full circle.
         if (!ready && length > 0)
             DrawArc(centre, radius - 1, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * (float)(1 - left / length), 24, Ui.Gold, 2);
         if (slot == 1 && hero.ChargeSeconds >= 0)

@@ -97,6 +97,13 @@ public sealed class WaveDirector
         return StarterEnemies.Skeleton;
     }
 
+    /// <summary>Debug: no more waves; the fight ends once the enemies on the grid are gone.</summary>
+    public void SkipRemainingWaves()
+    {
+        _pending.Clear();
+        _phase = Phase.Done;
+    }
+
     private void UpdateClearing()
     {
         if (_sim.Enemies.Any(e => !e.IsDead && !e.IsBoss)) return;

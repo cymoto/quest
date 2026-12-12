@@ -3,7 +3,11 @@ using Quest.Combat;
 
 namespace Quest.UI.Combat;
 
-/// <summary>Draws one hero: sprite, facing, downed pose, shield glow, HP bar and busy bar.</summary>
+/// <summary>
+/// Draws one hero: sprite, facing, downed pose, shield glow, charge glow, HP bar and busy bar.
+/// The sprite is a child node; the bars and glows are custom-drawn in _Draw, in this node's own
+/// coordinates, where (0, 0) is the hero's feet.
+/// </summary>
 public partial class HeroView : UnitView
 {
     private static readonly Color DownTint = new(0.55f, 0.55f, 0.6f);
@@ -30,6 +34,7 @@ public partial class HeroView : UnitView
         _state = state;
         Target = CombatLayout.Feet(state.Row, state.Col);
         ZIndex = CombatLayout.ZIndex(state.Row, state.Down ? CombatLayout.LayerDowned : CombatLayout.LayerUnit);
+        // Our sheets face right; FlipH mirrors the image to face left.
         Sprite.FlipH = state.Facing < 0;
         ShowDownPose(state.Down);
         PlayResting();
@@ -38,6 +43,7 @@ public partial class HeroView : UnitView
 
     private void ShowDownPose(bool down)
     {
+        // Rotation is in radians (Pi/2 is a quarter turn): a downed hero lies on their back.
         Sprite.Rotation = down ? -Mathf.Pi / 2 * (Sprite.FlipH ? -1 : 1) : 0;
         Sprite.Modulate = down ? DownTint : Colors.White;
     }
@@ -71,6 +77,7 @@ public partial class HeroView : UnitView
     public void FireHolyArrow()
     {
         PlayOnce("shoot");
+        // Adding the wings as a child makes them follow the hero; they delete themselves when their tween ends.
         AddChild(AngelWings.Make(Sprite.FlipH));
     }
 

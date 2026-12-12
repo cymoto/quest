@@ -9,6 +9,11 @@ namespace Quest.UI.Combat;
 /// <summary>
 /// Keeps one view per hero, enemy and shot in step with the latest snapshot, and turns one-off combat
 /// events into animations and floating numbers. Call Play with the frame's events before Apply.
+///
+/// Snapshots and events: a snapshot is the full state of the fight right now (where everyone is, their HP);
+/// events are things that just happened (an enemy died, a hero was hit). The snapshot keeps views in the
+/// right place; events trigger one-off effects such as an attack animation or a "-12" floating up.
+/// Online clients receive exactly these two things from the host, so this class works for them unchanged.
 /// </summary>
 public partial class CombatPresenter : Node2D
 {
@@ -67,6 +72,7 @@ public partial class CombatPresenter : Node2D
         RemoveMissing(_shots, shots.Select(s => s.Id));
     }
 
+    /// <summary>New units get a view node, added as a child so it is drawn and gets _Process calls.</summary>
     private void AddView<T>(Dictionary<int, T> views, int id, T view) where T : Node
     {
         views[id] = view;
@@ -78,6 +84,7 @@ public partial class CombatPresenter : Node2D
         var keep = present.ToHashSet();
         foreach (var id in views.Keys.Where(id => !keep.Contains(id)).ToList())
         {
+            // QueueFree deletes the node at the end of this frame (deleting mid-frame could break other code).
             views[id].QueueFree();
             views.Remove(id);
         }
@@ -158,6 +165,7 @@ public partial class CombatPresenter : Node2D
         for (int col = fire.FromCol; col <= fire.ToCol; col++)
         {
             var rect = CombatLayout.SquareRect(fire.Row, col).Grow(-2);
+            // Time.GetTicksMsec is milliseconds since the game started; a sine of it makes a cheap flicker.
             float flicker = 0.75f + 0.25f * Mathf.Sin((float)Time.GetTicksMsec() / 60f + col);
             DrawRect(rect, FireColour * new Color(1, 1, 1, flicker));
         }

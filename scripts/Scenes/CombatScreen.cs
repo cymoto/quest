@@ -11,7 +11,15 @@ namespace Quest.Scenes;
 /// <summary>
 /// The Combat screen: runs a fight session, draws its snapshot, reads the local player's keys and shows the
 /// result. With no fight prepared (by the campaign or the menu's Quick fight) it starts fight 1 with one Paladin.
-/// Debug keys: F2 switch hero, F4 heroes can't die, F6 add idle heroes (see DebugFightTools).
+/// Debug keys: F2 switch hero, F4 heroes can't die, F6 add idle heroes, F7 win (see DebugFightTools).
+///
+/// How the screen is split: the fight rules run in plain C# (CombatSim, behind an ICombatSession). Every frame
+/// this screen (1) sends the player's input to the session, (2) advances the session by delta time, then
+/// (3) hands the session's events and snapshot to the view nodes, which only draw. Keeping drawing separate
+/// from rules is what lets a client draw a fight that runs on the host's machine.
+///
+/// Node2D is the base type for things placed in the 2D world by position (sprites, the grid); Control nodes
+/// (the HUD) are for UI. Both are nodes, the building blocks of every Godot scene.
 /// </summary>
 public partial class CombatScreen : Node2D
 {
@@ -33,9 +41,13 @@ public partial class CombatScreen : Node2D
 
     private void BuildScene()
     {
+        // A CanvasLayer is a separate drawing layer: -1 draws behind everything, higher numbers on top.
+        // The HUD gets its own layer so it never sits under units or shots.
         var backdrop = new CanvasLayer { Layer = -1 };
         AddChild(backdrop);
         backdrop.AddChild(Ui.Backdrop());
+        // AddChild puts a node into the scene tree under this one. Only nodes in the tree are drawn and get
+        // _Process calls. Children draw after (on top of) their parent and earlier siblings.
         _grid = new GridView();
         AddChild(_grid);
         _presenter = new CombatPresenter();
@@ -46,6 +58,7 @@ public partial class CombatScreen : Node2D
         AddChild(hudLayer);
         _hud = new CombatHud();
         hudLayer.AddChild(_hud);
+        // A plain C# event: when the presenter raises Banner (wave started, boss), the HUD shows it.
         _presenter.Banner += _hud.ShowBanner;
     }
 
@@ -63,14 +76,19 @@ public partial class CombatScreen : Node2D
     public void UseSession(ICombatSession session)
     {
         _session = session;
+        // QueueFree deletes a node (and its children) safely at the end of the frame.
         _resultPanel?.QueueFree();
         _resultPanel = null;
         _grid.Rows = Tuning.Data.Int("general.gridRows");
         _grid.Cols = Tuning.Data.Int("general.gridCols");
         _grid.SpawnCol = session is LocalCombatSession local ? local.Sim.SpawnColumn : _grid.Cols - 1;
+        // QueueRedraw asks Godot to call the node's _Draw again on the next frame (custom drawing is cached).
         _grid.QueueRedraw();
     }
 
+    // _Process runs once per frame. delta is the time in seconds since the previous frame (about 0.016 at
+    // 60 frames per second, more on a slow machine). Moving the fight on by delta, not by "one step per frame",
+    // keeps the game the same speed on every machine.
     public override void _Process(double delta)
     {
         if (_session == null) return;
@@ -105,6 +123,7 @@ public partial class CombatScreen : Node2D
     private void Continue()
     {
         if (FightLauncher.HasCampaign) FightLauncher.Finish(_session.Result);
+        // Reloading the scene throws this screen away and builds it again from scratch: a clean restart.
         else GetTree().ReloadCurrentScene();
     }
 

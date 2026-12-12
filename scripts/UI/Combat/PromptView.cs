@@ -4,7 +4,10 @@ using Quest.Combat;
 
 namespace Quest.UI.Combat;
 
-/// <summary>Draws arrow prompts above heroes: the arrows still to enter and a circular timer.</summary>
+/// <summary>
+/// Draws arrow prompts above heroes: the arrows still to enter and a circular timer.
+/// It redraws every frame (QueueRedraw in Show) because the timer ring changes constantly.
+/// </summary>
 public partial class PromptView : Node2D
 {
     private const float ArrowSpacing = 9;

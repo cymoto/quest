@@ -8,6 +8,12 @@ namespace Quest.UI.Combat;
 /// <summary>
 /// Reads the local player's keys each frame and turns them into combat commands.
 /// While the player's own prompt is up, the direction keys answer it instead of moving.
+///
+/// Polling vs events: Godot can deliver input as events (_Input/_UnhandledInput) or you can ask the Input
+/// singleton every frame what is held. Here we poll, which suits held keys:
+/// - IsActionPressed: the action is held down right now (true every frame while held).
+/// - IsActionJustPressed / IsActionJustReleased: it went down / up since the previous frame (true for one frame).
+/// Actions such as "move_up" are named in Settings.cs, so remapping keys never changes this code.
 /// </summary>
 public sealed class CombatInput
 {

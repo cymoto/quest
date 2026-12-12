@@ -20,6 +20,8 @@ public static class SheetLoader
         ReadAnchors(json, info);
 
         var files = json["files"]!.AsObject();
+        // GD.Load loads a *resource* (an image, sound, scene...) that Godot imported into the project. Godot
+        // caches it, so loading the same path twice returns the same object.
         var sheet1x = GD.Load<Texture2D>(folderPath + files["1x"]!.GetValue<string>());
         info.Sheet3x = GD.Load<Texture2D>(folderPath + files["3x"]!.GetValue<string>());
 

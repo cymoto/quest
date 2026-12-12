@@ -3,7 +3,11 @@ using Quest.Combat;
 
 namespace Quest.UI.Combat;
 
-/// <summary>Draws a projectile: an arrow (tinted red for enemies, gold when parried) or a cannonball.</summary>
+/// <summary>
+/// Draws a projectile: an arrow (tinted red for enemies, gold when parried), a cannonball, or the Cleric's
+/// holy arrow sized by its charge. A Sprite2D shows a single texture at its Position.
+/// The view doesn't move the shot itself: each frame Sync copies the position from the latest snapshot.
+/// </summary>
 public partial class ShotView : Sprite2D
 {
     public static ShotView Create(ShotState state)

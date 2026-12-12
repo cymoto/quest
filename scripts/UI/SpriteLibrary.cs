@@ -48,6 +48,8 @@ public static class SpriteLibrary
     /// <summary>A sprite showing the sheet, playing startAnim (or idle, or its first animation).</summary>
     public static AnimatedSprite2D MakeSprite(string sheetName, string startAnim = null)
     {
+        // AnimatedSprite2D is the node that plays frame animations. Its origin (Position) is placed on the
+        // feet anchor with Offset, so setting Position puts the character's feet exactly there.
         var sprite = new AnimatedSprite2D { Centered = true };
         var info = Get(sheetName);
         if (info == null) return sprite;

@@ -5,6 +5,10 @@ namespace Quest.UI.Combat;
 /// <summary>
 /// Base for drawn units: a sprite from a sheet whose origin is the feet, gliding toward its square.
 /// One-off animations (attack, windup) play once and then hand back to the resting animation.
+///
+/// The rules put a unit on a whole square instantly; the view slides (glides) there over a few frames so
+/// movement looks smooth. That smoothing is visual only and never changes the fight.
+/// "abstract partial": subclasses (HeroView, EnemyView) fill in the glide speed and resting animation.
 /// </summary>
 public abstract partial class UnitView : Node2D
 {
@@ -26,6 +30,7 @@ public abstract partial class UnitView : Node2D
         if (Sprite == null)
         {
             Sprite = new AnimatedSprite2D { Centered = true };
+            // AnimationFinished is a signal the sprite sends when a non-looping animation reaches its last frame.
             Sprite.AnimationFinished += OnAnimationFinished;
             AddChild(Sprite);
         }
@@ -37,6 +42,8 @@ public abstract partial class UnitView : Node2D
 
     public void SnapToTarget() => Position = Target;
 
+    // Every frame, move a little toward the target. speed is pixels per second, so multiplying by delta
+    // (seconds since the last frame) gives this frame's step: the same glide speed at 30 or 144 FPS.
     public override void _Process(double delta)
     {
         float speed = GlideSquaresPerSecond * CombatLayout.SquareWidth;

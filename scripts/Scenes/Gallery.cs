@@ -9,6 +9,7 @@ namespace Quest.Scenes;
 /// <summary>
 /// M1 gallery: every hero and enemy sheet animating at game scale on a dark background, with names.
 /// Each sprite steps through its animations; the current one is written under it.
+/// A handy page for artists: drop a new sheet in assets/sprites and it appears here.
 /// </summary>
 public partial class Gallery : Node2D
 {
@@ -31,6 +32,8 @@ public partial class Gallery : Node2D
         ShowStep();
     }
 
+    // _Process runs every frame; delta is seconds since the last frame. Adding delta up gives a simple
+    // timer that runs at the same speed whatever the frame rate.
     public override void _Process(double delta)
     {
         _timer += delta;
@@ -91,6 +94,7 @@ public partial class Gallery : Node2D
 
     private void AddFloorLine(Vector2 feet)
     {
+        // Line2D is a node that draws a line through its points.
         var floor = new Line2D { Width = 1, DefaultColor = new Color(1, 1, 1, 0.15f) };
         floor.AddPoint(feet + new Vector2(-22, 0));
         floor.AddPoint(feet + new Vector2(22, 0));
@@ -109,6 +113,7 @@ public partial class Gallery : Node2D
                  new Vector2(x, y + 5), Ui.Small, Ui.Dim);
     }
 
+    // Sprite2D shows one image (a texture). Modulate multiplies its colours: a tint. FlipH mirrors it.
     private void AddEffect(Texture2D texture, Vector2 at, Color? tint = null, bool flip = false) =>
         AddChild(new Sprite2D { Texture = texture, Position = at, FlipH = flip, Modulate = tint ?? Colors.White });
 
@@ -142,6 +147,7 @@ public partial class Gallery : Node2D
         public void ShowAnimation(int step)
         {
             var anim = _info.AnimationNames[step % _info.AnimationNames.Count];
+            // AnimatedSprite2D plays named animations (lists of frames) from its SpriteFrames resource.
             _sprite.Play(anim);
             _animLabel.Text = $"anim: {anim}";
         }

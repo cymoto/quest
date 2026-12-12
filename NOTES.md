@@ -58,6 +58,11 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | A downed Pirate stops reloading (and stays unloaded); his fire keeps burning out | `PirateKit.OnDown` |
 | Fire fails (no cooldown) when the Pirate faces the grid edge | `PirateKit.UseUlt` |
 | Ties for the nearest hero row go to the upper row | `CombatGrid.NearestRowWithStandingHero` |
+| Solo has no vote timer; the timer option is greyed out in the solo lobby | `StoryScreen.VoteTimerSeconds`, `LobbyScreen` |
+| Only the host can press Continue on a story result; everyone else waits | `StoryScreen.ShowResolution` |
+| A random seed is "run-" plus six digits | `RunState.NewSeed` |
+| Back to lobby after a run clears everyone's class picks | `RunEndScreen.BackToLobby` |
+| Vote markers use one placeholder colour per class; the scene strip has placeholder skies per mood | `ClassInfo.Colour`, `SceneStrip` |
 | Spawn roll: one roll picks archer, then spearman, else skeleton; an archer over the cap becomes a skeleton | `WaveDirector.PickRandomType` |
 
 ## Solo balance run (milestone 5)

@@ -112,6 +112,13 @@ public sealed partial class CombatSim
         Emit(new CombatEvent(outcome == FightOutcome.Won ? CombatEventKind.FightWon : CombatEventKind.FightLost));
     }
 
+    /// <summary>Debug: skip the remaining waves and defeat every enemy, so the fight is won on the next step.</summary>
+    public void DebugWin()
+    {
+        Waves.SkipRemainingWaves();
+        foreach (var enemy in Enemies.ToList()) DamageEnemy(enemy, enemy.Hp + enemy.Shield + 1, null);
+    }
+
     public FightResult Result() => new()
     {
         Won = Outcome == FightOutcome.Won,

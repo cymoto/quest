@@ -9,6 +9,10 @@ namespace Quest.Autoload;
 /// Autoload, first in the list: points the rules log at Godot's output panel and registers every input
 /// action with its default bindings (PLAN.md section 7). Actions are made in code rather than in
 /// project.godot so the Settings screen can reset and remap them in one place.
+///
+/// Input actions are Godot's way to separate "what the player wants" from "which key they pressed": the game
+/// asks Input.IsActionPressed("basic") and the InputMap decides which keys, mouse buttons or controller
+/// buttons count as "basic". Remapping a key only changes the InputMap.
 /// </summary>
 public partial class Settings : Node
 {
@@ -27,6 +31,7 @@ public partial class Settings : Node
         ("debug_invulnerable", "Debug: heroes can't die"),
         ("debug_add_idle", "Debug: add idle heroes"),
         ("debug_log", "Debug: show log"),
+        ("debug_win_fight", "Debug: win the fight now"),
     };
 
     /// <summary>Default bindings per action. Controller buttons are a guess (PLAN.md section 17, item 16).</summary>
@@ -44,6 +49,7 @@ public partial class Settings : Node
         ["debug_invulnerable"] = () => new InputEvent[] { Key(Godot.Key.F4) },
         ["debug_add_idle"] = () => new InputEvent[] { Key(Godot.Key.F6) },
         ["debug_log"] = () => new InputEvent[] { Key(Godot.Key.F1) },
+        ["debug_win_fight"] = () => new InputEvent[] { Key(Godot.Key.F7) },
     };
 
     public override void _EnterTree()
@@ -64,7 +70,8 @@ public partial class Settings : Node
         foreach (var (action, _) in Actions)
         {
             bool isNew = !InputMap.HasAction(action);
-            if (isNew) InputMap.AddAction(action, 0.4f);
+            // 0.4 is the dead zone: how far a stick must tilt before it counts as pressed.
+        if (isNew) InputMap.AddAction(action, 0.4f);
             if (isNew || resetToDefaults) ApplyDefaultBindings(action);
         }
     }
@@ -75,8 +82,10 @@ public partial class Settings : Node
         foreach (var ev in DefaultBindings[action]()) InputMap.ActionAddEvent(action, ev);
     }
 
+    // A physical keycode is the key's position on the keyboard, so W/A/S/D stay in the same place on AZERTY keyboards.
     private static InputEventKey Key(Godot.Key k) => new() { PhysicalKeycode = k };
     private static InputEventMouseButton Mouse(MouseButton b) => new() { ButtonIndex = b };
+    // Device -1 means "any controller".
     private static InputEventJoypadButton Pad(JoyButton b) => new() { ButtonIndex = b, Device = -1 };
     private static InputEventJoypadMotion Stick(JoyAxis axis, float dir) => new() { Axis = axis, AxisValue = dir, Device = -1 };
 }

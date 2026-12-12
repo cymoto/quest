@@ -2,7 +2,11 @@ using Godot;
 
 namespace Quest.UI.Combat;
 
-/// <summary>Placeholder grid tiles: a checkerboard floor with the spawn column marked.</summary>
+/// <summary>
+/// Placeholder grid tiles: a checkerboard floor with the spawn column marked.
+/// Drawn with Godot's immediate-style drawing: _Draw runs once (and again after QueueRedraw), and the
+/// rectangles it draws stay on screen until the next redraw. Cheap for things that rarely change.
+/// </summary>
 public partial class GridView : Node2D
 {
     private static readonly Color TileA = new(0.17f, 0.19f, 0.16f);

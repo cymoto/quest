@@ -19,7 +19,11 @@ public static class CombatLayout
     public static Rect2 SquareRect(int row, int col) =>
         new(Origin + new Vector2(col * SquareWidth, row * SquareHeight), new Vector2(SquareWidth, SquareHeight));
 
-    /// <summary>Lower rows draw in front of higher rows; layer orders things within a row.</summary>
+    /// <summary>
+    /// Lower rows draw in front of higher rows; layer orders things within a row. ZIndex is Godot's draw
+    /// order for 2D nodes (higher is drawn later, so on top). This gives a simple fake depth: a unit
+    /// nearer the bottom of the screen is "closer" to the camera.
+    /// </summary>
     public static int ZIndex(int row, int layer) => row * 10 + layer;
 
     public const int LayerDowned = 1;

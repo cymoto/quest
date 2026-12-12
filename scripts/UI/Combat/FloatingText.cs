@@ -2,7 +2,10 @@ using Godot;
 
 namespace Quest.UI.Combat;
 
-/// <summary>A damage or heal number that rises and fades.</summary>
+/// <summary>
+/// A damage or heal number that rises and fades. ZIndex decides drawing order among 2D nodes: higher
+/// draws on top, whatever the node's place in the tree.
+/// </summary>
 public partial class FloatingText : Label
 {
     private const float Rise = 14;
@@ -18,6 +21,10 @@ public partial class FloatingText : Label
         return label;
     }
 
+    // A *tween* animates a property from its current value to a target value over time, so you don't have to
+    // write the per-frame maths in _Process yourself. Here: move up and fade out at the same time
+    // (SetParallel), then (Chain) call QueueFree to delete the label when both are done.
+    // "modulate:a" is a property path: the alpha (opacity) part of the Modulate colour.
     public override void _Ready()
     {
         var tween = CreateTween().SetParallel();

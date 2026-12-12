@@ -1,0 +1,92 @@
+using System.Collections.Generic;
+using System.Linq;
+using Quest.Combat;
+using Quest.Core;
+using Quest.Story;
+
+namespace Quest.Campaign;
+
+public enum RunOutcome { Ongoing, Won, Lost }
+
+/// <summary>
+/// A run in progress: the 13 nodes, where the party is, the vote log and fight totals.
+/// Story results and fight results come in here; the run moves itself on.
+/// </summary>
+public sealed class CampaignRun
+{
+    private readonly EventResolver _resolver;
+    private readonly TuningData _tuning;
+
+    public CampaignRun(RunData data, List<CampaignNode> nodes, EventResolver resolver, TuningData tuning)
+    {
+        Data = data;
+        Nodes = nodes;
+        _resolver = resolver;
+        _tuning = tuning;
+    }
+
+    public RunData Data { get; }
+    public List<CampaignNode> Nodes { get; }
+    public int Position { get; private set; }
+    public RunOutcome Outcome { get; private set; } = RunOutcome.Ongoing;
+    public List<VoteLogEntry> VoteLog { get; } = new();
+    public List<FightResult> Fights { get; } = new();
+
+    public CampaignNode Current => Position < Nodes.Count ? Nodes[Position] : null;
+    public bool IsOver => Outcome != RunOutcome.Ongoing;
+
+    // ---- story nodes ----
+
+    public List<StoryChoice> VisibleChoices() => _resolver.VisibleChoices(Current.Event, Data);
+
+    /// <summary>Resolves the current story node with the votes cast (player id → visible choice index).</summary>
+    public StoryResolution ResolveStory(IReadOnlyDictionary<int, int> votes)
+    {
+        var resolution = _resolver.Resolve(Current.Event, votes, Data);
+        VoteLog.Add(VoteLogEntry.From(Position, resolution, NameOf));
+        return resolution;
+    }
+
+    private string NameOf(int playerId) => Data.Member(playerId)?.DisplayName ?? $"Player {playerId}";
+
+    // ---- fight nodes ----
+
+    /// <summary>What the current fight node passes to the Combat screen (PLAN.md section 6.5).</summary>
+    public FightSetup FightSetup() => new()
+    {
+        FightKey = Current.Kind,
+        Seed = $"{Data.Seed}/node{Position}",
+        Heroes = Data.Party.Select(HeroSetup.FromMember).ToList(),
+        Changes = Data.NextFight,
+        BossHpPercent = Data.BossHpPercent,
+        BossName = Data.Villain,
+    };
+
+    /// <summary>Carries HP forward, gets downed heroes up, clears next-fight changes. A loss ends the run.</summary>
+    public void ApplyFightResult(FightResult result)
+    {
+        Fights.Add(result);
+        foreach (var hero in result.Heroes) Data.Member(hero.PlayerId)?.SetHpAfterFight(hero.IsDown ? 0 : hero.Hp);
+        if (!result.Won) { Outcome = RunOutcome.Lost; return; }
+        GetDownedHeroesUp();
+        Data.NextFight.Clear();
+        if (Current.IsBoss) Outcome = RunOutcome.Won;
+    }
+
+    private void GetDownedHeroesUp()
+    {
+        double getUpHp = _tuning.Num("campaign.downedGetUpHp");
+        foreach (var member in Data.Party.Where(m => m.Hp <= 0)) member.SetHpAfterFight(getUpHp);
+    }
+
+    /// <summary>Moves to the next node (after the result screen or the fight).</summary>
+    public void Advance()
+    {
+        if (IsOver) return;
+        Position++;
+        if (Position >= Nodes.Count) Outcome = RunOutcome.Won;
+    }
+
+    /// <summary>A client left: their hero leaves the run (PLAN.md section 12).</summary>
+    public void RemovePlayer(int playerId) => Data.RemovePlayer(playerId);
+}

@@ -11,6 +11,7 @@ public partial class ResultPanel : PanelContainer
     public static ResultPanel Make(FightResult result, string continueHint)
     {
         var panel = new ResultPanel();
+        // Anchors tie a Control's edges to points on its parent (here: the centre of the screen).
         panel.SetAnchorsPreset(LayoutPreset.Center);
         panel.Position = new Vector2(110, 60);
         panel.CustomMinimumSize = new Vector2(260, 140);

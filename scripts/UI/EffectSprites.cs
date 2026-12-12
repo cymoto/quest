@@ -3,7 +3,10 @@ using Godot;
 
 namespace Quest.UI;
 
-/// <summary>The effect images in assets/sprites/effects: arrow, cannonball and smoke puff.</summary>
+/// <summary>
+/// The effect images in assets/sprites/effects: arrow, cannonball, smoke puff, holy arrow and angel wings.
+/// Images become Texture2D resources when Godot imports them (the .import files next to each PNG).
+/// </summary>
 public static class EffectSprites
 {
     private const string Folder = "res://assets/sprites/effects/";
@@ -31,7 +34,10 @@ public static class EffectSprites
     private static readonly Vector2 WingsFrameSize = new(60, 46);
     private static readonly Vector2 WingsFeet = new(38, 45);
 
-    /// <summary>Offset for a centred Sprite2D so the arrow's tip sits on the node's position.</summary>
+    /// <summary>
+    /// Offset for a centred Sprite2D so the arrow's tip sits on the node's position. A centred sprite draws
+    /// its image around its Position; Offset shifts the image so a chosen point lands there instead.
+    /// </summary>
     public static Vector2 HolyArrowTipOffset => HolyArrowFrameSize / 2 - HolyArrowTip;
 
     /// <summary>The holy arrow at a size step: 0 is a quick tap, 10 a full charge.</summary>
