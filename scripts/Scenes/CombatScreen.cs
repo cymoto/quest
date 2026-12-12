@@ -7,6 +7,7 @@ using Quest.Combat.Net;
 using Quest.Core;
 using Quest.UI;
 using Quest.UI.Combat;
+using Quest.UI.Combat.Effects;
 using Quest.UI.Combat.Hud;
 
 namespace Quest.Scenes;
@@ -79,6 +80,11 @@ public partial class CombatScreen : Node2D
         hudLayer.AddChild(_hud);
         // A plain C# event: when the presenter raises Banner (wave started, boss), the HUD shows it.
         _presenter.Banner += _hud.ShowBanner;
+        // Shakes move this whole screen node (grid, units, effects). The backdrop and the HUD sit on
+        // CanvasLayers, which ignore their parent's position, so they stay still.
+        var shake = ScreenShake.For(this);
+        AddChild(shake);
+        _presenter.Shake += shake.Shake;
     }
 
     /// <summary>

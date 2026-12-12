@@ -5,6 +5,7 @@ using Quest.Autoload;
 using Quest.Combat;
 using Quest.UI;
 using Quest.UI.Combat;
+using Quest.UI.Combat.Hud;
 
 namespace Quest.Scenes;
 
@@ -61,6 +62,8 @@ public partial class MainMenu : Control
         AddJoinRow();
         AddButton("Quick fight", () => StartQuickFight("test"));
         AddButton("Mixed test fight", () => StartQuickFight("mixedTest"));
+        AddButton("New enemies test", () => StartQuickFight("mixedTest2"));
+        AddBossTestRow();
         AddButton("Sprite gallery", () => Go(Screens.Gallery));
         AddButton("Quit", () => GetTree().Quit());
     }
@@ -84,6 +87,24 @@ public partial class MainMenu : Control
         _address = new LineEdit { Text = DefaultAddress, CustomMinimumSize = new Vector2(90, 0) };
         _address.AddThemeFontSizeOverride("font_size", Ui.Normal);
         row.AddChild(_address);
+        _buttons.AddChild(row);
+    }
+
+    /// <summary>
+    /// "Boss:" then one small button per boss fight listed in tuning.json fights.bossTest, so each new boss can
+    /// be tried at once with all four heroes. The buttons sit in an HBoxContainer, so left and right
+    /// (or A and D) move focus between them.
+    /// </summary>
+    private void AddBossTestRow()
+    {
+        var row = new HBoxContainer();
+        row.AddChild(Ui.Label("Boss:", Ui.Normal, Ui.Accent));
+        foreach (var fightKey in Tuning.Data.Strs("fights.bossTest.fights"))
+        {
+            var button = Ui.Button(HudText.BossTestName(fightKey));
+            button.Pressed += () => StartQuickFight(fightKey);
+            row.AddChild(button);
+        }
         _buttons.AddChild(row);
     }
 

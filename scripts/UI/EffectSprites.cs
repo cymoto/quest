@@ -4,7 +4,8 @@ using Godot;
 namespace Quest.UI;
 
 /// <summary>
-/// The effect images in assets/sprites/effects: arrow, cannonball, smoke puff, holy arrow and angel wings.
+/// The effect images in assets/sprites/effects: arrows, cannonball, smoke, the heroes' holy effects, and the
+/// warnings, rubble, explosions, anchor, frost beam and tide of the M6.7 enemies and bosses.
 /// Images become Texture2D resources when Godot imports them (the .import files next to each PNG).
 /// </summary>
 public static class EffectSprites
@@ -72,6 +73,38 @@ public static class EffectSprites
     public const int WaveFrames = 3;
 
     public static AtlasTexture HolyWaveFrame(int index) => Frame("holy_wave_1x.png", WaveFrameSize, index, WaveFrames);
+
+    // ---- M6.7: warnings, rubble and the bosses' attacks (sizes and points from effects.json) ----
+
+    /// <summary>Warning square: two frames side by side, each exactly one grid square.</summary>
+    public static Texture2D DangerTileSheet => Load("danger_tile_1x.png");
+    public const int DangerTileFrames = 2;
+
+    /// <summary>Keg blast and broadside: five frames (flash, fireball, smoke), centred on a square.</summary>
+    public static Texture2D ExplosionSheet => Load("explosion_1x.png");
+    public const int ExplosionFrames = 5;
+    /// <summary>Moves a centred explosion frame so the blast's centre (16,17 in a 32x32 frame) lands on the position.</summary>
+    public static readonly Vector2 ExplosionCentreOffset = new(0, -1);
+
+    /// <summary>The Mountain King's boulder pile; its feet point is (16,21) in the 32x22 picture.</summary>
+    public static Texture2D Rubble => Load("rubble_1x.png");
+    public static readonly Vector2 RubbleFeet = new(16, 21);
+
+    /// <summary>The Grave Admiral's anchor (11x13); the chain ties on at rope_end (5,0).</summary>
+    public static Texture2D Anchor => Load("anchor_1x.png");
+    public static readonly Vector2 AnchorRopeEnd = new(5, 0);
+    public static Texture2D ChainLink => Load("chain_link_1x.png");
+    /// <summary>Pixels between chain links along the line.</summary>
+    public const float ChainLinkSpacing = 4;
+
+    /// <summary>The lich's frost lance: one 40x12 tile per square, three frames.</summary>
+    public static Texture2D FrostBeamSheet => Load("frost_beam_1x.png");
+    public const int FrostBeamFrames = 3;
+
+    /// <summary>The admiral's tide: a 24x192 wall of water, three frames; its front is the left edge (x 3).</summary>
+    public static Texture2D TideSheet => Load("tide_wave_1x.png");
+    public const int TideFrames = 3;
+    public static readonly Vector2 TideFrameSize = new(24, 192);
 
     /// <summary>One frame of a sheet whose frames sit side by side.</summary>
     private static AtlasTexture Frame(string file, Vector2 size, int index, int count) => new()

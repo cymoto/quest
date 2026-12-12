@@ -113,7 +113,7 @@ public class BossSharedTests
         sim.DamageEnemy(king, 50, null);
         sim.Run(1);
         events.AddRange(sim.TakeEvents());
-        Assert.Single(events.Where(e => e.Kind == CombatEventKind.BossPhaseChanged));
+        Assert.Single(events, e => e.Kind == CombatEventKind.BossPhaseChanged);
     }
 }
 
@@ -375,5 +375,53 @@ public class GraveAdmiralTests
         sim.Run(sim.Tuning.Num("enemies.grave_admiral.broadsideWarn") + 0.05);
         Assert.Equal(inside.MaxHp - sim.Stats.DamageTaken(sim.Tuning.Num("enemies.grave_admiral.broadsideDmg"), inside.Stats.DEF), inside.Hp, 6);
         Assert.Equal(outside.MaxHp, outside.Hp, 6);
+    }
+}
+
+/// <summary>What the screen needs from the snapshot to draw the boss attacks.</summary>
+public class BossSnapshotTests
+{
+    [Fact]
+    public void A_flying_anchor_says_who_threw_it_so_the_chain_can_be_drawn()
+    {
+        var sim = CombatTestKit.Solo("elf", 2, 1);
+        var admiral = sim.Spawn("grave_admiral", 0, 8);
+        ((Quest.Combat.Enemies.GraveAdmiralType)admiral.Type).ThrowAnchor(admiral, sim);
+        var shot = Assert.Single(SnapshotBuilder.From(sim).Shots);
+        Assert.Equal("Anchor", shot.Kind);
+        Assert.Equal(admiral.Id, shot.ShooterId);
+    }
+
+    [Fact]
+    public void A_warned_square_says_how_long_until_it_lands()
+    {
+        var sim = CombatTestKit.Solo("elf", 0, 0);
+        var king = sim.Spawn("troll_king", 2, 5);
+        ((Quest.Combat.Enemies.TrollKingType)king.Type).Slam(king, sim);
+        sim.Run(0.2);
+        double warn = sim.Tuning.Num("enemies.troll_king.slamWarn");
+        Assert.All(SnapshotBuilder.From(sim).DangerTiles, t => Assert.Equal(warn - 0.2, t.TimeLeft, 2));
+    }
+
+    [Fact]
+    public void A_lit_keg_warns_with_the_fuse_time_left()
+    {
+        var sim = CombatTestKit.Solo("paladin", 2, 4);
+        var keg = sim.Spawn("powder_keg", 2, 5);
+        sim.Run(keg.StepInterval + 0.3);
+        double fuse = sim.Tuning.Num("enemies.powder_keg.fuseTime");
+        var tiles = SnapshotBuilder.From(sim).DangerTiles;
+        Assert.NotEmpty(tiles);
+        Assert.All(tiles, t => Assert.InRange(t.TimeLeft, 0.01, fuse - 0.2));
+    }
+
+    [Fact]
+    public void Rubble_says_how_long_it_has_left_so_it_can_fade_out()
+    {
+        var sim = CombatTestKit.Solo("elf", 0, 0);
+        sim.PlaceRubble(new GridPos(1, 4), 5);
+        sim.Run(1);
+        var rubble = Assert.Single(SnapshotBuilder.From(sim).Rubble);
+        Assert.Equal(4, rubble.TimeLeft, 2);
     }
 }

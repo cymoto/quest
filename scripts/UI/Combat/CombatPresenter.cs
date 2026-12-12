@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Quest.Combat;
+using Quest.UI.Combat.Effects;
 
 namespace Quest.UI.Combat;
 
@@ -19,10 +20,17 @@ public partial class CombatPresenter : Node2D
 {
     private static readonly Color FireColour = new(1f, 0.45f, 0.1f, 0.45f);
     private const float FanSpacing = 5;
+    private const string AnchorHand = "anchor_hand";
+    private const double ExplosionSeconds = 0.4;
+    private const double FrostBeamSeconds = 0.4;
+    private const double FrostFrameSeconds = 0.08;
+    /// <summary>The frost beam runs at a unit's chest, this far above the feet.</summary>
+    private const float ChestHeight = 18;
 
     private readonly Dictionary<int, HeroView> _heroes = new();
     private readonly Dictionary<int, EnemyView> _enemies = new();
     private readonly Dictionary<int, ShotView> _shots = new();
+    private readonly GroundMarks _marks = new();
     private List<FireState> _fires = new();
     private CombatSnapshot _snapshot;
     private static readonly Color SlowRowTint = new(0.55f, 0.8f, 1f, 0.12f);
@@ -31,6 +39,13 @@ public partial class CombatPresenter : Node2D
     /// <summary>Raised for big messages such as "Wave 2 of 5".</summary>
     public event Action<string> Banner;
 
+    /// <summary>Raised when the screen should shake (a slam, a roar, an explosion); 1 is a full-strength shake.</summary>
+    public event Action<float> Shake;
+
+    // _Ready runs once when the presenter enters the scene tree, before any unit view is added,
+    // so the ground marks are its first child and draw under everything else.
+    public override void _Ready() => AddChild(_marks);
+
     public Vector2 HeroFeet(int heroId) => _heroes.TryGetValue(heroId, out var v) ? v.Position : Vector2.Zero;
 
     public void Apply(CombatSnapshot snapshot)
@@ -38,6 +53,8 @@ public partial class CombatPresenter : Node2D
         SyncHeroes(snapshot.Heroes);
         SyncEnemies(snapshot.Enemies);
         SyncShots(snapshot.Shots);
+        LinkAnchorChains(snapshot.Shots);
+        _marks.Show(snapshot);
         _fires = snapshot.Fires;
         _snapshot = snapshot;
         QueueRedraw();
@@ -74,6 +91,16 @@ public partial class CombatPresenter : Node2D
             else AddView(_shots, state.Id, ShotView.Create(state));
         }
         RemoveMissing(_shots, shots.Select(s => s.Id));
+    }
+
+    /// <summary>A flying anchor's chain runs back to the hand of the enemy who threw it, wherever he stands now.</summary>
+    private void LinkAnchorChains(List<ShotState> shots)
+    {
+        foreach (var shot in shots.Where(s => s.Kind == nameof(ProjectileKind.Anchor)))
+        {
+            var thrower = Enemy(shot.ShooterId);
+            _shots[shot.Id].ChainFrom(thrower?.Anchor(AnchorHand));
+        }
     }
 
     /// <summary>New units get a view node, added as a child so it is drawn and gets _Process calls.</summary>
@@ -128,6 +155,14 @@ public partial class CombatPresenter : Node2D
             case CombatEventKind.HolyLance: StrikeHolyLance(e.UnitId); break;
             case CombatEventKind.EnemyDied: KillEnemyView(e.UnitId); break;
             case CombatEventKind.EnemyDamaged: ShowEnemyHit(e); break;
+            case CombatEventKind.EnemyImmune: Float(e.Pos, "immune", Ui.Shield); break;
+            case CombatEventKind.EnemySurfaced: PlayEnemy(e.UnitId, "erupt"); break;
+            case CombatEventKind.Explosion: Explode(e.Pos, (int)e.Amount); break;
+            case CombatEventKind.FrostBeam: FireFrostBeam(e.Pos.Row); break;
+            case CombatEventKind.TideWave: SweepTide(); break;
+            case CombatEventKind.BoulderLanded: Shake?.Invoke(0.5f); break;
+            case CombatEventKind.ScreenShake: Shake?.Invoke((float)e.Amount); break;
+            case CombatEventKind.BossPhaseChanged: PlayEnemy(e.UnitId, "roar"); break;
             case CombatEventKind.HeroDamaged: ShowHeroHit(e); break;
             case CombatEventKind.HeroHealed: if (e.Amount >= 1) Float(e.Pos, $"+{e.Amount:0}", Ui.Good); break;
             case CombatEventKind.HeroRevived: Float(e.Pos, "Revived!", Ui.Good); break;
@@ -167,6 +202,8 @@ public partial class CombatPresenter : Node2D
     /// <summary>The enemy flashes and jolts away from the hero who hit it; its number pops up above it.</summary>
     private void ShowEnemyHit(CombatEvent e)
     {
+        // A hit that did nothing (a blocked hit already says "immune") shows no "0".
+        if (e.Amount < 0.5) return;
         var view = Enemy(e.UnitId);
         // Enemies come from the right, so with no attacker to go by (a story effect, a debug kill) they jolt right.
         view?.ReactToHit(AwayFrom(view, Hero(e.OtherId), fallback: 1), e.Amount);
@@ -211,6 +248,45 @@ public partial class CombatPresenter : Node2D
         view.Die();
     }
 
+    // ---- boss and enemy attacks ----
+
+    /// <summary>A blast on every square within 'radius' of the centre (0 is just that square), and a shake.</summary>
+    private void Explode(GridPos centre, int radius)
+    {
+        for (int row = centre.Row - radius; row <= centre.Row + radius; row++)
+            for (int col = centre.Col - radius; col <= centre.Col + radius; col++)
+                if (IsOnGrid(row, col)) AddExplosion(row, col);
+        Shake?.Invoke(1);
+    }
+
+    private void AddExplosion(int row, int col)
+    {
+        var blast = Flipbook.Make(EffectSprites.ExplosionSheet, EffectSprites.ExplosionFrames,
+            ExplosionSeconds / EffectSprites.ExplosionFrames, ExplosionSeconds,
+            CombatLayout.Centre(row, col), CombatLayout.ZIndex(row, CombatLayout.LayerOverlay));
+        blast.Offset = EffectSprites.ExplosionCentreOffset;
+        AddChild(blast);
+    }
+
+    /// <summary>The lich's frost lance: a shimmering beam tile on every square of the row at chest height.</summary>
+    private void FireFrostBeam(int row)
+    {
+        for (int col = 0; col < GridCols; col++)
+            AddChild(Flipbook.Make(EffectSprites.FrostBeamSheet, EffectSprites.FrostBeamFrames, FrostFrameSeconds, FrostBeamSeconds,
+                CombatLayout.Feet(row, col) - new Vector2(0, ChestHeight), CombatLayout.ZIndex(row, CombatLayout.LayerOverlay)));
+    }
+
+    /// <summary>The admiral's tide sweeps across the whole grid from right to left.</summary>
+    private void SweepTide()
+    {
+        float left = CombatLayout.Origin.X;
+        AddChild(TideSweep.Make(left, left + GridCols * CombatLayout.SquareWidth, CombatLayout.Origin.Y));
+    }
+
+    private static int GridCols => Quest.Autoload.Tuning.Data.Int("general.gridCols");
+    private static int GridRows => Quest.Autoload.Tuning.Data.Int("general.gridRows");
+    private static bool IsOnGrid(int row, int col) => row >= 0 && row < GridRows && col >= 0 && col < GridCols;
+
     private void Float(GridPos pos, string text, Color colour, float weight = 0) =>
         AddChild(FloatingText.Make(text, CombatLayout.Feet(pos.Row, pos.Col) - new Vector2(0, 34), colour, weight));
 
@@ -231,7 +307,7 @@ public partial class CombatPresenter : Node2D
     }
 
     private Rect2 RowRect(int row) =>
-        CombatLayout.SquareRect(row, 0).Merge(CombatLayout.SquareRect(row, Quest.Autoload.Tuning.Data.Int("general.gridCols") - 1));
+        CombatLayout.SquareRect(row, 0).Merge(CombatLayout.SquareRect(row, GridCols - 1));
 
     /// <summary>The wall of light, its bright right edge on the front, its top on the grid's top; frames loop every 80 ms.</summary>
     private void DrawHolyWave(HolyWaveState wave)

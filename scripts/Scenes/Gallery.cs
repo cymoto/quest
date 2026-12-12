@@ -114,6 +114,30 @@ public partial class Gallery : Node2D
         AddEffect(EffectSprites.HolyArrowFrame(10), new Vector2(x + 350, y));
         AddLabel("effects: arrow, enemy arrow, parried arrow, cannonball, smoke 1-4, rock, holy lance, holy arrow",
                  new Vector2(x, y + 8), Ui.Small, Ui.Dim);
+        AddBossEffectsRow(x, y + 40);
+    }
+
+    /// <summary>The M6.7 effects: warning square, explosion, rubble, anchor and chain, frost beam, tide (shrunk).</summary>
+    private void AddBossEffectsRow(float x, float y)
+    {
+        AddEffect(Frame(EffectSprites.DangerTileSheet, EffectSprites.DangerTileFrames, 0), new Vector2(x + 20, y));
+        AddEffect(Frame(EffectSprites.ExplosionSheet, EffectSprites.ExplosionFrames, 1), new Vector2(x + 60, y));
+        AddEffect(EffectSprites.Rubble, new Vector2(x + 100, y));
+        AddEffect(EffectSprites.Anchor, new Vector2(x + 135, y));
+        for (int i = 0; i < 4; i++) AddEffect(EffectSprites.ChainLink, new Vector2(x + 150 + i * 4, y - 6));
+        AddEffect(Frame(EffectSprites.FrostBeamSheet, EffectSprites.FrostBeamFrames, 0), new Vector2(x + 195, y));
+        AddChild(new Sprite2D { Texture = Frame(EffectSprites.TideSheet, EffectSprites.TideFrames, 0), Position = new Vector2(x + 235, y), Scale = Vector2.One * 0.2f });
+        AddLabel("warning, explosion, rubble, anchor and chain, frost beam, tide (shrunk)", new Vector2(x, y + 20), Ui.Small, Ui.Dim);
+    }
+
+    /// <summary>
+    /// One frame of a strip of frames. An AtlasTexture shows just a region (here one frame) of a bigger
+    /// texture, so it can be used anywhere a normal texture can.
+    /// </summary>
+    private static AtlasTexture Frame(Texture2D sheet, int frames, int index)
+    {
+        var size = new Vector2(sheet.GetWidth() / frames, sheet.GetHeight());
+        return new AtlasTexture { Atlas = sheet, Region = new Rect2(index * size.X, 0, size.X, size.Y) };
     }
 
     // Sprite2D shows one image (a texture). Modulate multiplies its colours: a tint. FlipH mirrors it.

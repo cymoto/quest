@@ -5,8 +5,8 @@ using Quest.UI.Combat.Effects;
 namespace Quest.UI.Combat;
 
 /// <summary>
-/// Draws a projectile: an arrow (tinted red for enemies, gold when parried), a cannonball, or the Cleric's
-/// holy arrow sized by its charge. A Sprite2D shows a single texture at its Position.
+/// Draws a projectile: an arrow (tinted red for enemies, gold when parried), a cannonball, a rock, the Cleric's
+/// holy arrow sized by its charge, or the Grave Admiral's anchor with its chain back to his hand. A Sprite2D shows a single texture at its Position.
 /// The view doesn't move the shot itself: each frame Sync copies the position from the latest snapshot.
 /// </summary>
 public partial class ShotView : Sprite2D
@@ -17,6 +17,7 @@ public partial class ShotView : Sprite2D
     private const double RockSpinRadiansPerSecond = 3 * Mathf.Pi;
 
     private Vector2 _target;
+    private Vector2? _chainFrom;
     private Vector2 _velocity;
     private double _sinceSync;
 
@@ -36,6 +37,7 @@ public partial class ShotView : Sprite2D
         nameof(ProjectileKind.Cannonball) => EffectSprites.Cannonball,
         nameof(ProjectileKind.Rock) or nameof(ProjectileKind.ParriedRock) => EffectSprites.Rock,
         nameof(ProjectileKind.HolyArrow) => EffectSprites.HolyArrowFrame(state.SizeStep),
+        nameof(ProjectileKind.Anchor) => EffectSprites.Anchor,
         _ => EffectSprites.Arrow,
     };
 
@@ -66,6 +68,36 @@ public partial class ShotView : Sprite2D
         FlipH = state.Dir < 0;
         if (Offset != Vector2.Zero) Offset = new Vector2(FlipH ? -EffectSprites.HolyArrowTipOffset.X : EffectSprites.HolyArrowTipOffset.X, Offset.Y);
         ZIndex = CombatLayout.ZIndex(state.Row, CombatLayout.LayerShot);
+    }
+
+    /// <summary>
+    /// Where the chain starts (the thrower's hand, in the presenter's coordinates), or null for no chain.
+    /// The presenter sets it each frame because the hand belongs to another view.
+    /// </summary>
+    public void ChainFrom(Vector2? hand)
+    {
+        _chainFrom = hand;
+        QueueRedraw();
+    }
+
+    // _Draw adds custom drawing to this node, in its own coordinates (0,0 is the node's Position).
+    // FlipH flips only the texture, so the rope end's side is flipped by hand here.
+    public override void _Draw()
+    {
+        if (_chainFrom is not Vector2 hand) return;
+        var size = EffectSprites.Anchor.GetSize();
+        var ropeEnd = EffectSprites.AnchorRopeEnd - size / 2;
+        if (FlipH) ropeEnd.X = -ropeEnd.X;
+        DrawChain(hand - Position, ropeEnd);
+    }
+
+    /// <summary>A chain link every few pixels along the line from one point to the other.</summary>
+    private void DrawChain(Vector2 from, Vector2 to)
+    {
+        var link = EffectSprites.ChainLink;
+        var half = link.GetSize() / 2;
+        int count = Mathf.Max(1, (int)(from.DistanceTo(to) / EffectSprites.ChainLinkSpacing));
+        for (int i = 0; i <= count; i++) DrawTexture(link, (from.Lerp(to, i / (float)count) - half).Round());
     }
 
     // _Process runs every frame with delta = seconds since the last frame: move on by velocity * time.

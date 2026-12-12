@@ -13,7 +13,20 @@ public static class HudText
         "boss" => "Boss fight",
         "test" => "Quick fight",
         "mixedTest" => "Mixed test fight",
+        "mixedTest2" => "New enemies test",
+        "boss_troll" => "The Mountain King",
+        "boss_lich" => "The bone lich",
+        "boss_admiral" => "The Grave Admiral",
         _ when fightKey.StartsWith("fight") => "Fight " + fightKey.Substring(5),
+        _ => fightKey,
+    };
+
+    /// <summary>The short name on a main-menu boss test button.</summary>
+    public static string BossTestName(string fightKey) => fightKey switch
+    {
+        "boss_troll" => "King",
+        "boss_lich" => "Lich",
+        "boss_admiral" => "Admiral",
         _ => fightKey,
     };
 

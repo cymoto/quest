@@ -93,6 +93,9 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | The anchor flies down the row of the standing hero furthest back (lowest column, ties to the lower id) and hits the first standing hero in that row, who is dragged toward him; being hooked cancels a charge with no cooldown | `GraveAdmiralType.ThrowAnchor`, `ClericKit.Interrupt` |
 | The admiral's phase 2 adds alternate at random between a wraith and a powder keg | `enemies.grave_admiral.phase2Adds` |
 | The tide moves the leftmost heroes first, so a hero behind another still moves | `GraveAdmiralType.Tide` |
+| A test boss from the main menu is labelled with its fight title ("The Mountain King"); in a run the boss keeps the villain's name | `DebugFightTools.QuickSetup` |
+| A burrowed grave worm and a faded wraith or admiral are drawn at 35% opacity; a 0-damage hit floats no number, a blocked lich hit floats "immune" | `EnemyView.SeeThroughPoses`, `CombatPresenter.ShowEnemyHit` |
+| Effect timings not in effects.json: the tide sweeps the grid in 0.6 s, a screen shake lasts 0.35 s (3 px at full strength, half for a boulder landing), warnings blink every 0.05 s in their last 0.3 s | `TideSweep`, `ScreenShake`, `GroundMarks` |
 
 ## Solo balance run (milestone 5)
 

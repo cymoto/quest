@@ -69,6 +69,9 @@ public abstract class EnemyType
     /// <summary>Squares it warns are about to be hit (a lit fuse's blast area), for the screen.</summary>
     public virtual IEnumerable<GridPos> DangerSquares(EnemyUnit enemy, CombatSim sim) => System.Array.Empty<GridPos>();
 
+    /// <summary>Seconds until the squares from DangerSquares are hit.</summary>
+    public virtual double DangerTimeLeft(EnemyUnit enemy) => 0;
+
     /// <summary>Called every frame for each living enemy: add any aura it spreads over its row.</summary>
     public virtual void AddAuras(EnemyUnit enemy, RowAuras auras, CombatSim sim) { }
 

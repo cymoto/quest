@@ -73,5 +73,7 @@ public sealed class PowderKegType : MeleeType
     public override IEnumerable<GridPos> DangerSquares(EnemyUnit enemy, CombatSim sim) =>
         IsLit(enemy) ? BlastSquares(enemy.Pos, sim) : System.Array.Empty<GridPos>();
 
+    public override double DangerTimeLeft(EnemyUnit enemy) => IsLit(enemy) ? enemy.Timers[Fuse] : 0;
+
     public override string Pose(EnemyUnit enemy) => IsLit(enemy) ? "fuse" : null;
 }

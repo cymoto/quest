@@ -46,7 +46,8 @@ public sealed class DebugFightTools
     /// </summary>
     public static FightSetup QuickSetup(string fightKey = "test")
     {
-        var setup = new FightSetup { FightKey = fightKey, Seed = $"quick-{Time.GetTicksMsec()}" };
+        // A test boss is labelled with its fight's title ("The Mountain King"); in a run it has the villain's name.
+        var setup = new FightSetup { FightKey = fightKey, Seed = $"quick-{Time.GetTicksMsec()}", BossName = Hud.HudText.FightTitle(fightKey) };
         int player = 1;
         foreach (var classKey in HeroClasses.All)
         {

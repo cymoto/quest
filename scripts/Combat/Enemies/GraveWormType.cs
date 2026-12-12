@@ -27,7 +27,7 @@ public sealed class GraveWormType : MeleeType
     public override bool CanBeHit(EnemyUnit enemy, DamageKind kind) => IsSurfaced(enemy);
     public override bool BlocksSquare(EnemyUnit enemy) => IsSurfaced(enemy);
     public override bool CanBeCarried(EnemyUnit enemy) => IsSurfaced(enemy);
-    public override string Pose(EnemyUnit enemy) => IsSurfaced(enemy) ? "idle" : null;
+    public override string Pose(EnemyUnit enemy) => IsSurfaced(enemy) ? "idle" : "burrowed";
 
     /// <summary>Underground it travels between rows and picks where to come up; once up, its bites run in Update.</summary>
     public override void Act(EnemyUnit enemy, CombatSim sim)

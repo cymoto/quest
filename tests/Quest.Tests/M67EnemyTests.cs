@@ -306,6 +306,14 @@ public class BogSlimeTests
 public class GraveWormTests
 {
     [Fact]
+    public void A_burrowed_worm_shows_as_burrowed_so_the_screen_draws_it_underground()
+    {
+        var sim = CombatTestKit.Solo("elf", 2, 2);
+        var worm = sim.Spawn("grave_worm", 2, 6);
+        Assert.Equal("burrowed", worm.Type.Pose(worm));
+    }
+
+    [Fact]
     public void A_burrowed_worm_cannot_be_hit_and_shots_pass_over_it()
     {
         var sim = CombatTestKit.Solo("elf", 2, 2);

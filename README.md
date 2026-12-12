@@ -27,8 +27,16 @@ before the timer runs out and he takes no damage and hits back.
 
 Fights are real-time on a grid 6 rows tall and 10 columns wide. Waves of skeletons, shielded spearmen and
 skeleton archers come in from the right edge, joined by rock trolls, club trolls, ice wizards (they slow heroes in
-their row) and necromancers (they strengthen other enemies in their row) when story events or test fights send them. Enemies step about one square a second. Clear every wave to win;
+their row) and necromancers (they strengthen other enemies in their row) when story events or test fights send them.
+Fights also roll in armored skeletons, bone hounds that leap, powder kegs that blow up their 3 by 3 square,
+wraiths that fade out, bog slimes that split into slimelings and grave worms that burrow under the grid
+(`enemyChances` and `maxAlive` per fight in tuning.json). Enemies step about one square a second. Clear every wave to win;
 if every hero is down, the run is over.
+
+The boss depends on the run's villain (`campaign.villainBoss`): the Mountain King (a troll king who slams the
+3 by 3 in front of him and drops boulders that leave rubble), the bone lich (shielded by soul crystals, then a
+frost lance down a row) or the Grave Admiral (an anchor that drags a hero to him, a broadside on marked columns,
+then a tide). Their big attacks are warned by blinking red squares; step off them in time.
 
 ### Story mode
 
@@ -62,6 +70,8 @@ Then:
    **Host game** and **Join game** (with the host's address) play over the local network. This works but is
    early groundwork: online co-op milestones are deferred (see Status).
 5. **Mixed test fight** sends one wave with every kind of enemy, to try the new ones quickly.
+   **New enemies test** sends the M6.7 enemies (armored skeletons, hounds, kegs, wraiths, a bog slime, a worm).
+   **Boss: King / Lich / Admiral** jumps straight into that boss's fight with all four heroes.
 6. Menus work with the mouse or the keyboard: **WASD** or the arrow keys move, **J**, Enter or Space picks,
    **K** or Esc goes back.
 7. To try combat straight away, choose **Quick fight**. It skips the lobby and story and drops all four heroes
@@ -147,7 +157,7 @@ Godot code:
 |---|---|
 | `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Look` (puts the shared theme on the root window), `Tuning` (loads tuning.json), `GameSession` (the lobby and who you are), `RunState` (loads the story, runs the campaign and votes, switches screens), `NetSession` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetMessages`, `SmokeRun` (the self-playing check), `Screenshot` (`--screenshot`) |
 | `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `RunEndScreen`, `Gallery` |
-| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `ClassInfo`, `ClassCard`, `HeroPortrait`), `Story/` (run map, scene strip, scene motion shader settings, choices, outcomes, party panel) and `Combat/` views: fight backdrop, grid, heroes, enemies, shots, prompts, and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: party frames, player panel, ability bar, fight info) |
+| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `ClassInfo`, `ClassCard`, `HeroPortrait`), `Story/` (run map, scene strip, scene motion shader settings, choices, outcomes, party panel) and `Combat/` views: fight backdrop, grid, heroes, enemies, shots, prompts, `GroundMarks` (warning squares, rubble, the lich's crystal links), `Effects/` (explosions and the frost beam as `Flipbook`s, the `TideSweep`, `ScreenShake`), and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: party frames, player panel, ability bar, fight info) |
 
 New to Godot? The Godot scripts are commented for programmers new to game development: start with
 `scripts/Scenes/MainMenu.cs` (nodes, scenes, signals, `_Ready`), `scripts/Autoload/Tuning.cs` (autoloads),
@@ -206,7 +216,8 @@ wave, enemies left and the boss's HP (bottom right); and a controls hint that fo
 
 Built so far: project setup and sprite import (M1), the rules core with tests (M2), grid combat with skeletons
 and waves (M3), every hero ability (M4), every enemy including the boss and placeholders (M5), story mode and
-the full solo campaign (M6), and the Paladin rework with the four new enemies and the mixed test fight (M6.5).
+the full solo campaign (M6), the Paladin rework with the four new enemies and the mixed test fight (M6.5), and six more enemies plus three
+bosses chosen by the villain (M6.7).
 The Cleric was reworked to her charged holy arrow and faith heal. After the first playtest: shots always hit the
 first enemy they reach, the spearman's reach is 1, melee enemies chase the nearest hero, story runs pick one
 event from each twin pair (49 events), and the UI has the black and teal theme with a fuller combat HUD.

@@ -40,12 +40,13 @@ public sealed partial class CombatSim
     }
 
     /// <summary>Every marked square this frame: warned attacks, plus what enemies warn of themselves (a lit fuse).</summary>
-    public IEnumerable<(GridPos Square, string Kind)> DangerSquares()
+    public IEnumerable<(GridPos Square, string Kind, double TimeLeft)> DangerSquares()
     {
         foreach (var telegraph in Telegraphs)
-            foreach (var square in telegraph.Squares) yield return (square, telegraph.Kind);
+            foreach (var square in telegraph.Squares) yield return (square, telegraph.Kind, telegraph.TimeLeft);
         foreach (var enemy in Enemies.Where(e => !e.IsDead))
-            foreach (var square in enemy.Type.DangerSquares(enemy, this)) yield return (square, "blast");
+            foreach (var square in enemy.Type.DangerSquares(enemy, this))
+                yield return (square, "blast", enemy.Type.DangerTimeLeft(enemy));
     }
 
     /// <summary>Damages every standing hero on these squares. It can't be parried.</summary>

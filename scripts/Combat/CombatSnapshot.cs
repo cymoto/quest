@@ -36,6 +36,8 @@ public sealed class DangerTileState
     public int Col { get; set; }
     /// <summary>What is coming ("blast", "slam", "boulder", "frost", "broadside", "erupt").</summary>
     public string Kind { get; set; }
+    /// <summary>Seconds until it lands, so the screen can blink faster near the end.</summary>
+    public double TimeLeft { get; set; }
 }
 
 public sealed class HolyWaveState
@@ -113,6 +115,8 @@ public sealed class ShotState
     public int Dir { get; set; }
     public bool Stuck { get; set; }
     public int SizeStep { get; set; }
+    /// <summary>The enemy that fired it, or 0 for a hero's shot (the anchor's chain is drawn back to its thrower).</summary>
+    public int ShooterId { get; set; }
 }
 
 public sealed class FireState
