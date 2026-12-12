@@ -6,6 +6,7 @@ using Quest.Combat;
 using Quest.UI;
 using Quest.UI.Combat;
 using Quest.UI.Combat.Hud;
+using Quest.UI.Menu;
 
 namespace Quest.Scenes;
 
@@ -37,9 +38,13 @@ public partial class MainMenu : Control
     {
         // Anchors pin a Control's edges to its parent; FullRect makes this screen fill the whole window.
         SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(Ui.Backdrop());
+        // The castle at dusk behind everything: added first, so everything added after draws on top of it.
+        AddChild(new MenuBackdrop());
         var title = Ui.Label("Quest", Ui.Title * 2, Ui.Accent);
         title.Position = new Vector2(30, 24);
+        // A dark outline around each letter keeps the title readable while clouds drift behind it.
+        title.AddThemeColorOverride("font_outline_color", Ui.Background);
+        title.AddThemeConstantOverride("outline_size", 4);
         AddChild(title);
         // A VBoxContainer stacks its children vertically, so buttons need no positions of their own.
         _buttons = new VBoxContainer { CustomMinimumSize = new Vector2(160, 0) };

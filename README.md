@@ -123,6 +123,7 @@ assets/sprites/      sprite sheets with a JSON file each (frames, animations, an
 assets/story/scenes/ one small pixel art picture per story event, shown above the event's text, drawn at the event's time of day
 assets/story/road/   the road the party walks along on the story screen, a back and a front layer per mood and time of day
 assets/fight/backgrounds/ the ground under each fight, one picture per mood and time of day (e.g. forest_night.png)
+assets/menu/         the main menu's castle at dusk, in three layers: sky, drifting clouds, hills and castle
 assets/fonts/        the pixel font (Micro 5, SIL Open Font License; OFL.txt must ship with it)
 assets/shaders/      small shaders: the white hit flash, and the story scenes' flickering lamps, twinkling stars, fog and lightning
 scenes/              one .tscn per screen; each just attaches a script that builds the screen in code
@@ -132,7 +133,8 @@ PLAN.md              the full design: every rule, the milestones, and the open g
 NOTES.md             working notes: decisions made while building, and the guesses taken
 CLAUDE.md            instructions for Claude Code
 tools/art/           Python (Pillow) scripts that draw the up and down sprite sheets, the M6.7 enemies, bosses and effects,
-                     the story scenes (story_scenes/) and the fight backgrounds (fight_backgrounds/)
+                     the story scenes (story_scenes/), the fight backgrounds (fight_backgrounds/)
+                     and the main menu's castle (menu_background/)
 ```
 
 ### Scripts
@@ -157,7 +159,7 @@ Godot code:
 |---|---|
 | `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Look` (puts the shared theme on the root window), `Tuning` (loads tuning.json), `GameSession` (the lobby and who you are), `RunState` (loads the story, runs the campaign and votes, switches screens), `NetSession` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetMessages`, `SmokeRun` (the self-playing check), `Screenshot` (`--screenshot`) |
 | `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `RunEndScreen`, `Gallery` |
-| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `ClassInfo`, `ClassCard`, `HeroPortrait`), `Story/` (run map, scene strip, scene motion shader settings, choices, outcomes, party panel) and `Combat/` views: fight backdrop, grid, heroes, enemies, shots, prompts, `GroundMarks` (warning squares, rubble, the lich's crystal links), `Effects/` (explosions and the frost beam as `Flipbook`s, the `TideSweep`, `ScreenShake`), and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: party frames, player panel, ability bar, fight info) |
+| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `ClassInfo`, `ClassCard`, `HeroPortrait`), `Menu/` (the main menu's castle backdrop and drifting clouds), `Story/` (run map, scene strip, scene motion shader settings, choices, outcomes, party panel) and `Combat/` views: fight backdrop, grid, heroes, enemies, shots, prompts, `GroundMarks` (warning squares, rubble, the lich's crystal links), `Effects/` (explosions and the frost beam as `Flipbook`s, the `TideSweep`, `ScreenShake`), and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: party frames, player panel, ability bar, fight info) |
 
 New to Godot? The Godot scripts are commented for programmers new to game development: start with
 `scripts/Scenes/MainMenu.cs` (nodes, scenes, signals, `_Ready`), `scripts/Autoload/Tuning.cs` (autoloads),
