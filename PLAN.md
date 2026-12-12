@@ -79,12 +79,21 @@ The class key in all data is lower case: `paladin`, `cleric`, `elf`, `pirate`. T
   - If a queued attacker dies, its attack leaves the queue with no penalty and the next prompt starts. If the Paladin goes down, the queue clears.
   - Build the queue so any future enemy projectile can stop on him the same way.
 
-### 5.3 Cleric
+### 5.3 Cleric (players call her the priest)
+
+Redesigned 2026-12-12, after M4 was built: the code still has the old Drain skill and the cooldown heal, so `ClericKit` needs reworking to the rules below. Every number is in `cleric.holyArrow` and `cleric.faith` in tuning.json; the old `drain*`, `skillCd` and `ultCd` keys stay only until that rework, then remove them.
 
 - **Basic, Censer:** hits the square in front, 9 damage, 0.9 s cooldown. Hits every enemy in that square.
-- **Skill, Drain:** for 4 s, every enemy in her row in the direction she faces moves and acts at 0.4 times its normal speed, with golden particles streaming from each one into her censer. Drain also **heals her** 4 HP per drained enemy per second, paid every 0.5 s, only while she is up. 10 s cooldown.
-- **Ult, Heal:** heals the hero in the square in front of her by 60, or **revives them at 60 HP if they are down**. 18 s cooldown. If no hero is in front, it fails and doesn't go on cooldown.
-  - When a player controls her, casting the heal starts a prompt of 8 random arrows with a circular 4 s timer. Enter them all in time and the heal lands on the hero who was in front when she cast it. Miss the timer and the heal doesn't happen, but the ult still goes on cooldown.
+- **Skill, Holy arrow (charged):** hold the skill button to charge for up to 5 s. While charging she kneels in prayer (sheet animations `kneel` then `pray`) and can't move or use her other abilities. Release to stand and fire (`shoot`, with the angel wings) one holy arrow down her row at 8 squares a second. It passes through heroes and hits every enemy ahead in her row.
+  - **Damage is low on purpose:** 1 at a tap up to 20 at a full 5 s charge. It grows exponentially with the charge time, doubling each second, so short charges are very weak.
+  - **Its real job is the faith meter:** every enemy it hits adds faith, 3 at a tap up to 25 at full charge, on the same curve.
+  - The arrow doesn't heal anyone. Her only healing is the ult, so she has to hit enemies to heal.
+  - Curve for both: value = min + (max − min) × (2^t − 1) / (2^5 − 1), with t the charge time in seconds.
+  - The arrow's size grows with the charge: `effects/holy_arrow` has 11 sizes, one per half second.
+  - 4 s cooldown, starting when she fires.
+- **Faith meter:** 0 to 100, shown on her HUD. Only her holy arrow fills it.
+- **Ult, Heal:** **no cooldown.** It can be used whenever she has at least 10 faith and a hero is in the square in front. Casting empties the whole meter and heals that hero by 80 × (faith ÷ 100), or **revives them at that much HP if they are down**, so a fuller meter means a bigger heal. If no hero is in front, it fails and the meter stays as it was.
+  - When a player controls her, casting the heal starts a prompt of 8 random arrows with a circular 4 s timer. Enter them all in time and the heal lands on the hero who was in front when she cast it. Miss the timer and the heal doesn't happen, but the meter still empties.
 
 ### 5.4 Elf
 
@@ -119,7 +128,7 @@ The class key in all data is lower case: `paladin`, `cleric`, `elf`, `pirate`. T
 
 ### 6.2 Enemies (an extensible registry)
 
-Enemy types live in a registry keyed by type id. Each entry gives its sprite sheet, its stats from tuning.json, an optional setup step when it spawns, and an **act** step the simulation calls once per enemy step (every 1 / speed seconds, slowed by Drain). New enemy types are added as new entries with their own act step; the combat system never checks for a type by name. The designer plans to write custom behaviours, so keep the shared helpers (move toward a hero row, melee strike, shoot along a row) easy to reuse.
+Enemy types live in a registry keyed by type id. Each entry gives its sprite sheet, its stats from tuning.json, an optional setup step when it spawns, and an **act** step the simulation calls once per enemy step (every 1 / speed seconds, slowed by the fight-start slow). New enemy types are added as new entries with their own act step; the combat system never checks for a type by name. The designer plans to write custom behaviours, so keep the shared helpers (move toward a hero row, melee strike, shoot along a row) easy to reuse.
 
 Shared melee step (skeleton and spearman):
 
@@ -246,15 +255,15 @@ Boot → Main Menu (Play solo, Host game, Join, Settings, Quit) → Lobby → Cl
 Every sheet is one horizontal row of 40 by 30 pixel frames at 1x and at 3x, with a JSON file giving frame names, suggested animations, anchor points and notes. Heroes face right; enemies face left.
 
 - **heroes/paladin** (white and red): idle, walk_step, attack_windup, attack_thrust, shield. Anchors: lance tip, shield centre, prompt position.
-- **heroes/cleric:** idle, swing. Anchors: censer vent in each pose (smoke and drain particles), swing pivot, prompt position.
+- **heroes/cleric** (redesigned 2026-12-12): idle, swing, crouch, pray, shoot. Animations: idle, attack, kneel, pray (loops while charging), shoot, recover. Anchors: censer vent in each pose, swing pivot, charge glow centre, prayer hands, arrow start, prompt position.
 - **heroes/elf:** idle, draw. Anchor: arrow start.
 - **heroes/pirate:** idle, fire (already shifted back for recoil). Anchor: muzzle.
 - **enemies/skeleton**, **enemies/skeleton_boss**, **enemies/spearman**, **enemies/spearman_broken:** walk_1, walk_2, attack_windup, attack_strike, dead.
 - **enemies/archer:** walk_1, walk_2, aim, release, dead. Used by the `skeleton_archer` enemy type.
-- **effects:** arrow (13 by 1; tint red for enemy arrows and gold for a parried arrow), cannonball, smoke puff (4 frames).
+- **effects:** arrow (13 by 1; tint red for enemy arrows and gold for a parried arrow), cannonball, smoke puff (4 frames), holy arrow (11 sizes by charge), angel wings (2 frames, drawn behind the Cleric when she fires).
 - **all_sprites_preview.png:** every frame at 4x with labels.
 
-**Missing art** (use simple placeholders with clear names so they're easy to swap): grid tiles and story backgrounds for the five moods, the fire ult, drain particles, shield glows, downed poses, arrow prompt icons and timer ring, a reload bar, portraits (crop from the 3x sheets), UI frames, the host crown, vote bubbles, and all sound and music. Sounds and music go through one audio service so they can be dropped in later.
+**Missing art** (use simple placeholders with clear names so they're easy to swap): grid tiles and story backgrounds for the five moods, the fire ult, the Cleric's charge glow and faith meter, shield glows, downed poses, arrow prompt icons and timer ring, a reload bar, portraits (crop from the 3x sheets), UI frames, the host crown, vote bubbles, and all sound and music. Sounds and music go through one audio service so they can be dropped in later.
 
 ## 15. Tuning
 
@@ -281,8 +290,8 @@ Each milestone ends with a playable or testable build and its acceptance checks 
 - Acceptance: the hero reaches every square and can't leave the grid or enter an occupied square; skeletons step once a second, share squares, move toward the nearest row with a hero, turn at both edges and hit the hero in front; clearing all waves shows a win and losing all heroes shows a loss.
 
 **M4 – All four heroes**
-- Every ability in section 5, shields, Drain with its heal, the Pirate's loaded and reload states, fire, down and revive, and both arrow prompts, including the full parry queue. Debug options to make heroes unable to die and to place extra, idle heroes on the grid, so abilities that target allies (heal, revive, shields) can be tested alone.
-- Acceptance: rules tests for every ability in sections 5.2 to 5.5, including: melee hits every enemy in the square in front; basic arrows and cannonballs stop at the first enemy; pierce hits all enemies ahead in the row; the volley fires in all six rows; the Pirate can't fire unloaded or move while reloading or burning; Drain slows only enemies ahead in her row and heals her per drained enemy; the heal revives a downed hero and doesn't go on cooldown with nobody in front; a missed heal prompt still starts the cooldown; a wrong arrow resets a prompt; a missed parry lands every queued attack at once; a queued attacker dying drops only its attack.
+- Every ability in section 5, shields, the Cleric's charged holy arrow and faith meter, the Pirate's loaded and reload states, fire, down and revive, and both arrow prompts, including the full parry queue. Debug options to make heroes unable to die and to place extra, idle heroes on the grid, so abilities that target allies (heal, revive, shields) can be tested alone.
+- Acceptance: rules tests for every ability in sections 5.2 to 5.5, including: melee hits every enemy in the square in front; basic arrows and cannonballs stop at the first enemy; pierce hits all enemies ahead in the row; the volley fires in all six rows; the Pirate can't fire unloaded or move while reloading or burning; the holy arrow's damage and faith follow the charge curve and it hits every enemy ahead in her row; the heal scales with faith, empties the meter, revives a downed hero and keeps the meter with nobody in front; a missed heal prompt still empties the meter; a wrong arrow resets a prompt; a missed parry lands every queued attack at once; a queued attacker dying drops only its attack.
 
 **M5 – All enemies**
 - The spearman (shield, broken sheet, reach 2), the skeleton archer (back column, row seeking, aim, arrows into the parry queue, parried arrows flying back), placeholder armored skeleton and bone hound, the spawn chances and archer cap, fight 1 and fight 2 from tuning.json.
@@ -329,3 +338,5 @@ Items marked confirmed or decided are settled. The rest are still guesses to con
 15. **Disconnects (decided 2026-12-12):** a leaving player's hero is removed, with no bot taking over; the host leaving ends the run.
 16. **Controller buttons:** left stick or d-pad, A basic, X skill, Y ult.
 17. **Pirate reload:** there's no reload frame; it's shown with a bar on the idle frame.
+18. **Cleric rework (confirmed 2026-12-12):** the skill is a holy arrow charged up to 5 s, weak unless charged; it does little damage and fills a faith meter for each enemy it hits; the ult has no cooldown and empties the meter to heal, more for a fuller meter. Also confirmed: the arrow doesn't heal heroes it passes; the ult keeps its 8-arrow prompt and its revive; a missed prompt still empties the meter; the meter shows on her HUD.
+19. **Cleric numbers and details (guesses):** damage 1 to 20 and faith 3 to 25 per enemy hit, doubling each second of charge; meter 0 to 100, empty at the start of each fight; the ult needs at least 10 faith and heals up to 80 (a revive uses the same amount as HP); with nobody in front the ult fails and keeps the meter; the arrow flies 8 squares a second and hits every enemy ahead in her row; 4 s skill cooldown from release; she can't move or act while charging, and holding past 5 s just keeps the full charge; going down cancels a charge with no cooldown; STR scales the arrow's damage as usual.

@@ -7,7 +7,7 @@
   "layout": "one horizontal row of frames, left to right, no padding, transparent background",
   "frame_width": 40,
   "frame_height": 30,
-  "frame_count": 2,
+  "frame_count": 5,
   "facing": "right",
   "kind": "heroe",
   "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
@@ -19,6 +19,18 @@
     {
       "index": 1,
       "name": "swing"
+    },
+    {
+      "index": 2,
+      "name": "crouch"
+    },
+    {
+      "index": 3,
+      "name": "pray"
+    },
+    {
+      "index": 4,
+      "name": "shoot"
     }
   ],
   "animations": {
@@ -39,6 +51,41 @@
       ],
       "loop": false,
       "note": "hit lands 0.25 s in"
+    },
+    "kneel": {
+      "frames": [
+        2
+      ],
+      "ms_per_frame": 120,
+      "loop": false,
+      "note": "skill pressed: she sets the censer down and drops to her knees; play pray next"
+    },
+    "pray": {
+      "frames": [
+        3
+      ],
+      "loop": true,
+      "note": "held while the skill charges (up to 5 s); the growing glow and rising motes are drawn in code"
+    },
+    "shoot": {
+      "frames": [
+        2,
+        4
+      ],
+      "ms_per_frame": [
+        120,
+        870
+      ],
+      "loop": false,
+      "note": "skill released: she stands, then fires with both hands out. The holy arrow leaves 70 ms into frame 4; show effects/angel_wings behind her during frame 4"
+    },
+    "recover": {
+      "frames": [
+        2
+      ],
+      "ms_per_frame": 140,
+      "loop": false,
+      "note": "picks the censer back up; play idle next"
     }
   },
   "feet_anchor": {
@@ -51,7 +98,7 @@
       "frame": "idle",
       "x": 30.5,
       "y": 25,
-      "note": "censer vent; smoke puffs about every 150 ms while idle, and where drained golden particles arrive"
+      "note": "censer vent; smoke puffs about every 150 ms while idle"
     },
     "censer_swing": {
       "frame": "swing",
@@ -65,31 +112,58 @@
       "y": 20,
       "note": "censer arc centre; radius 10 px, sweeps from -2.1 rad to 0 rad over 240 ms, dropping smoke puffs along the arc"
     },
+    "censer_ground": {
+      "frame": "pray",
+      "x": 33,
+      "y": 23,
+      "note": "vent of the censer set on the ground in the crouch, pray and shoot frames; slow smoke, about every 260 ms"
+    },
+    "charge_glow": {
+      "frame": "pray",
+      "x": 21,
+      "y": 20,
+      "note": "centre of the charge glow; radius about 10 px at 0 s growing to 28 px at 5 s, brighter as it grows; pulse a ring every 0.4 s once full"
+    },
+    "prayer_hands": {
+      "frame": "pray",
+      "x": 25,
+      "y": 20,
+      "note": "clasped hands; a small light orb grows here while charging"
+    },
+    "arrow_spawn": {
+      "frame": "shoot",
+      "x": 31,
+      "y": 20,
+      "note": "where effects/holy_arrow starts (its tip), with a short flash"
+    },
     "prompt": {
       "frame": "idle",
       "x": 20,
-      "y": 6,
+      "y": 5,
       "note": "centre of the heal arrow prompt and its circular timer"
     }
   },
   "effects": {
     "smoke": "Use effects/smoke_puff. Puffs drift up 16 to 26 px/s with a small sideways wobble, live 1.6 to 2.5 s, grow and fade. Colour #dcd8ee at 55% opacity.",
-    "drain": "Golden particles (#f7d65a and #e0b13a, 1 px) stream from every drained enemy to the censer anchor."
+    "holy_arrow": "Use effects/holy_arrow; pick the frame from the charge time.",
+    "wings": "Use effects/angel_wings behind her in the shoot frame.",
+    "charge": "Golden motes (#fff0a0, 1 px) rise from around her while she prays, faster as the charge grows."
   },
-  "notes": "Class name: Cleric. Golden hair, white robe with gold trim, brass incense censer on a chain.",
+  "notes": "Class name in code and data: Cleric (players call her the priest). White veil with a gold circlet, golden hair, white robe with gold trim, sky-blue stole, brass censer on a chain. Redesigned 2026-12-12 for the charged holy arrow skill.",
   "palette": {
-    "A": "#f7d65a",
-    "D": "#565e70",
-    "E": "#b8c0d8",
-    "F": "#f2c7a0",
-    "G": "#e0b13a",
-    "H": "#6b4423",
     "K": "#1b1b24",
-    "L": "#c9d1de",
-    "W": "#f2f2f2",
+    "A": "#f7d65a",
     "a": "#c79a2a",
+    "F": "#f2c7a0",
     "f": "#c98c66",
+    "W": "#f2f2f2",
+    "E": "#b8c0d8",
+    "G": "#e0b13a",
+    "y": "#a8862e",
+    "L": "#c9d1de",
+    "D": "#565e70",
+    "H": "#6b4423",
     "q": "#4e331f",
-    "y": "#a8862e"
+    "S": "#7fb0e6"
   }
 }

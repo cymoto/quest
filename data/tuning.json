@@ -59,7 +59,26 @@
       2,
       2
     ],
-    "drainTick": 0.5
+    "drainTick": 0.5,
+    "holyArrow": {
+      "_note": "Charged skill (PLAN 5.3). value = min + (max - min) * (curveBase^t - 1) / (curveBase^maxCharge - 1), t = charge seconds. Tunable guesses.",
+      "maxCharge": 5,
+      "curveBase": 2,
+      "minDmg": 1,
+      "maxDmg": 20,
+      "minFaith": 3,
+      "maxFaith": 25,
+      "speed": 8,
+      "cd": 4,
+      "sizeSteps": 11
+    },
+    "faith": {
+      "_note": "Faith meter filled by the holy arrow and emptied by the ult (PLAN 5.3). Tunable guesses.",
+      "max": 100,
+      "startOfFight": 0,
+      "ultMinFaith": 10,
+      "ultHealAtFull": 80
+    }
   },
   "elf": {
     "STR": 6,

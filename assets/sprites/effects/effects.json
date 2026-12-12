@@ -39,5 +39,38 @@
     ],
     "frame_count": 4,
     "note": "frames go from a small dense puff to a large faint one; step through them over the puff's life (1.6 to 2.5 s)"
+  },
+  "holy_arrow": {
+    "files": [
+      "holy_arrow_1x.png",
+      "holy_arrow_3x.png"
+    ],
+    "frame_size_1x": [
+      56,
+      21
+    ],
+    "frame_count": 11,
+    "points": "right",
+    "tip": {
+      "x": 53,
+      "y": 10
+    },
+    "note": "The Cleric's charged skill arrow. Frame i is the size for i * 0.5 s of charge (frame 0 = a quick tap, frame 10 = the full 5 s). Pick round(charge / 0.5). Put the tip at the arrow's position; it carries its own pale glow, and a soft additive glow and gold motes behind it look good."
+  },
+  "angel_wings": {
+    "files": [
+      "angel_wings_1x.png",
+      "angel_wings_3x.png"
+    ],
+    "frame_size_1x": [
+      60,
+      46
+    ],
+    "frame_count": 2,
+    "feet_anchor": {
+      "x": 38,
+      "y": 45
+    },
+    "note": "Cleric's wings, drawn behind her in the shoot frame. Put this frame's feet_anchor on her feet so the wings sit on her back. Frame 0 (half open) fades in over 70 ms, frame 1 (open) holds 420 ms, then fades out over 380 ms."
   }
 }

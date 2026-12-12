@@ -16,7 +16,7 @@ Every hero has four stats: **STR** (damage), **DEF** (damage taken), **AGI** (fa
 | Hero | Basic | Skill | Ult |
 |---|---|---|---|
 | Paladin | Lance: hits the square in front | Shield on himself | Shield on every hero |
-| Cleric | Censer: hits the square in front | Drain: slows enemies ahead in her row and heals her | Heal (or revive) the hero in front, after an 8-arrow prompt |
+| Cleric | Censer: hits the square in front | Holy arrow: charge up to 5 s, fills her faith meter for each enemy hit | No cooldown: empties the faith meter to heal (or revive) the hero in front, after an 8-arrow prompt |
 | Elf | Arrow down her row | Pierce: hits every enemy ahead | Volley: one arrow in every row |
 | Pirate | Cannonball (only when loaded) | Reload (stands still) | Fire on the whole row ahead |
 
