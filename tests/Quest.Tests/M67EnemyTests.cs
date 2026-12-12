@@ -258,3 +258,45 @@ public class WraithTests
         Assert.Equal(before - 15, kit.Faith, 6);
     }
 }
+
+/// <summary>The bog slime and slimelings (PLAN.md section 6.2, M6.7).</summary>
+public class BogSlimeTests
+{
+    [Fact]
+    public void A_bog_slime_splits_into_two_slimelings_in_the_rows_above_and_below()
+    {
+        var sim = CombatTestKit.Solo("elf", 0, 0);
+        var slime = sim.Spawn("bog_slime", 3, 6);
+        sim.DamageEnemy(slime, 1000, null);
+        var slimelings = sim.Enemies.Where(e => !e.IsDead && e.Type.Id == "slimeling").Select(e => e.Pos).OrderBy(p => p.Row).ToList();
+        Assert.Equal(new[] { new GridPos(2, 6), new GridPos(4, 6) }, slimelings);
+    }
+
+    [Fact]
+    public void At_the_top_edge_one_slimeling_lands_on_the_slime_s_own_square()
+    {
+        var sim = CombatTestKit.Solo("elf", 5, 0);
+        var slime = sim.Spawn("bog_slime", 0, 6);
+        sim.DamageEnemy(slime, 1000, null);
+        var slimelings = sim.Enemies.Where(e => !e.IsDead && e.Type.Id == "slimeling").Select(e => e.Pos).OrderBy(p => p.Row).ToList();
+        Assert.Equal(new[] { new GridPos(0, 6), new GridPos(1, 6) }, slimelings);
+    }
+
+    [Fact]
+    public void Slimelings_do_not_split()
+    {
+        var sim = CombatTestKit.Solo("elf", 0, 0);
+        var slimeling = sim.Spawn("slimeling", 3, 6);
+        sim.DamageEnemy(slimeling, 1000, null);
+        Assert.DoesNotContain(sim.Enemies, e => !e.IsDead);
+    }
+
+    [Fact]
+    public void Slimelings_face_the_way_the_slime_faced()
+    {
+        var sim = CombatTestKit.Solo("elf", 0, 9);
+        var slime = sim.Spawn("bog_slime", 3, 6, Facing.Right);
+        sim.DamageEnemy(slime, 1000, null);
+        Assert.All(sim.Enemies.Where(e => !e.IsDead), e => Assert.Equal(Facing.Right, e.Facing));
+    }
+}
