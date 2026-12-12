@@ -41,6 +41,31 @@ public static class CombatTestKit
         return enemy;
     }
 
+    /// <summary>Clears every cooldown so the next ability use goes through.</summary>
+    public static void Ready(this HeroUnit hero)
+    {
+        foreach (var slot in new[] { AbilitySlot.Basic, AbilitySlot.Skill, AbilitySlot.Ult }) hero.SetCooldown(slot, 0);
+    }
+
+    public static bool Use(this CombatSim sim, HeroUnit hero, AbilitySlot slot)
+    {
+        hero.Ready();
+        return sim.UseAbility(hero.Id, slot);
+    }
+
+    /// <summary>Enters a prompt's arrows correctly.</summary>
+    public static void AnswerPrompt(this HeroUnit hero)
+    {
+        foreach (var arrow in hero.Kit.ActivePrompt.Arrows.Skip(hero.Kit.ActivePrompt.Progress).ToList()) hero.Kit.PressArrow(arrow);
+    }
+
+    /// <summary>An arrow that is not the next one the prompt wants.</summary>
+    public static Quest.Combat.Prompts.Arrow WrongArrow(this HeroUnit hero)
+    {
+        var prompt = hero.Kit.ActivePrompt;
+        return (Quest.Combat.Prompts.Arrow)(((int)prompt.Arrows[prompt.Progress] + 1) % 4);
+    }
+
     /// <summary>Steps the fight in small slices for this many seconds.</summary>
     public static void Run(this CombatSim sim, double seconds) => sim.Step(seconds);
 

@@ -184,6 +184,16 @@
       "spearmanChance": 0.25,
       "maxArchers": 2,
       "bossArrivesWithWave": 1
+    },
+    "test": {
+      "_note": "Quick fight from the main menu: all four heroes and a mixed test wave. Change freely.",
+      "waves": [
+        10,
+        14
+      ],
+      "archerChance": 0.2,
+      "spearmanChance": 0.25,
+      "maxArchers": 3
     }
   },
   "story": {

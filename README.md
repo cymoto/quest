@@ -56,6 +56,9 @@ Then:
 1. Open Godot, choose **Import**, and pick `project.godot` in this folder.
 2. Press **Build** (top right) once, or let Godot build when you run.
 3. Press **F5** to run. The main menu opens.
+4. To try combat straight away, choose **Quick fight**. It skips the lobby and story and drops all four heroes
+   onto the grid against a test wave (`fights.test` in `data/tuning.json`). You play the Paladin; press **F2**
+   to take over the next hero. The others stand still, since there are no bots.
 
 From the command line you can check the code builds and the rules tests pass:
 
@@ -113,7 +116,7 @@ Godot code:
 | Folder | What's in it |
 |---|---|
 | `scripts/Autoload` | Always-loaded nodes: `Settings` (input actions), `Tuning` (loads tuning.json), `GameSession`, `RunState`, `NetSession` |
-| `scripts/Scenes` | One script per screen: `MainMenu`, `CombatScreen`, `Gallery` |
+| `scripts/Scenes` | One script per screen: `MainMenu` (with Quick fight), `CombatScreen`, `Gallery` |
 | `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui`), and `Combat/` views: grid, heroes, enemies, shots, HUD, prompts |
 
 How a fight runs: `CombatScreen` creates a `CombatSim` inside a `LocalCombatSession`. Every frame it sends the
@@ -145,5 +148,6 @@ the simulation directly, so an online client can draw the same screen from snaps
 
 ## Status
 
-Built so far: project setup and sprite import (milestone 1), the rules core with tests (milestone 2), and grid
-combat with skeletons and waves (milestone 3). See section 16 of PLAN.md for the full list of milestones.
+Built so far: project setup and sprite import (milestone 1), the rules core with tests (milestone 2), grid
+combat with skeletons and waves (milestone 3), and every hero ability including the Paladin's parry queue and
+the Cleric's heal prompt (milestone 4). See section 16 of PLAN.md for the full list of milestones.

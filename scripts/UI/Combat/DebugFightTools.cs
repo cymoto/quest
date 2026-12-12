@@ -37,6 +37,23 @@ public sealed class DebugFightTools
         Heroes = { HeroSetup.Fresh(1, classKey, Tuning.Data) },
     };
 
+    /// <summary>
+    /// The main menu's Quick fight: all four heroes against the "test" fight from tuning.json.
+    /// You play the Paladin; the others stand idle (there are no bots) until you switch to them with F2.
+    /// </summary>
+    public static FightSetup QuickSetup()
+    {
+        var setup = new FightSetup { FightKey = "test", Seed = $"quick-{Time.GetTicksMsec()}" };
+        int player = 1;
+        foreach (var classKey in HeroClasses.All)
+        {
+            var hero = HeroSetup.Fresh(player++, classKey, Tuning.Data);
+            hero.PlayerControlled = classKey == HeroClasses.Paladin;
+            setup.Heroes.Add(hero);
+        }
+        return setup;
+    }
+
     public bool Handle(InputEvent e)
     {
         if (e.IsActionPressed("debug_switch_hero")) { SwitchHero(); return true; }
@@ -51,14 +68,21 @@ public sealed class DebugFightTools
         if (players.Count > 1)
         {
             int next = (players.IndexOf(_session.LocalPlayerId) + 1) % players.Count;
-            _session.LocalPlayerId = players[next];
-            Log.Info($"Debug: now playing {Sim.HeroOfPlayer(players[next]).DisplayName}.");
+            ControlPlayer(players[next]);
             return;
         }
         if (FightLauncher.HasCampaign) return;
         var current = Sim.Heroes.First().ClassKey;
         var nextClass = HeroClasses.All[(HeroClasses.All.ToList().IndexOf(current) + 1) % HeroClasses.All.Count];
         _screen.StartFight(DefaultSetup(nextClass));
+    }
+
+    /// <summary>Only the hero you play gets arrow prompts; the others go idle.</summary>
+    private void ControlPlayer(int playerId)
+    {
+        _session.LocalPlayerId = playerId;
+        foreach (var hero in Sim.Heroes) hero.PlayerControlled = hero.PlayerId == playerId;
+        Log.Info($"Debug: now playing {Sim.HeroOfPlayer(playerId).DisplayName}.");
     }
 
     private void ToggleInvulnerable()

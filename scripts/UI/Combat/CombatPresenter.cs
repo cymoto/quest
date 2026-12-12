@@ -18,7 +18,9 @@ public partial class CombatPresenter : Node2D
     private readonly Dictionary<int, HeroView> _heroes = new();
     private readonly Dictionary<int, EnemyView> _enemies = new();
     private readonly Dictionary<int, ShotView> _shots = new();
+    private static readonly Color DrainColour = new(1f, 0.85f, 0.3f, 0.8f);
     private List<FireState> _fires = new();
+    private CombatSnapshot _snapshot;
 
     /// <summary>Raised for big messages such as "Wave 2 of 5".</summary>
     public event Action<string> Banner;
@@ -31,6 +33,7 @@ public partial class CombatPresenter : Node2D
         SyncEnemies(snapshot.Enemies);
         SyncShots(snapshot.Shots);
         _fires = snapshot.Fires;
+        _snapshot = snapshot;
         QueueRedraw();
     }
 
@@ -149,6 +152,20 @@ public partial class CombatPresenter : Node2D
     public override void _Draw()
     {
         foreach (var fire in _fires) DrawFire(fire);
+        if (_snapshot == null) return;
+        foreach (var hero in _snapshot.Heroes.Where(h => h.Draining)) DrawDrain(hero);
+    }
+
+    /// <summary>Placeholder drain particles: golden dots streaming from each drained enemy into the censer.</summary>
+    private void DrawDrain(HeroState cleric)
+    {
+        var censer = CombatLayout.Centre(cleric.Row, cleric.Col);
+        float phase = (Time.GetTicksMsec() % 600) / 600f;
+        foreach (var enemy in _snapshot.Enemies.Where(e => e.Row == cleric.Row && (e.Col - cleric.Col) * cleric.Facing > 0))
+        {
+            var from = CombatLayout.Centre(enemy.Row, enemy.Col);
+            for (int i = 0; i < 4; i++) DrawCircle(from.Lerp(censer, (phase + i / 4f) % 1f), 1.2f, DrainColour);
+        }
     }
 
     private void DrawFire(FireState fire)

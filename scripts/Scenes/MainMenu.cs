@@ -1,6 +1,8 @@
 using System;
 using Godot;
+using Quest.Combat;
 using Quest.UI;
+using Quest.UI.Combat;
 
 namespace Quest.Scenes;
 
@@ -24,7 +26,7 @@ public partial class MainMenu : Control
 
     private void AddButtons()
     {
-        AddButton("Debug fight", () => Go(Screens.Combat));
+        AddButton("Quick fight", StartQuickFight);
         AddButton("Sprite gallery", () => Go(Screens.Gallery));
         AddButton("Quit", () => GetTree().Quit());
     }
@@ -34,6 +36,13 @@ public partial class MainMenu : Control
         var button = Ui.Button(text, Ui.Large);
         button.Pressed += onPressed;
         _buttons.AddChild(button);
+    }
+
+    /// <summary>Straight into combat with all four heroes and a test wave: no lobby, no story.</summary>
+    private void StartQuickFight()
+    {
+        FightLauncher.Prepare(DebugFightTools.QuickSetup(), null);
+        Go(Screens.Combat);
     }
 
     private void Go(string scene) => GetTree().ChangeSceneToFile(scene);

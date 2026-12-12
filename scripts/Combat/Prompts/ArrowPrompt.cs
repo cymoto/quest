@@ -39,6 +39,13 @@ public sealed class ArrowPrompt
     public static ArrowPrompt Random(string purpose, int count, double seconds, SeededRandom rng) =>
         new(purpose, Enumerable.Range(0, count).Select(_ => (Arrow)rng.NextInt(4)), seconds);
 
+    /// <summary>Remote players get a little extra time for their answer to arrive (PLAN.md section 12).</summary>
+    public ArrowPrompt WithAllowance(HeroUnit hero, CombatSim sim)
+    {
+        if (sim.IsRemotePlayer(hero.PlayerId)) Allowance = sim.Tuning.Num("general.promptLagAllowance");
+        return this;
+    }
+
     public void Tick(double dt) => TimeLeft -= dt;
 
     public PromptPress Press(Arrow arrow)

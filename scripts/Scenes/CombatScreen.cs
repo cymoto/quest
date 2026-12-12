@@ -10,7 +10,7 @@ namespace Quest.Scenes;
 
 /// <summary>
 /// The Combat screen: runs a fight session, draws its snapshot, reads the local player's keys and shows the
-/// result. With no fight prepared by the campaign it starts a debug fight (fight 1, one Paladin).
+/// result. With no fight prepared (by the campaign or the menu's Quick fight) it starts fight 1 with one Paladin.
 /// Debug keys: F2 switch hero, F4 heroes can't die, F6 add idle heroes (see DebugFightTools).
 /// </summary>
 public partial class CombatScreen : Node2D
@@ -53,7 +53,8 @@ public partial class CombatScreen : Node2D
     public void StartFight(FightSetup setup)
     {
         var sim = new CombatSim(setup, Tuning.Data);
-        var session = new LocalCombatSession(sim, setup.Heroes.First().PlayerId);
+        var local = setup.Heroes.FirstOrDefault(h => h.PlayerControlled) ?? setup.Heroes.First();
+        var session = new LocalCombatSession(sim, local.PlayerId);
         UseSession(session);
         _debug = new DebugFightTools(this, session);
     }

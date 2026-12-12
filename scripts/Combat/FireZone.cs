@@ -10,6 +10,8 @@ public sealed class FireZone
     public double TickEvery;
     public double DamagePerTick;
     public double TickTimer;
+    /// <summary>Ticks still to come; the fire ends after the last one.</summary>
+    public int TicksLeft;
     public Units.HeroUnit Owner;
 
     public bool Covers(GridPos p) => p.Row == Row && p.Col >= FromCol && p.Col <= ToCol;

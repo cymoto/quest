@@ -61,6 +61,11 @@ public sealed partial class CombatSim
 
     public int NextId() => _nextId++;
 
+    /// <summary>Players on other machines (set by the host's network session). Their prompts get a lag allowance.</summary>
+    public System.Collections.Generic.HashSet<int> RemotePlayers { get; } = new();
+
+    public bool IsRemotePlayer(int playerId) => RemotePlayers.Contains(playerId);
+
     public void Emit(CombatEvent e) => _events.Add(e);
 
     /// <summary>Events since the last call, oldest first.</summary>

@@ -22,12 +22,13 @@ public sealed partial class CombatSim
     {
         fire.TimeLeft -= dt;
         fire.TickTimer -= dt;
-        while (fire.TickTimer <= 0 && fire.TimeLeft > -1e-9)
+        while (fire.TickTimer <= 1e-9 && fire.TicksLeft > 0)
         {
             fire.TickTimer += fire.TickEvery;
+            fire.TicksLeft--;
             BurnEnemiesIn(fire);
         }
-        if (fire.TimeLeft > 0) return;
+        if (fire.TicksLeft > 0) return;
         Fires.Remove(fire);
         Emit(new CombatEvent(CombatEventKind.FireEnded, fire.Owner?.Id ?? 0, Pos: new GridPos(fire.Row, fire.FromCol)));
     }
