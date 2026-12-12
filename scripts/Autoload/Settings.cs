@@ -52,10 +52,34 @@ public partial class Settings : Node
         ["debug_win_fight"] = () => new InputEvent[] { Key(Godot.Key.F7) },
     };
 
+    /// <summary>
+    /// Extra keys for menus. Godot's built-in "ui_*" actions move keyboard focus between buttons and press the
+    /// focused one, in every screen, with no code per screen. Godot binds them to the arrows, Enter, Space and
+    /// Esc; this adds WASD to move, J to confirm and K to go back, matching the fight keys.
+    /// </summary>
+    private static readonly (string Action, Godot.Key Key)[] MenuKeys =
+    {
+        ("ui_up", Godot.Key.W), ("ui_down", Godot.Key.S), ("ui_left", Godot.Key.A), ("ui_right", Godot.Key.D),
+        ("ui_accept", Godot.Key.J), ("ui_cancel", Godot.Key.K),
+    };
+
+    // _EnterTree runs as soon as the node joins the scene tree, before _Ready and before any screen loads,
+    // so every action exists by the time a screen asks about it.
     public override void _EnterTree()
     {
         SendRulesLogToGodot();
         RegisterActions(resetToDefaults: false);
+        AddMenuKeys();
+    }
+
+    private static void AddMenuKeys()
+    {
+        foreach (var (action, key) in MenuKeys)
+        {
+            var ev = Key(key);
+            // ActionHasEvent stops the key being added twice (the autoload's _EnterTree runs once, but be safe).
+            if (!InputMap.ActionHasEvent(action, ev)) InputMap.ActionAddEvent(action, ev);
+        }
     }
 
     private static void SendRulesLogToGodot()

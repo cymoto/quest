@@ -100,6 +100,32 @@ public class LobbyTests
     }
 
     [Fact]
+    public void Confirming_a_class_card_picks_then_locks_then_starts()
+    {
+        var lobby = TwoPlayers();
+        Assert.Equal(ClassConfirm.Pick, lobby.ConfirmOn(1, HeroClasses.Elf));
+        lobby.TryPick(1, HeroClasses.Elf);
+        Assert.Equal(ClassConfirm.Lock, lobby.ConfirmOn(1, HeroClasses.Elf));
+        lobby.TryLock(1);
+        Assert.Equal(ClassConfirm.None, lobby.ConfirmOn(1, HeroClasses.Elf)); // the guest hasn't locked yet
+        lobby.TryPick(2, HeroClasses.Pirate);
+        lobby.TryLock(2);
+        Assert.Equal(ClassConfirm.Start, lobby.ConfirmOn(1, HeroClasses.Elf));
+        Assert.Equal(ClassConfirm.None, lobby.ConfirmOn(2, HeroClasses.Pirate)); // only the host starts
+    }
+
+    [Fact]
+    public void Confirming_a_class_card_someone_else_has_or_after_locking_does_nothing()
+    {
+        var lobby = TwoPlayers();
+        lobby.TryPick(2, HeroClasses.Elf);
+        Assert.Equal(ClassConfirm.None, lobby.ConfirmOn(1, HeroClasses.Elf));
+        lobby.TryPick(1, HeroClasses.Cleric);
+        lobby.TryLock(1);
+        Assert.Equal(ClassConfirm.None, lobby.ConfirmOn(1, HeroClasses.Pirate));
+    }
+
+    [Fact]
     public void Nobody_can_pick_a_class_someone_else_has()
     {
         var lobby = TwoPlayers();

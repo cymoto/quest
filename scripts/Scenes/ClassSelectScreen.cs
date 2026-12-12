@@ -9,7 +9,8 @@ namespace Quest.Scenes;
 
 /// <summary>
 /// Class select: four class cards. Click one to pick it (nobody can take a class someone else has), lock in,
-/// and the host starts the run once everyone has locked. Keys 1-4 pick, Enter locks or starts.
+/// and the host starts the run once everyone has locked. WASD or the arrows move between cards; J, Enter or
+/// a click on a card picks it, then locks in, then (for the host) starts. Keys 1-4 also pick; K or Esc goes back.
 /// The picks are stored in the lobby (GameSession autoload); this screen only shows and changes them.
 /// </summary>
 public partial class ClassSelectScreen : Control
@@ -31,12 +32,25 @@ public partial class ClassSelectScreen : Control
         var column = new VBoxContainer { Position = new Vector2(8, 4) };
         AddChild(column);
         column.AddChild(Ui.Label("Choose your hero", Ui.Large, Ui.Accent));
+        column.AddChild(Ui.Label("Click a hero or press J to pick it, then again to lock in.", Ui.Small, Ui.Dim));
         column.AddChild(CardRow());
         column.AddChild(ButtonRow());
         // Redraw whenever the host shares a new lobby (someone picked or locked).
         // Unsubscribed in _ExitTree, since the autoload outlives this screen.
         Session.LobbyChanged += Refresh;
         Refresh();
+        FocusStartingCard();
+    }
+
+    /// <summary>
+    /// Gives keyboard focus to your own pick, or else the first free card, so WASD and J work straight away.
+    /// GrabFocus moves keyboard focus to a Control; the direction keys then move it to the nearest neighbour.
+    /// </summary>
+    private void FocusStartingCard()
+    {
+        var mine = _cards.FirstOrDefault(c => c.ClassKey == Session.LocalPlayer?.ClassKey);
+        var free = _cards.FirstOrDefault(c => Lobby.HolderOf(c.ClassKey) == null);
+        (mine ?? free ?? _cards[0]).GrabFocus();
     }
 
     public override void _ExitTree() => Session.LobbyChanged -= Refresh;
@@ -48,7 +62,7 @@ public partial class ClassSelectScreen : Control
         {
             var card = ClassCard.Make(classKey);
             // Subscribe to the card's C# event: clicking a card calls Pick with its class.
-            card.Picked += Pick;
+            card.Confirmed += Confirm;
             _cards.Add(card);
             row.AddChild(card);
         }
@@ -70,6 +84,17 @@ public partial class ClassSelectScreen : Control
     }
 
     // ---- actions: requests to the host, who answers by sharing the lobby (in solo the host is this machine) ----
+
+    /// <summary>A card was clicked or confirmed: pick it, lock in, or start, depending on where you are.</summary>
+    private void Confirm(string classKey)
+    {
+        switch (Lobby.ConfirmOn(Session.LocalPlayerId, classKey))
+        {
+            case ClassConfirm.Pick: Pick(classKey); break;
+            case ClassConfirm.Lock: Lock(); break;
+            case ClassConfirm.Start: StartRun(); break;
+        }
+    }
 
     private static void Pick(string classKey) => Session.Pick(classKey);
 

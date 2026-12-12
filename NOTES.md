@@ -17,7 +17,9 @@ Working notes kept by Claude Code while building the game from PLAN.md.
 ## Input
 
 Input actions are registered in code by the `Settings` autoload (`scripts/Autoload/Settings.cs`), not in
-`project.godot`, so remapping and "reset to defaults" live in one place. Debug keys:
+`project.godot`, so remapping and "reset to defaults" live in one place. Menus use Godot's built-in `ui_*`
+actions; `Settings.MenuKeys` adds WASD to move, J to confirm and K to go back. The lobby's seed box only takes
+focus from a mouse click, so WASD can't type into it by accident. Debug keys:
 
 | Key | Action |
 |---|---|

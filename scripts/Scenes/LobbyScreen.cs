@@ -58,7 +58,13 @@ public partial class LobbyScreen : Control
         grid.AddChild(_timer);
         grid.AddChild(Ui.Label("Seed (debug)", Ui.Normal));
         // A LineEdit is a one-line text box; TextChanged is its signal for every edit.
-        _seed = new LineEdit { PlaceholderText = "blank = random", Text = Lobby.Seed, CustomMinimumSize = new Vector2(140, 0) };
+        // FocusMode.Click: only a mouse click puts the cursor in the box. Otherwise moving through the menu with
+        // WASD would land in it and the next W or J would be typed as text.
+        _seed = new LineEdit
+        {
+            PlaceholderText = "blank = random", Text = Lobby.Seed, CustomMinimumSize = new Vector2(140, 0),
+            FocusMode = FocusModeEnum.Click,
+        };
         _seed.TextChanged += text => SetOption(() => Lobby.Seed = text.Trim());
         grid.AddChild(_seed);
         return grid;

@@ -17,6 +17,9 @@ public sealed class LobbyPlayer
 /// Who is in the group and which classes they picked (PLAN.md section 11). Nobody can pick a class someone
 /// else has; players can change until they lock; the host starts when everyone has locked.
 /// </summary>
+/// <summary>What confirming a class card does; see LobbyState.ConfirmOn.</summary>
+public enum ClassConfirm { None, Pick, Lock, Start }
+
 public sealed class LobbyState
 {
     public const int MaxPlayers = 4;
@@ -62,6 +65,19 @@ public sealed class LobbyState
     }
 
     public bool EveryoneLocked => Players.Count > 0 && Players.All(p => p.Locked);
+
+    /// <summary>
+    /// What confirming a class card does for this player (J, Enter or a click on the card): pick a free class,
+    /// lock in their own pick, or, for the host once everyone has locked, start the run.
+    /// </summary>
+    public ClassConfirm ConfirmOn(int playerId, string classKey)
+    {
+        var player = Player(playerId);
+        if (player == null) return ClassConfirm.None;
+        if (player.Locked) return player.IsHost && EveryoneLocked ? ClassConfirm.Start : ClassConfirm.None;
+        if (player.ClassKey == classKey) return ClassConfirm.Lock;
+        return HolderOf(classKey) == null ? ClassConfirm.Pick : ClassConfirm.None;
+    }
 
     /// <summary>Clears picks for a new run with the same group.</summary>
     public void ResetPicks()

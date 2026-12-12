@@ -61,7 +61,9 @@ Then:
    campaign of story events, two fights and the boss, ending on the Run End screen with every vote listed.
    **Host game** and **Join game** (with the host's address) play over the local network. This works but is
    early groundwork: online co-op milestones are deferred (see Status).
-6. **Mixed test fight** sends one wave with every kind of enemy, to try the new ones quickly.
+5. **Mixed test fight** sends one wave with every kind of enemy, to try the new ones quickly.
+6. Menus work with the mouse or the keyboard: **WASD** or the arrow keys move, **J**, Enter or Space picks,
+   **K** or Esc goes back.
 7. To try combat straight away, choose **Quick fight**. It skips the lobby and story and drops all four heroes
    onto the grid against a test wave (`fights.test` in `data/tuning.json`). You play the Paladin; press **F2**
    to take over the next hero. The others stand still, since there are no bots.
