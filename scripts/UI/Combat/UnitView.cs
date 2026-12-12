@@ -16,6 +16,10 @@ public abstract partial class UnitView : Node2D
     protected SheetInfo Sheet { get; private set; }
     protected Vector2 Target { get; set; }
     private bool _playingOneOff;
+    private HitReaction _hit;
+
+    /// <summary>Full HP of the unit, so a hit's size can be judged as a share of it.</summary>
+    public abstract double MaxHp { get; }
 
     /// <summary>Squares per second the view glides at toward its target.</summary>
     protected abstract float GlideSquaresPerSecond { get; }
@@ -33,6 +37,7 @@ public abstract partial class UnitView : Node2D
             // AnimationFinished is a signal the sprite sends when a non-looping animation reaches its last frame.
             Sprite.AnimationFinished += OnAnimationFinished;
             AddChild(Sprite);
+            _hit = new HitReaction(Sprite);
         }
         if (Sheet == null) return;
         Sprite.SpriteFrames = Sheet.Frames;
@@ -48,6 +53,13 @@ public abstract partial class UnitView : Node2D
     {
         float speed = GlideSquaresPerSecond * CombatLayout.SquareWidth;
         Position = Position.MoveToward(Target, speed * (float)delta);
+    }
+
+    /// <summary>Flashes white and jolts away from the hit: direction +1 is right, -1 is left.</summary>
+    public void ReactToHit(int direction, double damage)
+    {
+        double share = MaxHp > 0 ? damage / MaxHp : 0;
+        _hit?.Play(direction, share);
     }
 
     /// <summary>Plays an animation once, then goes back to resting. Does nothing if the sheet lacks it.</summary>

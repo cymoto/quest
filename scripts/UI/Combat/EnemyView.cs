@@ -14,6 +14,7 @@ public partial class EnemyView : UnitView
 
     public bool IsDying { get; private set; }
 
+    public override double MaxHp => _state?.MaxHp ?? 0;
     protected override float GlideSquaresPerSecond => 4;
     /// <summary>Archers aim; trolls lift their boulder ("windup"); everyone else walks.</summary>
     protected override string RestingAnimation => _state?.Aiming == true ? FirstAnimation("aim", "windup") : "walk";

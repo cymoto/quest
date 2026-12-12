@@ -16,6 +16,7 @@ public partial class HeroView : UnitView
 
     private HeroState _state;
 
+    public override double MaxHp => _state?.MaxHp ?? 0;
     protected override float GlideSquaresPerSecond => 8;
     /// <summary>The Cleric keeps praying while she charges her holy arrow.</summary>
     protected override string RestingAnimation => _state?.ChargeSeconds >= 0 ? "pray" : "idle";

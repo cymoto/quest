@@ -127,8 +127,8 @@ public partial class CombatPresenter : Node2D
             case CombatEventKind.EnemyCast: PlayEnemy(e.UnitId, "cast"); break;
             case CombatEventKind.HolyLance: StrikeHolyLance(e.UnitId); break;
             case CombatEventKind.EnemyDied: KillEnemyView(e.UnitId); break;
-            case CombatEventKind.EnemyDamaged: Float(e.Pos, $"{e.Amount:0}", Colors.White); break;
-            case CombatEventKind.HeroDamaged: Float(e.Pos, $"-{e.Amount:0}", Ui.Bad); break;
+            case CombatEventKind.EnemyDamaged: ShowEnemyHit(e); break;
+            case CombatEventKind.HeroDamaged: ShowHeroHit(e); break;
             case CombatEventKind.HeroHealed: if (e.Amount >= 1) Float(e.Pos, $"+{e.Amount:0}", Ui.Good); break;
             case CombatEventKind.HeroRevived: Float(e.Pos, "Revived!", Ui.Good); break;
             case CombatEventKind.HeroDown: Float(e.Pos, "Down!", Ui.Bad); break;
@@ -150,6 +150,33 @@ public partial class CombatPresenter : Node2D
         var view = Hero(e.UnitId);
         if (e.Text == "Basic") view?.PlayOnce("attack");
         else if (e.Text == "Ult") view?.PlayOnce("shield");
+    }
+
+    // ---- hit feedback ----
+
+    /// <summary>The enemy flashes and jolts away from the hero who hit it; its number pops up above it.</summary>
+    private void ShowEnemyHit(CombatEvent e)
+    {
+        var view = Enemy(e.UnitId);
+        // Enemies come from the right, so with no attacker to go by (a story effect, a debug kill) they jolt right.
+        view?.ReactToHit(AwayFrom(view, Hero(e.OtherId), fallback: 1), e.Amount);
+        Float(e.Pos, $"{e.Amount:0}", Colors.White, FloatingText.Weight(e.Amount, view?.MaxHp ?? 0));
+    }
+
+    /// <summary>The hero flashes and jolts away from the enemy who hit them; a red "-12" pops up.</summary>
+    private void ShowHeroHit(CombatEvent e)
+    {
+        var view = Hero(e.UnitId);
+        view?.ReactToHit(AwayFrom(view, Enemy(e.OtherId), fallback: -1), e.Amount);
+        Float(e.Pos, $"-{e.Amount:0}", Ui.Bad, FloatingText.Weight(e.Amount, view?.MaxHp ?? 0));
+    }
+
+    /// <summary>+1 (right) or -1 (left): the side of the target away from the attacker; fallback when unknown or level.</summary>
+    private static int AwayFrom(UnitView target, UnitView attacker, int fallback)
+    {
+        if (target == null || attacker == null) return fallback;
+        float gap = target.Position.X - attacker.Position.X;
+        return Mathf.IsZeroApprox(gap) ? fallback : Mathf.Sign(gap);
     }
 
     private void PlayEnemy(int id, params string[] animations)
@@ -174,8 +201,8 @@ public partial class CombatPresenter : Node2D
         view.Die();
     }
 
-    private void Float(GridPos pos, string text, Color colour) =>
-        AddChild(FloatingText.Make(text, CombatLayout.Feet(pos.Row, pos.Col) - new Vector2(0, 34), colour));
+    private void Float(GridPos pos, string text, Color colour, float weight = 0) =>
+        AddChild(FloatingText.Make(text, CombatLayout.Feet(pos.Row, pos.Col) - new Vector2(0, 34), colour, weight));
 
     // The presenter is the parent of every unit view, and a parent draws before its children, so what is
     // drawn here (row tints, fire, the holy wave) appears under the units.
