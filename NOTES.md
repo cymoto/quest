@@ -59,7 +59,7 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | A parried arrow flies back the opposite way it came | `ParryQueue.ReturnShot` |
 | A downed Pirate stops reloading (and stays unloaded); his fire keeps burning out | `PirateKit.OnDown` |
 | Fire fails (no cooldown) when the Pirate faces the grid edge | `PirateKit.UseUlt` |
-| Ties for the nearest hero row go to the upper row | `CombatGrid.NearestRowWithStandingHeroLeftOf` |
+| Ties for the nearest hero row go to the upper row | `CombatGrid.NearestRowWithStandingHero` |
 | Solo has no vote timer; the timer option is greyed out in the solo lobby | `StoryScreen.VoteTimerSeconds`, `LobbyScreen` |
 | Only the host can press Continue on a story result; everyone else waits | `StoryScreen.ShowResolution` |
 | A random seed is "run-" plus six digits | `RunState.NewSeed` |
@@ -80,7 +80,8 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | Spawn roll: one roll picks archer, then spearman, else skeleton; an archer over the cap becomes a skeleton | `WaveDirector.PickRandomType` |
 | The Cleric's heal can't be cast again while its arrow prompt is still waiting (the first heal would be lost) | `ClericKit.UseUlt` |
 | A player who leaves mid-fight lets go of their hero's held attacks, the same as going down | `HeroKit.OnLeave` |
-| Archers and rock trolls only aim at heroes in front of them (left of them in their row) and only move toward rows with such a hero; heroes behind them are ignored (the designer's call) | `RangedType`, `EnemyMoves.MoveTowardRowWithHeroInFront` |
+| Archers and rock trolls shoot only the way they face. With a standing hero ahead in their row they keep shooting; with one only behind them in their row they turn around; otherwise they step toward the nearest row with any standing hero (the designer asked that enemies turn to track heroes) | `RangedType`, `EnemyMoves.SeekRowToShoot` |
+| A hold column (ice wizard) only stops walking further left; he still turns and walks right to chase a hero behind him | `EnemyMoves.IsHolding` |
 
 ## Solo balance run (milestone 5)
 

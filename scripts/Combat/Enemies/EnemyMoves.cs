@@ -66,22 +66,23 @@ public static class EnemyMoves
         return true;
     }
 
-    /// <summary>True when walking forward would take it past its hold column.</summary>
-    public static bool IsHolding(EnemyUnit enemy, int? holdColumn)
-    {
-        if (holdColumn == null) return false;
-        int next = enemy.Ahead().Col;
-        return enemy.Facing < 0 ? next < holdColumn : next > holdColumn;
-    }
+    /// <summary>
+    /// True when walking forward would take it further left than its hold column. A hold column only stops it
+    /// coming toward the heroes' side; it can still turn and walk right to chase a hero behind it.
+    /// </summary>
+    public static bool IsHolding(EnemyUnit enemy, int? holdColumn) =>
+        holdColumn != null && enemy.Facing == Facing.Left && enemy.Ahead().Col < holdColumn;
 
     /// <summary>
-    /// For enemies that shoot left: if no standing hero is left of it in its row, moves one row toward the
-    /// nearest row that has one. Heroes behind it (to its right) don't count.
+    /// The shared ranged step (enemies that never walk forward): with a standing hero ahead in its row it does
+    /// nothing (it is shooting); with one behind it in its row it turns around; otherwise it moves one row toward
+    /// the nearest row with a standing hero. Returns true when it used up the step.
     /// </summary>
-    public static bool MoveTowardRowWithHeroInFront(EnemyUnit enemy, CombatSim sim)
+    public static bool SeekRowToShoot(EnemyUnit enemy, CombatSim sim)
     {
-        if (sim.Grid.RowHasStandingHeroLeftOf(enemy.Pos.Row, enemy.Pos.Col)) return false;
-        int? target = sim.Grid.NearestRowWithStandingHeroLeftOf(enemy.Pos.Row, enemy.Pos.Col);
+        if (sim.Grid.RowHasStandingHeroAhead(enemy.Pos, enemy.Facing)) return false;
+        if (sim.Grid.RowHasStandingHero(enemy.Pos.Row)) { sim.TurnEnemy(enemy); return true; }
+        int? target = sim.Grid.NearestRowWithStandingHero(enemy.Pos.Row);
         if (target == null) return false;
         var next = enemy.Pos.Step(target.Value > enemy.Pos.Row ? 1 : -1, 0);
         if (sim.Grid.StandingHeroAt(next) == null) sim.MoveEnemy(enemy, next);

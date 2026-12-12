@@ -3,9 +3,10 @@ using Quest.Combat.Units;
 namespace Quest.Combat.Enemies;
 
 /// <summary>
-/// The shared ranged step (skeleton archer, rock troll): never walks forward. It holds its column and steps up
-/// or down toward the nearest row with a standing hero in front of it (to its left). Once in such a row it winds
-/// up, then shoots left down the row, every fireEvery seconds. Heroes behind it are ignored. Shots hit the first standing hero they reach (or stop on a parrying Paladin).
+/// The shared ranged step (skeleton archer, rock troll): never walks forward. It holds its column, steps up or
+/// down toward the nearest row with a standing hero, and turns around when that hero is behind it. Once a standing
+/// hero is ahead of it in its row it winds up, then shoots the way it faces, every fireEvery seconds. Shots hit the
+/// first standing hero they reach (or stop on a parrying Paladin).
 /// </summary>
 public class RangedType : EnemyType
 {
@@ -26,8 +27,8 @@ public class RangedType : EnemyType
 
     public override EnemyStats Stats(CombatSim sim) => EnemyStats.FromTuning(sim.Tuning, Id);
 
-    /// <summary>Each step it only ever changes row; winding up and shooting run on timers in Update.</summary>
-    public override void Act(EnemyUnit enemy, CombatSim sim) => EnemyMoves.MoveTowardRowWithHeroInFront(enemy, sim);
+    /// <summary>Each step it only changes row or turns around; winding up and shooting run on timers in Update.</summary>
+    public override void Act(EnemyUnit enemy, CombatSim sim) => EnemyMoves.SeekRowToShoot(enemy, sim);
 
     public override void Update(EnemyUnit enemy, double localDt, CombatSim sim)
     {
@@ -38,7 +39,7 @@ public class RangedType : EnemyType
     }
 
     private static bool HasTargetInFront(EnemyUnit enemy, CombatSim sim) =>
-        sim.Grid.RowHasStandingHeroLeftOf(enemy.Pos.Row, enemy.Pos.Col);
+        sim.Grid.RowHasStandingHeroAhead(enemy.Pos, enemy.Facing);
 
     private static bool IsWindingUp(EnemyUnit enemy) => enemy.Timer(EnemyTimers.Aim) > 0;
 
@@ -62,7 +63,6 @@ public class RangedType : EnemyType
     {
         StopWindup(enemy);
         enemy.Timers[EnemyTimers.Reload] = Num(sim, "fireEvery") - Num(sim, _windupKey);
-        enemy.Facing = Facing.Left;
         sim.Emit(new CombatEvent(CombatEventKind.EnemyShot, enemy.Id, Pos: enemy.Pos));
         sim.ShootFromEnemy(enemy, Num(sim, _shotSpeedKey), enemy.AttackDamage, _shot);
     }

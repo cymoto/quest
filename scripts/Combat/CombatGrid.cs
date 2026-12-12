@@ -41,13 +41,15 @@ public sealed class CombatGrid
     /// <summary>A hero can enter a square on the grid that holds no hero (standing or down) and no enemy.</summary>
     public bool IsFreeForHero(GridPos p) => Contains(p) && HeroAt(p) == null && !EnemiesAt(p).Any();
 
-    /// <summary>Standing heroes in a column left of 'col': in front of an enemy there that shoots left.</summary>
-    private IEnumerable<HeroUnit> StandingHeroesLeftOf(int col) => _heroes.Where(h => h.IsStanding && h.Pos.Col < col);
+    /// <summary>True when a standing hero is in 'from''s row, ahead of it in the direction 'facing'.</summary>
+    public bool RowHasStandingHeroAhead(GridPos from, int facing) =>
+        _heroes.Any(h => h.IsStanding && h.Pos.Row == from.Row && Math.Sign(h.Pos.Col - from.Col) == facing);
 
-    public bool RowHasStandingHeroLeftOf(int row, int col) => StandingHeroesLeftOf(col).Any(h => h.Pos.Row == row);
+    /// <summary>True when a standing hero is anywhere in the row.</summary>
+    public bool RowHasStandingHero(int row) => _heroes.Any(h => h.IsStanding && h.Pos.Row == row);
 
-    /// <summary>The nearest row with a standing hero left of 'col'; ties go to the upper row. Null when none.</summary>
-    public int? NearestRowWithStandingHeroLeftOf(int fromRow, int col) => NearestRowOf(StandingHeroesLeftOf(col), fromRow);
+    /// <summary>The nearest row with a standing hero; ties go to the upper row. Null when nobody is standing.</summary>
+    public int? NearestRowWithStandingHero(int fromRow) => NearestRowOf(_heroes.Where(h => h.IsStanding), fromRow);
 
     private static int? NearestRowOf(IEnumerable<HeroUnit> heroes, int fromRow)
     {

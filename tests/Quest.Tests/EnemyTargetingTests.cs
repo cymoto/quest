@@ -143,20 +143,44 @@ public class EnemyTargetingTests
     }
 
     [Fact]
-    public void An_archer_does_not_shoot_at_a_hero_behind_it()
+    public void An_archer_turns_around_to_shoot_a_hero_behind_it_in_its_row()
     {
         var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 2, 8));
-        sim.Spawn("skeleton_archer", 2, 7);
-        sim.Run(3);
-        Assert.Empty(sim.Projectiles);
+        var elf = sim.OnlyHero();
+        var archer = sim.Spawn("skeleton_archer", 2, 7); // facing left, the elf is behind it
+        sim.Run(2);
+        Assert.Equal(Facing.Right, archer.Facing);
+        Assert.True(elf.Hp < elf.MaxHp);
     }
 
     [Fact]
-    public void A_rock_troll_moves_to_the_row_of_a_hero_in_front_not_one_behind_it()
+    public void A_rock_troll_goes_to_the_row_of_a_hero_behind_it_then_turns_to_face_them()
     {
-        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 2, 8), ("pirate", 0, 2));
-        var troll = sim.Spawn("rock_troll", 2, 7);
-        sim.Run(troll.StepInterval + 0.01); // one step
-        Assert.Equal(new GridPos(1, 7), troll.Pos);
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 4, 8));
+        var troll = sim.Spawn("rock_troll", 2, 5);
+        sim.Run(3 * troll.StepInterval + 0.01); // two steps down, one to turn
+        Assert.Equal(new GridPos(4, 5), troll.Pos);
+        Assert.Equal(Facing.Right, troll.Facing);
+    }
+
+    [Fact]
+    public void A_ranged_enemy_keeps_shooting_a_hero_in_front_rather_than_turning_to_one_behind()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 2, 9), ("pirate", 2, 1));
+        var archer = sim.Spawn("skeleton_archer", 2, 6);
+        sim.Run(3);
+        Assert.Equal(Facing.Left, archer.Facing);
+        Assert.True(sim.Heroes[1].Hp < sim.Heroes[1].MaxHp);
+    }
+
+    [Fact]
+    public void The_ice_wizard_turns_and_chases_a_hero_behind_him_past_his_hold_column()
+    {
+        var sim = CombatTestKit.Solo("elf", 2, 8);
+        var elf = sim.OnlyHero();
+        var wizard = sim.Spawn("ice_wizard", 2, 5);
+        sim.Run(4 * wizard.StepInterval + 0.05); // turn, two steps right, strike
+        Assert.Equal(new GridPos(2, 7), wizard.Pos);
+        Assert.True(elf.Hp < elf.MaxHp);
     }
 }
