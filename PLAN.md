@@ -33,7 +33,7 @@ The designer unzips this into the Godot project folder, so these sit next to `pr
 - **PLAN.md** – this plan. **README.md** – the short start-here note.
 - **assets/sprites/** – all sprite sheets (section 14).
 - **data/tuning.json** – every gameplay number: hero stats and abilities, enemy stats, fight sizes, story fight-start effects, campaign shape. The game must read every number from here, never hard-code one. Entries marked `_guess` were not prototyped.
-- **data/story/events.json** – 39 starter story events, each with a pixel art scene in **assets/story/scenes/**, plus lists of places, villains and quest lines, and the known enemy types.
+- **data/story/events.json** – 49 starter story events (9 look-alike twin pairs among them), each with a pixel art scene in **assets/story/scenes/**, plus lists of places, villains and quest lines, and the known enemy types.
 - **data/story/EVENT_FORMAT.md** – the story event format: fields, effects, targets, conditions and text placeholders. It is the specification for the story event loader in section 9.
 
 Suggested folders for code and scenes (create them in milestone 1):
@@ -226,6 +226,7 @@ It returns: won or lost, each hero's HP and down state after the fight, and a su
 - The winning choice runs its `chosen` list, where voters means the players who voted for it.
 - Every losing choice that got at least one vote runs its `outvoted` list, where voters means that choice's own voters.
 - Conditions are never shown, so `share`, `votes` and `unanimous` act as hidden thresholds.
+- **Twins** (added 2026-12-12, needs code): events can carry an optional `twin` group name. Twins share the title, text, scene and choice labels but have different outcomes (an honest beggar who blesses you, or a pickpocket who robs you and costs faith). When the campaign picks its story events, it shuffles the available ones as now and then keeps only the first event of each `twin` group, so each version is equally likely and a run never meets both. A small change in `CampaignGenerator.PickEvents` plus `StoryEvent.Twin` read by the parser; rules test: over many seeds no run holds two events of one group, and every member of a group gets picked. Until it's coded, both twins can rarely show up in one run, which is harmless.
 - The result screen shows the winning outcome first, then each outvoted outcome, each with effect chips such as "Elf, Pirate +3 AGI" or "+2 Bone hound next fight". Everyone sees all outcomes (**guess**).
 
 ### 9.3 Story screen layout (as built in the demo)
@@ -312,7 +313,7 @@ networking stays behind `ICombatSession` and `NetSession`. M9 (polish) and M10 (
 
 **M2 – Rules core and tests**
 - The test runner, the seeded random generator, the stat formulas, and the event data loader with its checks.
-- Acceptance: rules tests pass for STR, DEF, AGI (cooldowns and reload) and FAI (including current HP moving with FAI); the same seed always gives the same random sequence; data/story/events.json loads all 39 events with no problems reported, and a deliberately broken test event is reported by id and skipped.
+- Acceptance: rules tests pass for STR, DEF, AGI (cooldowns and reload) and FAI (including current HP moving with FAI); the same seed always gives the same random sequence; data/story/events.json loads all 49 events with no problems reported, and a deliberately broken test event is reported by id and skipped.
 
 **M3 – Grid combat with one hero and skeletons**
 - The combat simulation (section 4) and Combat scene: grid, hero movement and facing, the enemy registry with the skeleton, the shared melee step, waves, win and lose. A debug key to switch which hero you play.

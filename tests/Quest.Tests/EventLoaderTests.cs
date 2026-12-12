@@ -8,11 +8,11 @@ namespace Quest.Tests;
 public class EventLoaderTests
 {
     [Fact]
-    public void Starter_events_load_all_thirty_nine_with_no_problems()
+    public void Starter_events_load_all_forty_nine_with_no_problems()
     {
         var library = TestData.Story();
         Assert.Empty(library.Problems.All);
-        Assert.Equal(39, library.Events.Count);
+        Assert.Equal(49, library.Events.Count);
     }
 
     [Fact]

@@ -42,6 +42,7 @@ Story events are plain JSON. A file holds a list of events. The starter events a
 | `title`, `text` | Required. |
 | `mood` | Background: `day`, `dusk`, `night`, `forest`, `crypt`. |
 | `image` | Optional picture shown above the event's text: the file name, without `.png`, of a scene in `assets/story/scenes/`. A missing or unknown name just shows no picture. |
+| `twin` | Optional look-alike group name. Events with the same `twin` are twins: a run uses at most one event from each group, picked at random, so players can't tell which version they got. See "Twins" below. |
 | `requires` | Optional condition. The event only appears in runs where it is true, e.g. `"cleric"`. |
 | `choices` | 1 to 4 choices. |
 
@@ -52,6 +53,17 @@ Text placeholders: `{place}`, `{villain}`, `{voters}` (e.g. "Elf and Pirate"), `
 ## Event pictures
 
 Each starter event has a small pixel art scene in `assets/story/scenes/<image>.png`, 96 by 54 pixels, in the same palette and outline style as the sprites. The story screen shows it above the text, scaled up in whole steps with Nearest filtering so it stays crisp. To add one, draw a 96 by 54 PNG, save it there and set `image` to its file name. `assets/story/scenes_preview.png` shows all of them on one sheet.
+
+## Twins
+
+Twins are events that look identical but play out differently, so players learn to be a little wary. Give each twin its own `id`, copy the `title`, `text`, `mood`, `image` and choice labels exactly, change the outcomes, and give them all the same `twin` value (by convention the first twin's id). When the campaign picks its story events, it shuffles the pool and keeps only the first event of each twin group, so each version is equally likely and a run never shows the same scene twice.
+
+```json
+{ "id": "beggar",       "twin": "beggar", "title": "The beggar", "image": "beggar", ... giving coins raises FAI ... },
+{ "id": "beggar_thief", "twin": "beggar", "title": "The beggar", "image": "beggar", ... he picks your purses and FAI drops ... }
+```
+
+The starter twin groups are `beggar`, `stranger`, `deserter`, `hedge_witch`, `merchant`, `shrine`, `pilgrims`, `gravedigger` and `troll_child`. An event in a group of one behaves like any other event.
 
 ## Effects
 

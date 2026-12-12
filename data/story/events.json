@@ -72,7 +72,87 @@
             }
           ]
         }
-      ]
+      ],
+      "twin": "shrine"
+    },
+    {
+      "id": "shrine_dark",
+      "title": "Wayside shrine",
+      "mood": "day",
+      "image": "shrine",
+      "text": "A moss-covered shrine stands where three roads meet. Its offering bowl is full of old coins, and nobody is watching.",
+      "choices": [
+        {
+          "label": "Pray and leave an offering",
+          "tags": [
+            "holy",
+            "mercy"
+          ],
+          "chosen": [
+            "Cold light settles over the party. Too late, you see {villain}'s mark scratched under the moss. Your offering went to the wrong god.",
+            {
+              "boss": 10
+            },
+            {
+              "stat": "FAI",
+              "add": -2,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} grumbles about the waste of good coin, and turns out to be right."
+          ]
+        },
+        {
+          "label": "Take the coins",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "Under the coins is {villain}'s mark. Every coin you take is one {villain} doesn't get.",
+            {
+              "boss": -10
+            },
+            {
+              "ready": "ult",
+              "to": "pirate"
+            }
+          ],
+          "outvoted": [
+            "While everyone prays, {voter} slips a coin into a boot.",
+            {
+              "ready": "skill",
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Bless the shrine",
+          "tags": [
+            "holy"
+          ],
+          "requires": "cleric",
+          "chosen": [
+            "The censer smoke turns black the moment it touches the stones. The Cleric keeps praying until the shrine cracks in half.",
+            {
+              "boss": -15
+            },
+            {
+              "hurt": 10,
+              "to": "cleric"
+            }
+          ],
+          "outvoted": [
+            "{voter} murmurs a blessing on the way past and feels sick.",
+            {
+              "hurt": 3,
+              "to": "voters"
+            }
+          ]
+        }
+      ],
+      "twin": "shrine"
     },
     {
       "id": "ferry",
@@ -91,6 +171,17 @@
             "He takes you across without a word and points out a dry path on the far bank.",
             {
               "fight": "headstart"
+            },
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "He likes a party that doesn't argue, so he tells you where {villain}'s lookouts wait.",
+                {
+                  "boss": -5
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -104,10 +195,23 @@
             "greed"
           ],
           "chosen": [
-            "You shove off without him. The current is rough and someone bangs a knee on the oarlock.",
             {
-              "hurt": 10,
-              "to": "random"
+              "if": {
+                "chance": 0.5
+              },
+              "then": [
+                "You shove off without him and the current carries you straight across. He shakes his fist from the bank.",
+                {
+                  "fight": "headstart"
+                }
+              ],
+              "else": [
+                "You shove off without him. The current spins the boat into the rocks and someone goes over the side.",
+                {
+                  "hurt": 12,
+                  "to": "random"
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -183,7 +287,12 @@
             "greed"
           ],
           "chosen": [
-            "You leave him at the milestone. He shouts something after you that nobody catches."
+            "You leave him at the milestone. He shouts something after you that nobody wants to repeat.",
+            {
+              "stat": "FAI",
+              "add": -1,
+              "to": "voters"
+            }
           ],
           "outvoted": [
             "While the others tend to the stranger, {voters} fix a peddler's broken cart wheel down the road. She teaches a quick-draw trick in thanks.",
@@ -221,7 +330,99 @@
             }
           ]
         }
-      ]
+      ],
+      "twin": "stranger"
+    },
+    {
+      "id": "stranger_bait",
+      "title": "Wounded stranger",
+      "mood": "day",
+      "image": "stranger",
+      "text": "A man in a torn cloak lies against a milestone, clutching his side. He says skeletons took his cart an hour ago.",
+      "choices": [
+        {
+          "label": "Help him to his feet",
+          "tags": [
+            "mercy",
+            "honor"
+          ],
+          "chosen": [
+            "As {voters} bend over him, he grins and whistles. Skeletons climb out of the ditch on both sides. It was a trap.",
+            {
+              "hurt": 10,
+              "to": "voters"
+            },
+            {
+              "if": {
+                "share": 0.75
+              },
+              "then": [
+                "There are enough of you to fight clear, but the next fight still finds you shaken.",
+                {
+                  "fight": "ambush"
+                }
+              ],
+              "else": [
+                "There are too few of you. Some of them follow you down the road.",
+                {
+                  "fight": "ambush"
+                },
+                {
+                  "spawn": "skeleton",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} wanted to help. Lucky for them, they didn't.",
+            {
+              "stat": "DEF",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Keep moving",
+          "tags": [
+            "cautious",
+            "greed"
+          ],
+          "chosen": [
+            "You leave him at the milestone. When you look back he's on his feet, waving skeletons out of the ditch. They're too late to catch you.",
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voters} kept their hands on their weapons. Good instinct."
+          ]
+        },
+        {
+          "label": "Heal him with a prayer",
+          "tags": [
+            "holy",
+            "mercy"
+          ],
+          "requires": "cleric",
+          "chosen": [
+            "The Cleric reaches for the wound and finds no wound. The prayer burns the disguise away, and he crumbles into grave dust around a buzzing bone charm.",
+            {
+              "boss": -10
+            },
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "cleric"
+            }
+          ],
+          "outvoted": [
+            "The Cleric's quick prayer makes him flinch. Odd."
+          ]
+        }
+      ],
+      "twin": "stranger"
     },
     {
       "id": "bridge",
@@ -517,7 +718,21 @@
             "cautious"
           ],
           "chosen": [
-            "You keep to the road and nothing happens. Mostly."
+            {
+              "if": {
+                "chance": 0.35
+              },
+              "then": [
+                "You keep to the road. That night something with green eyes circles the camp. The roots followed you.",
+                {
+                  "spawn": "bone_hound",
+                  "count": 1
+                }
+              ],
+              "else": [
+                "You keep to the road and nothing happens. Mostly."
+              ]
+            }
           ],
           "outvoted": [
             "{voter} keeps looking back at the trees."
@@ -602,7 +817,90 @@
             "{voter} haggles over the bread for far too long."
           ]
         }
-      ]
+      ],
+      "twin": "merchant"
+    },
+    {
+      "id": "merchant_trap",
+      "title": "Stuck cart",
+      "mood": "day",
+      "image": "merchant",
+      "text": "A merchant's cart is stuck to the axles in mud. The merchant waves you over, sweating.",
+      "choices": [
+        {
+          "label": "Help push it out",
+          "tags": [
+            "mercy",
+            "honor"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "share": 0.75
+              },
+              "then": [
+                "As everyone heaves, the tarp slips. The cart is full of skeletons and the merchant is one of them, so you tip the whole thing into the ditch on top of them.",
+                {
+                  "remove": "skeleton",
+                  "count": 2
+                }
+              ],
+              "else": [
+                "As {voters} put their shoulders to it, the tarp flies off. The cart is full of skeletons, and the merchant is one of them.",
+                {
+                  "hurt": 8,
+                  "to": "voters"
+                },
+                {
+                  "fight": "ambush"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} wanted to help push. Lucky they didn't."
+          ]
+        },
+        {
+          "label": "Rob the cart",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "You pull back the tarp and find a cart full of sleeping skeletons. You get the first swing.",
+            {
+              "remove": "skeleton",
+              "count": 1
+            },
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} reach for a wheel of cheese. It's a skull."
+          ]
+        },
+        {
+          "label": "Trade for supplies",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "The merchant only grins. His teeth are all he has left. You back away and the cart rolls after you, right out of the mud.",
+            {
+              "spawn": "skeleton",
+              "count": 2
+            }
+          ],
+          "outvoted": [
+            "{voters} haggle until the merchant's jaw falls off."
+          ]
+        }
+      ],
+      "twin": "merchant"
     },
     {
       "id": "fog",
@@ -637,9 +935,26 @@
             "brave"
           ],
           "chosen": [
-            "You march straight through and come out ahead of them.",
             {
-              "fight": "headstart"
+              "if": {
+                "share": 0.75
+              },
+              "then": [
+                "Everyone keeps a hand on the shoulder in front. You march straight through and come out ahead of them.",
+                {
+                  "fight": "headstart"
+                }
+              ],
+              "else": [
+                "Not everyone wanted to go in. Halfway through you lose {voter}, and find them again with a fresh cut and bones clicking close behind.",
+                {
+                  "hurt": 10,
+                  "to": "random_voter"
+                },
+                {
+                  "fight": "ambush"
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -769,7 +1084,24 @@
             "cautious"
           ],
           "chosen": [
-            "Nobody sees you. Nobody sees anything, it is very dark."
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "Nobody makes a sound. Crouched behind the crates, you hear the captain grumble about the cargo {villain} has stopped paying for.",
+                {
+                  "boss": -10
+                }
+              ],
+              "else": [
+                "Someone kicks a pebble down the cliff. Lanterns swing your way and a pistol ball whips past.",
+                {
+                  "hurt": 6,
+                  "to": "random"
+                }
+              ]
+            }
           ],
           "outvoted": [
             "{voter} lifts a lantern on the way past."
@@ -862,6 +1194,18 @@
             {
               "heal": 20,
               "to": "party"
+            },
+            {
+              "if": {
+                "chance": 0.3
+              },
+              "then": [
+                "Well, mostly. Something in the crypt below knocks all night, and in the morning the crypt door is open.",
+                {
+                  "spawn": "skeleton",
+                  "count": 1
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -947,14 +1291,34 @@
             "bold"
           ],
           "chosen": [
-            "Power surges through the hand that takes it, and so does a cold sickness.",
             {
-              "ready": "ult",
-              "to": "pirate"
-            },
-            {
-              "hurt": 15,
-              "to": "random"
+              "if": {
+                "stat": "FAI",
+                "atLeast": 12,
+                "who": "voters"
+              },
+              "then": [
+                "{voter} picks it up. The cold sickness creeps up their arm and stops, held back by faith. The power stays.",
+                {
+                  "ready": "ult",
+                  "to": "pirate"
+                },
+                {
+                  "ready": "ult",
+                  "to": "voters"
+                }
+              ],
+              "else": [
+                "Power surges through the hand that takes it, and so does a cold sickness.",
+                {
+                  "ready": "ult",
+                  "to": "pirate"
+                },
+                {
+                  "hurt": 15,
+                  "to": "random"
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -1051,18 +1415,33 @@
             "cautious"
           ],
           "chosen": [
-            "Thick walls and a barred door. You rest and wake ready.",
             {
-              "heal": 10,
-              "to": "party"
-            },
-            {
-              "fight": "shield"
-            },
-            {
-              "stat": "DEF",
-              "add": 2,
-              "to": "party"
+              "if": {
+                "chance": 0.4
+              },
+              "then": [
+                "You bar the door, and something scratches at it all night. Nobody sleeps, but nothing gets in.",
+                {
+                  "stat": "DEF",
+                  "add": 2,
+                  "to": "party"
+                }
+              ],
+              "else": [
+                "Thick walls and a barred door. You rest and wake ready.",
+                {
+                  "heal": 10,
+                  "to": "party"
+                },
+                {
+                  "fight": "shield"
+                },
+                {
+                  "stat": "DEF",
+                  "add": 2,
+                  "to": "party"
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -1134,7 +1513,87 @@
             "{voter} slips him a coin as he goes."
           ]
         }
-      ]
+      ],
+      "twin": "gravedigger"
+    },
+    {
+      "id": "gravedigger_necro",
+      "title": "The gravedigger",
+      "mood": "night",
+      "image": "gravedigger",
+      "text": "An old gravedigger is filling in fresh graves by lantern light. He says they keep climbing back out.",
+      "choices": [
+        {
+          "label": "Help him dig",
+          "tags": [
+            "mercy",
+            "honor"
+          ],
+          "chosen": [
+            "You fill every grave. He thanks you, and the moment your backs are turned he starts chanting. The graves were never meant to stay shut.",
+            {
+              "spawn": "necromancer",
+              "count": 1
+            },
+            {
+              "spawn": "skeleton",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voter} leans on a shovel and notices the coffins are empty."
+          ]
+        },
+        {
+          "label": "Follow him after dark",
+          "tags": [
+            "sneaky"
+          ],
+          "chosen": [
+            "He goes to a hidden altar and starts raising them himself. You stop him mid-chant.",
+            {
+              "remove": "skeleton",
+              "count": 2
+            },
+            {
+              "boss": -10
+            },
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} trails him a little way and hears the chanting start.",
+            {
+              "boss": -5
+            }
+          ]
+        },
+        {
+          "label": "Drive him off",
+          "tags": [
+            "brave",
+            "holy"
+          ],
+          "chosen": [
+            "He runs off, not cursing but chanting. The open graves stir while you rest by his fire.",
+            {
+              "heal": 10,
+              "to": "party"
+            },
+            {
+              "spawn": "skeleton",
+              "count": 2
+            }
+          ],
+          "outvoted": [
+            "{voter} slips him a coin as he goes. He takes it with a bony hand."
+          ]
+        }
+      ],
+      "twin": "gravedigger"
     },
     {
       "id": "caravan",
@@ -1351,7 +1810,25 @@
             "greed"
           ],
           "chosen": [
-            "He counts the coins twice and steps aside."
+            {
+              "if": {
+                "chance": 0.5
+              },
+              "then": [
+                "He counts the coins twice, then tells you which of {villain}'s guards drink on duty.",
+                {
+                  "fight": "slow"
+                }
+              ],
+              "else": [
+                "He counts the coins twice, steps aside, and laughs at you all the way across. Paying hurts more than his fists would have.",
+                {
+                  "stat": "STR",
+                  "add": -1,
+                  "to": "voters"
+                }
+              ]
+            }
           ],
           "outvoted": [
             "{voter} would rather have fought."
@@ -2011,25 +2488,11 @@
             "bold"
           ],
           "chosen": [
+            "It tastes like pond water and thunder. You feel wonderful.",
             {
-              "if": {
-                "chance": 0.5
-              },
-              "then": [
-                "It tastes like pond water and thunder. You feel wonderful.",
-                {
-                  "stat": "FAI",
-                  "add": 3,
-                  "to": "voters"
-                }
-              ],
-              "else": [
-                "It tastes like pond water and regret.",
-                {
-                  "hurt": 10,
-                  "to": "voters"
-                }
-              ]
+              "stat": "FAI",
+              "add": 3,
+              "to": "voters"
             }
           ],
           "outvoted": [
@@ -2048,7 +2511,7 @@
             "nature"
           ],
           "chosen": [
-            "She laughs at the pirate's tallest tale and wraps your wounds in moss.",
+            "She laughs at your tallest tale and wraps your wounds in moss.",
             {
               "heal": 12,
               "to": "party"
@@ -2074,7 +2537,72 @@
             "{voters} linger to ask anyway. She only winks."
           ]
         }
-      ]
+      ],
+      "twin": "hedge_witch"
+    },
+    {
+      "id": "hedge_witch_hag",
+      "title": "The hedge witch",
+      "mood": "forest",
+      "image": "hedge_witch",
+      "text": "An old woman stirs a bubbling pot in a clearing. She offers each of you a cup and swears it will make you stronger.",
+      "choices": [
+        {
+          "label": "Drink it",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "It tastes like pond water and regret. The witch cackles as {voters} double over, and their arms feel like wet rope for days.",
+            {
+              "hurt": 12,
+              "to": "voters"
+            },
+            {
+              "stat": "STR",
+              "add": -2,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} take a sip when the others aren't looking. Their stomachs disagree.",
+            {
+              "hurt": 5,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Trade her a story instead",
+          "tags": [
+            "mercy",
+            "nature"
+          ],
+          "chosen": [
+            "She laughs at your tallest tale, then tells one back about a party just like yours that never left her clearing. You leave quickly, unharmed."
+          ],
+          "outvoted": [
+            "{voters} tell her a joke on the way out. She cackles."
+          ]
+        },
+        {
+          "label": "Ask what she knows about {villain}",
+          "tags": [
+            "cautious",
+            "sneaky"
+          ],
+          "chosen": [
+            "She draws a crooked map in the dirt. It leads you straight into {villain}'s outriders, and she knew it would.",
+            {
+              "fight": "ambush"
+            }
+          ],
+          "outvoted": [
+            "{voters} linger to ask anyway. She only winks, and it isn't friendly."
+          ]
+        }
+      ],
+      "twin": "hedge_witch"
     },
     {
       "id": "storm",
@@ -2232,7 +2760,94 @@
             "{voters} join the pilgrims' song for a verse."
           ]
         }
-      ]
+      ],
+      "twin": "pilgrims"
+    },
+    {
+      "id": "pilgrims_cult",
+      "title": "Lost pilgrims",
+      "mood": "day",
+      "image": "pilgrims",
+      "text": "A line of pilgrims in white robes is walking the wrong way. They are heading straight for the land {villain} rules.",
+      "choices": [
+        {
+          "label": "Escort them to safety",
+          "tags": [
+            "mercy",
+            "honor"
+          ],
+          "chosen": [
+            "At the gate the pilgrims drop their white robes. Underneath they wear {villain}'s colors, and their friends are waiting.",
+            {
+              "hurt": 8,
+              "to": "voters"
+            },
+            {
+              "fight": "ambush"
+            },
+            {
+              "spawn": "skeleton_archer",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voters} walk with them a little way and notice they never stop smiling."
+          ]
+        },
+        {
+          "label": "Point them the right way and move on",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "They thank you, turn around, and keep walking toward {villain}, singing. One presses a charm into {voter}'s hand. It's warm, and then it's hot.",
+            {
+              "hurt": 6,
+              "to": "random_voter"
+            }
+          ],
+          "outvoted": [
+            "{voters} wanted to do more for them. Maybe not."
+          ]
+        },
+        {
+          "label": "Ask them to pray against {villain}",
+          "tags": [
+            "holy"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "has": [
+                  "cleric",
+                  "paladin"
+                ]
+              },
+              "then": [
+                "The column starts to pray, and the Cleric and the paladin hear the words for what they are. They shout the prayer down.",
+                {
+                  "boss": -5
+                }
+              ],
+              "else": [
+                "They pray loudly for {villain}. The whole column, for a very long hour.",
+                {
+                  "boss": 15
+                },
+                {
+                  "stat": "FAI",
+                  "add": -1,
+                  "to": "voters"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} join the pilgrims' song for a verse, and don't like the words."
+          ]
+        }
+      ],
+      "twin": "pilgrims"
     },
     {
       "id": "ghost_ship",
@@ -2444,10 +3059,15 @@
             "honor"
           ],
           "chosen": [
-            "One clean blow. Its jaw is still clacking as it falls.",
+            "One clean blow. Its jaw is still clacking as it falls. Later you find a map of the enemy camp tucked in its helmet, too late to ask about it.",
             {
               "stat": "STR",
               "add": 1,
+              "to": "voters"
+            },
+            {
+              "stat": "FAI",
+              "add": -1,
               "to": "voters"
             }
           ],
@@ -2462,33 +3082,95 @@
             "sneaky"
           ],
           "chosen": [
+            "It scouts honestly and points out an ambush before it happens.",
             {
-              "if": {
-                "chance": 0.5
-              },
-              "then": [
-                "It scouts honestly and points out an ambush before it happens.",
-                {
-                  "fight": "headstart"
-                },
-                {
-                  "remove": "skeleton_archer",
-                  "count": 1
-                }
-              ],
-              "else": [
-                "It scouts straight back to {villain}. The next fight knows you're coming.",
-                {
-                  "fight": "ambush"
-                }
-              ]
+              "fight": "headstart"
+            },
+            {
+              "remove": "skeleton_archer",
+              "count": 1
             }
           ],
           "outvoted": [
             "{voters} keep a close eye on it until it leaves."
           ]
         }
-      ]
+      ],
+      "twin": "deserter"
+    },
+    {
+      "id": "deserter_spy",
+      "title": "The deserter",
+      "mood": "dusk",
+      "image": "deserter",
+      "text": "A lone skeleton in a broken helmet is hiding behind a hay cart. It holds up its empty hands and clacks its jaw, as if begging.",
+      "choices": [
+        {
+          "label": "Spare it and hear it out",
+          "tags": [
+            "mercy",
+            "sneaky"
+          ],
+          "chosen": [
+            "It bows, backs away, and runs straight for {villain}'s camp. The next fight knows exactly where you are.",
+            {
+              "fight": "ambush"
+            },
+            {
+              "spawn": "skeleton",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voters} slip the deserter a bone to chew on. It bites them.",
+            {
+              "hurt": 3,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Finish it",
+          "tags": [
+            "brave",
+            "honor"
+          ],
+          "chosen": [
+            "One clean blow. Inside its helmet you find a report on your party, in {villain}'s own hand. It was a spy.",
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "voters"
+            },
+            {
+              "boss": -10
+            }
+          ],
+          "outvoted": [
+            "{voters} look away."
+          ]
+        },
+        {
+          "label": "Recruit it as a scout",
+          "tags": [
+            "bold",
+            "sneaky"
+          ],
+          "chosen": [
+            "It scouts straight back to {villain}, with your route and all of your names.",
+            {
+              "fight": "ambush"
+            },
+            {
+              "boss": 10
+            }
+          ],
+          "outvoted": [
+            "{voters} keep a close eye on it until it leaves. It keeps a close eye on them too."
+          ]
+        }
+      ],
+      "twin": "deserter"
     },
     {
       "id": "rockslide",
@@ -2643,7 +3325,11 @@
             "cautious"
           ],
           "chosen": [
-            "Some things are better left frozen."
+            "Some things are better left frozen. On the way out you find a dead adventurer's pack with two healing draughts in it.",
+            {
+              "heal": 10,
+              "to": "party"
+            }
           ],
           "outvoted": [
             "{voters} would rather have taken something."
@@ -2819,7 +3505,12 @@
             "cautious"
           ],
           "chosen": [
-            "The champion bows. There is honor even among the dead."
+            "The champion lowers his lance and bows. There is honor even among the dead, and you leave feeling it too.",
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
           ],
           "outvoted": [
             "{voters} wanted a go at the lance."
@@ -2846,6 +3537,18 @@
               "stat": "STR",
               "add": 3,
               "to": "voters"
+            },
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "You all agreed so fast that he's impressed, and he throws in a long night's rest by his fire.",
+                {
+                  "heal": 15,
+                  "to": "party"
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -2869,6 +3572,18 @@
               "stat": "DEF",
               "add": 3,
               "to": "voters"
+            },
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "You all agreed so fast that he's impressed, and he throws in a long night's rest by his fire.",
+                {
+                  "heal": 15,
+                  "to": "party"
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -2892,6 +3607,18 @@
               "stat": "AGI",
               "add": 3,
               "to": "voters"
+            },
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "You all agreed so fast that he's impressed, and he throws in a long night's rest by his fire.",
+                {
+                  "heal": 15,
+                  "to": "party"
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -2915,6 +3642,18 @@
               "stat": "FAI",
               "add": 3,
               "to": "voters"
+            },
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "You all agreed so fast that he's impressed, and he throws in a long night's rest by his fire.",
+                {
+                  "heal": 15,
+                  "to": "party"
+                }
+              ]
             }
           ],
           "outvoted": [
@@ -2990,7 +3729,90 @@
             "{voters} were already counting the money."
           ]
         }
-      ]
+      ],
+      "twin": "troll_child"
+    },
+    {
+      "id": "troll_child_mother",
+      "title": "The troll child",
+      "mood": "forest",
+      "image": "troll_child",
+      "text": "A baby troll, already bigger than the paladin, is stuck in a hunter's net and crying. Something very large is crashing through the trees nearby.",
+      "choices": [
+        {
+          "label": "Cut it free",
+          "tags": [
+            "mercy",
+            "nature"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "The mother crashes into the clearing just as the last rope parts. You all drop your blades at once. She sniffs you, grunts, and lets you live.",
+                {
+                  "stat": "FAI",
+                  "add": 2,
+                  "to": "party"
+                }
+              ],
+              "else": [
+                "The mother crashes into the clearing as {voters} cut the last rope. She doesn't see a rescue. She sees people with knives around her baby.",
+                {
+                  "hurt": 12,
+                  "to": "voters"
+                },
+                {
+                  "spawn": "club_troll",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} saw at the net a little before you all leave."
+          ]
+        },
+        {
+          "label": "Get out of here, fast",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You run. Behind you, the hunters who set the net come back and meet the mother. The hunters were following you too. Not any more.",
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voters} look back. The mother troll has found the hunters."
+          ]
+        },
+        {
+          "label": "Sell it at the next market",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "You never make it to the market. The mother troll finds you first, and follows you to the next fight.",
+            {
+              "spawn": "club_troll",
+              "count": 1
+            },
+            {
+              "hurt": 10,
+              "to": "random"
+            }
+          ],
+          "outvoted": [
+            "{voters} were already counting the money."
+          ]
+        }
+      ],
+      "twin": "troll_child"
     },
     {
       "id": "knight_grave",
@@ -3065,6 +3887,209 @@
           ],
           "outvoted": [
             "The paladin makes the oath silently anyway."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beggar",
+      "twin": "beggar",
+      "title": "The beggar",
+      "mood": "day",
+      "image": "beggar",
+      "text": "A ragged old man sits against a wall on the road to {place}, holding out a wooden bowl. He says he hasn't eaten in three days, and he blesses everyone who passes.",
+      "choices": [
+        {
+          "label": "Give him some coins",
+          "tags": [
+            "mercy",
+            "holy"
+          ],
+          "chosen": [
+            "He bites each coin, laughs, and presses his thumb to {voters}' foreheads. The warmth stays there for days.",
+            {
+              "stat": "FAI",
+              "add": 3,
+              "to": "voters"
+            },
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "Then he stands up straight, and for a moment he isn't old at all. \"You'll do,\" he says, and walks into the light.",
+                {
+                  "heal": 20,
+                  "to": "party"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} slip him a coin when nobody is looking.",
+            {
+              "stat": "FAI",
+              "add": 1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Share your food with him",
+          "tags": [
+            "mercy"
+          ],
+          "chosen": [
+            "He eats slowly and sings you an old road song. Everyone walks a little lighter afterwards.",
+            {
+              "heal": 10,
+              "to": "party"
+            },
+            {
+              "stat": "AGI",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} hand him a heel of bread."
+          ]
+        },
+        {
+          "label": "Walk past him",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You walk past. Behind you, he stops blessing people.",
+            {
+              "stat": "FAI",
+              "add": -1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} look back. He's still smiling at you."
+          ]
+        },
+        {
+          "label": "Bless him",
+          "requires": "cleric",
+          "tags": [
+            "holy"
+          ],
+          "chosen": [
+            "The Cleric blesses him, and he blesses the Cleric right back. Something passes between them.",
+            {
+              "stat": "FAI",
+              "add": 2,
+              "to": "cleric"
+            },
+            {
+              "ready": "ult",
+              "to": "cleric"
+            }
+          ],
+          "outvoted": [
+            "The Cleric murmurs a blessing on the way past."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beggar_thief",
+      "twin": "beggar",
+      "title": "The beggar",
+      "mood": "day",
+      "image": "beggar",
+      "text": "A ragged old man sits against a wall on the road to {place}, holding out a wooden bowl. He says he hasn't eaten in three days, and he blesses everyone who passes.",
+      "choices": [
+        {
+          "label": "Give him some coins",
+          "tags": [
+            "mercy",
+            "holy"
+          ],
+          "chosen": [
+            "He takes the coins with shaking hands. While {voters} are bent over him, his other hand is in their purses. By the time anyone notices, he's sprinting down an alley, not limping at all.",
+            {
+              "stat": "FAI",
+              "add": -2,
+              "to": "voters"
+            },
+            "{voters} feel like fools, and it's hard to believe in much for a while.",
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "He robbed every one of you. Even the whetstone is gone.",
+                {
+                  "stat": "STR",
+                  "add": -1,
+                  "to": "party"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voters} slip him a coin. Their purse is lighter than it should be afterwards.",
+            {
+              "stat": "FAI",
+              "add": -1,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Share your food with him",
+          "tags": [
+            "mercy"
+          ],
+          "chosen": [
+            "He eats your bread, then asks for more. While you unpack the rations, he unpacks them too, and vanishes into the crowd with half of them.",
+            {
+              "hurt": 8,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voters} hand him a heel of bread. He sniffs at it."
+          ]
+        },
+        {
+          "label": "Walk past him",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You walk past. A minute later there's a shout: he's just robbed the cart behind you. You still have your purses.",
+            {
+              "stat": "DEF",
+              "add": 1,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voters} keep a hand on their purses as you pass. Smart."
+          ]
+        },
+        {
+          "label": "Bless him",
+          "requires": "cleric",
+          "tags": [
+            "holy"
+          ],
+          "chosen": [
+            "The Cleric kneels to bless him, and he cuts the censer chain and runs. It turns up later in a pawn shop, dented.",
+            {
+              "stat": "FAI",
+              "add": -2,
+              "to": "cleric"
+            }
+          ],
+          "outvoted": [
+            "The Cleric murmurs a blessing on the way past. He spits."
           ]
         }
       ]
