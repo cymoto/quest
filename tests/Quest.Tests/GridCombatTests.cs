@@ -177,6 +177,25 @@ public class WaveTests
     }
 
     [Fact]
+    public void Waves_cleared_counts_only_finished_waves()
+    {
+        var tuning = TestData.Tuning();
+        tuning.Root["fights"]!["fight1"]!["waves"] = new System.Text.Json.Nodes.JsonArray(1, 1);
+        tuning.Set("fights.fight1.spearmanChance", 0);
+        var sim = CombatTestKit.Fight(tuning, ("paladin", 0, 0));
+        sim.OnlyHero().Invulnerable = true;
+        Assert.Equal(0, sim.Waves.WavesCleared);
+
+        while (sim.Enemies.Count == 0) sim.Run(0.1);
+        Assert.Equal(0, sim.Waves.WavesCleared);
+
+        foreach (var e in sim.Enemies.ToList()) sim.DamageEnemy(e, 1000, sim.OnlyHero());
+        sim.Run(0.1);
+        // Wave 1 is cleared and the pause before wave 2 is running.
+        Assert.Equal(1, sim.Waves.WavesCleared);
+    }
+
+    [Fact]
     public void Losing_every_hero_loses_the_fight()
     {
         var sim = CombatTestKit.Solo("cleric", 2, 2);

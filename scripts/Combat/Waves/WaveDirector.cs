@@ -18,6 +18,7 @@ public sealed class WaveDirector
     private Phase _phase = Phase.Pause;
     private double _timer;
     private int _waveIndex = -1;
+    private int _wavesCleared;
 
     /// <summary>Marks a random-type spawn in the queue.</summary>
     private const string RandomType = "";
@@ -32,7 +33,8 @@ public sealed class WaveDirector
     public int WaveNumber => _waveIndex + 1;
     public int WaveCount => _plan.Waves.Count;
     public bool AllWavesSpawned => _phase == Phase.Done;
-    public int WavesCleared => _phase == Phase.Done ? WaveCount : _waveIndex;
+    /// <summary>Waves whose every enemy (but the boss) is dead; skipped waves don't count.</summary>
+    public int WavesCleared => _wavesCleared;
     public double SecondsUntilNextWave => _phase == Phase.Pause ? _timer : 0;
     public int SpawnsLeftInWave => _pending.Count;
 
@@ -108,6 +110,7 @@ public sealed class WaveDirector
     private void UpdateClearing()
     {
         if (_sim.Enemies.Any(e => !e.IsDead && !e.IsBoss)) return;
+        _wavesCleared++;
         if (IsLastWave) { _phase = Phase.Done; return; }
         _phase = Phase.Pause;
         _timer = PauseBetween;
