@@ -141,4 +141,22 @@ public class EnemyTargetingTests
         Assert.Equal(Facing.Left, arrow.Dir);
         Assert.Equal(new GridPos(2, 9), archer.Pos);
     }
+
+    [Fact]
+    public void An_archer_does_not_shoot_at_a_hero_behind_it()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 2, 8));
+        sim.Spawn("skeleton_archer", 2, 7);
+        sim.Run(3);
+        Assert.Empty(sim.Projectiles);
+    }
+
+    [Fact]
+    public void A_rock_troll_moves_to_the_row_of_a_hero_in_front_not_one_behind_it()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 2, 8), ("pirate", 0, 2));
+        var troll = sim.Spawn("rock_troll", 2, 7);
+        sim.Run(troll.StepInterval + 0.01); // one step
+        Assert.Equal(new GridPos(1, 7), troll.Pos);
+    }
 }

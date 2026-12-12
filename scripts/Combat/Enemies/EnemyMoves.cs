@@ -74,11 +74,14 @@ public static class EnemyMoves
         return enemy.Facing < 0 ? next < holdColumn : next > holdColumn;
     }
 
-    /// <summary>If its row has no standing hero, moves one row toward the nearest row that has one.</summary>
-    public static bool MoveTowardHeroRow(EnemyUnit enemy, CombatSim sim)
+    /// <summary>
+    /// For enemies that shoot left: if no standing hero is left of it in its row, moves one row toward the
+    /// nearest row that has one. Heroes behind it (to its right) don't count.
+    /// </summary>
+    public static bool MoveTowardRowWithHeroInFront(EnemyUnit enemy, CombatSim sim)
     {
-        if (sim.Grid.RowHasStandingHero(enemy.Pos.Row)) return false;
-        int? target = sim.Grid.NearestRowWithStandingHero(enemy.Pos.Row);
+        if (sim.Grid.RowHasStandingHeroLeftOf(enemy.Pos.Row, enemy.Pos.Col)) return false;
+        int? target = sim.Grid.NearestRowWithStandingHeroLeftOf(enemy.Pos.Row, enemy.Pos.Col);
         if (target == null) return false;
         var next = enemy.Pos.Step(target.Value > enemy.Pos.Row ? 1 : -1, 0);
         if (sim.Grid.StandingHeroAt(next) == null) sim.MoveEnemy(enemy, next);

@@ -4,8 +4,8 @@ namespace Quest.Combat.Enemies;
 
 /// <summary>
 /// The shared ranged step (skeleton archer, rock troll): never walks forward. It holds its column and steps up
-/// or down toward the nearest row with a standing hero. Once in such a row it winds up, then shoots left down the
-/// row, every fireEvery seconds. Shots hit the first standing hero they reach (or stop on a parrying Paladin).
+/// or down toward the nearest row with a standing hero in front of it (to its left). Once in such a row it winds
+/// up, then shoots left down the row, every fireEvery seconds. Heroes behind it are ignored. Shots hit the first standing hero they reach (or stop on a parrying Paladin).
 /// </summary>
 public class RangedType : EnemyType
 {
@@ -27,15 +27,18 @@ public class RangedType : EnemyType
     public override EnemyStats Stats(CombatSim sim) => EnemyStats.FromTuning(sim.Tuning, Id);
 
     /// <summary>Each step it only ever changes row; winding up and shooting run on timers in Update.</summary>
-    public override void Act(EnemyUnit enemy, CombatSim sim) => EnemyMoves.MoveTowardHeroRow(enemy, sim);
+    public override void Act(EnemyUnit enemy, CombatSim sim) => EnemyMoves.MoveTowardRowWithHeroInFront(enemy, sim);
 
     public override void Update(EnemyUnit enemy, double localDt, CombatSim sim)
     {
         enemy.Timers[EnemyTimers.Reload] = enemy.Timer(EnemyTimers.Reload) - localDt;
-        if (!sim.Grid.RowHasStandingHero(enemy.Pos.Row)) { StopWindup(enemy); return; }
+        if (!HasTargetInFront(enemy, sim)) { StopWindup(enemy); return; }
         if (IsWindingUp(enemy)) ContinueWindup(enemy, localDt, sim);
         else if (enemy.Timer(EnemyTimers.Reload) <= 0) StartWindup(enemy, sim);
     }
+
+    private static bool HasTargetInFront(EnemyUnit enemy, CombatSim sim) =>
+        sim.Grid.RowHasStandingHeroLeftOf(enemy.Pos.Row, enemy.Pos.Col);
 
     private static bool IsWindingUp(EnemyUnit enemy) => enemy.Timer(EnemyTimers.Aim) > 0;
 
