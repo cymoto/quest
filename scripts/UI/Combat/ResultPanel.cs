@@ -5,7 +5,10 @@ using Quest.Core;
 
 namespace Quest.UI.Combat;
 
-/// <summary>Shown when a fight ends: won or lost, time, waves and each hero's totals.</summary>
+/// <summary>
+/// Shown when a fight ends: won or lost, time, waves and each hero's totals. A PanelContainer is a Control
+/// (a UI node) that draws a panel background from the theme and sizes itself to fit its one child.
+/// </summary>
 public partial class ResultPanel : PanelContainer
 {
     public static ResultPanel Make(FightResult result, string continueHint)
@@ -15,6 +18,8 @@ public partial class ResultPanel : PanelContainer
         panel.SetAnchorsPreset(LayoutPreset.Center);
         panel.Position = new Vector2(110, 60);
         panel.CustomMinimumSize = new Vector2(260, 140);
+        // A VBoxContainer stacks its children top to bottom, so the labels need no positions of their own.
+        // AddChild puts a node under another in the scene tree; the child is drawn and updated with it.
         var box = new VBoxContainer();
         panel.AddChild(box);
         box.AddChild(Ui.Label(result.Won ? "Victory!" : "Defeat", Ui.Title, result.Won ? Ui.Gold : Ui.Bad));
