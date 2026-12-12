@@ -58,3 +58,25 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | Fire fails (no cooldown) when the Pirate faces the grid edge | `PirateKit.UseUlt` |
 | Ties for the nearest hero row go to the upper row | `CombatGrid.NearestRowWithStandingHero` |
 | Spawn roll: one roll picks archer, then spearman, else skeleton; an archer over the cap becomes a skeleton | `WaveDirector.PickRandomType` |
+
+## Solo balance run (milestone 5)
+
+Fight 1 and fight 2 at solo wave size (5/8), one hero, played 5 times each by the scripted `AutoPlayer` in
+`tests/Quest.Tests` (passes 80% of parries, no skill with positioning beyond lining up). Re-run with:
+`dotnet test tests/Quest.Tests --filter Balance --logger "console;verbosity=detailed"`.
+
+| Fight | Hero | Won | Waves cleared (of 3 or 5) | Seconds |
+|---|---|---|---|---|
+| fight1 | Paladin | 5/5 | 3,3,3,3,3 | 56 to 87 |
+| fight1 | Cleric | 0/5 | 0 to 1 | 9 to 32 |
+| fight1 | Elf | 5/5 | 3,3,3,3,3 | 54 to 80 |
+| fight1 | Pirate | 3/5 | 2 to 3 | 54 to 64 |
+| fight2 | Paladin | 0/5 | 2 to 4 | 69 to 130 |
+| fight2 | Cleric | 0/5 | 0 to 1 | 18 to 26 |
+| fight2 | Elf | 0/5 | 1 to 3 | 42 to 91 |
+| fight2 | Pirate | 1/5 | 1 to 5 | 49 to 130 |
+
+Takeaways for tuning: the Cleric alone (90 HP, 9 damage) can't clear even fight 1, since her heal needs an
+ally in front; fight 2 is out of reach solo for every class, matching the demo's note that one hero lost in
+wave 1 or 2. `fights.partyScale.base` (the solo wave size) is the obvious knob; a real player will do better
+than this script, so play-test before changing numbers.

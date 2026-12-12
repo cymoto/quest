@@ -13,6 +13,9 @@ public static class StarterEnemies
     public static void RegisterAll(EnemyRegistry registry, TuningData tuning)
     {
         registry.Register(new MeleeType(Skeleton, "skeleton"));
+        registry.Register(new SpearmanType());
+        registry.Register(new ArcherType());
+        registry.Register(new BossType(tuning.Num("enemies.boss.drawScale")));
         registry.Register(new PlaceholderType("armored_skeleton", tuning.Has("enemies.armored_skeleton.hp")));
         registry.Register(new PlaceholderType("bone_hound", tuning.Has("enemies.bone_hound.hp")));
     }

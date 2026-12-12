@@ -142,6 +142,8 @@ the simulation directly, so an online client can draw the same screen from snaps
 - **A new enemy:** subclass `EnemyType` (or use `MeleeType`), build its `Act` step from the helpers in
   `EnemyMoves`, add its numbers under `enemies` in tuning.json, and register it in `StarterEnemies`.
 - **A change to a hero:** each class's abilities live in one kit in `scripts/Combat/Heroes`.
+- **A balance check:** `dotnet test tests/Quest.Tests --filter Balance --logger "console;verbosity=detailed"`
+  plays fights 1 and 2 solo with a scripted player (tests only) and prints how far each hero gets.
 - **A rules change:** add a test in `tests/Quest.Tests` next to the similar ones and run `dotnet test tests/Quest.Tests`.
 - **Code style:** small functions with names that say what they do, small classes with one job each, and no
   gameplay numbers in code (they go in tuning.json).
@@ -149,5 +151,6 @@ the simulation directly, so an online client can draw the same screen from snaps
 ## Status
 
 Built so far: project setup and sprite import (milestone 1), the rules core with tests (milestone 2), grid
-combat with skeletons and waves (milestone 3), and every hero ability including the Paladin's parry queue and
-the Cleric's heal prompt (milestone 4). See section 16 of PLAN.md for the full list of milestones.
+combat with skeletons and waves (milestone 3), every hero ability including the Paladin's parry queue and
+the Cleric's heal prompt (milestone 4), and every enemy: shield spearman, skeleton archer, the boss, and
+placeholders for enemies that have no art yet (milestone 5). NOTES.md has a solo balance run of fights 1 and 2. See section 16 of PLAN.md for the full list of milestones.
