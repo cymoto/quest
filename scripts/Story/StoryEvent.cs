@@ -10,6 +10,8 @@ public sealed class StoryEvent
     public string Title;
     public string Text;
     public string Mood;
+    /// <summary>Name of its scene picture in assets/story/scenes (without .png), or null for none.</summary>
+    public string Image;
     /// <summary>Condition the party must meet for the event to appear in a run, or null.</summary>
     public JsonNode Requires;
     public List<StoryChoice> Choices = new();

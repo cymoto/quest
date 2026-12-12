@@ -29,6 +29,7 @@ public partial class StoryScreen : Control
 {
     private ProgressTrack _track;
     private SceneStrip _strip;
+    private TextureRect _scene;
     private Label _title;
     private Label _text;
     private ChoiceList _choices;
@@ -88,6 +89,7 @@ public partial class StoryScreen : Control
         var scroll = Place(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }, new Rect2(6, 82, 328, 186));
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(320, 0) };
         scroll.AddChild(column);
+        _scene = SceneImage();
         _title = Ui.Label("", Ui.Large, Ui.Gold);
         _text = Ui.Label("", Ui.Normal);
         _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -101,7 +103,35 @@ public partial class StoryScreen : Control
         // Button.Pressed is a Godot *signal*: a named notification a node sends out. In C# signals look
         // like events, so += connects a handler to it.
         _continue.Pressed += Continue;
-        foreach (var node in new Control[] { _title, _text, _timerLabel, _choices, _outcome, _continue }) column.AddChild(node);
+        foreach (var node in new Control[] { _scene, _title, _text, _timerLabel, _choices, _outcome, _continue }) column.AddChild(node);
+    }
+
+    /// <summary>Each scene picture is 96 by 54 pixels, shown at this whole-number scale.</summary>
+    private const int SceneScale = 2;
+    private static readonly Vector2 ScenePictureSize = new(96, 54);
+    private const string SceneFolder = "res://assets/story/scenes/";
+
+    /// <summary>
+    /// The event's pixel art scene. A TextureRect is a Control that shows an image inside its rectangle.
+    /// TextureFilter Nearest keeps pixel art crisp when scaled up (the default smooth filter would blur it),
+    /// and a whole-number scale keeps every pixel the same size.
+    /// </summary>
+    private static TextureRect SceneImage() => new()
+    {
+        CustomMinimumSize = ScenePictureSize * SceneScale,
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        TextureFilter = TextureFilterEnum.Nearest,
+    };
+
+    /// <summary>Shows the event's picture, or hides the slot when it has none or the file is missing.</summary>
+    private void ShowScene(string image)
+    {
+        string path = $"{SceneFolder}{image}.png";
+        // ResourceLoader.Exists checks for an imported resource without loading it.
+        bool found = !string.IsNullOrEmpty(image) && ResourceLoader.Exists(path);
+        _scene.Texture = found ? GD.Load<Texture2D>(path) : null;
+        _scene.Visible = found;
     }
 
     // ---- one event ----
@@ -110,6 +140,7 @@ public partial class StoryScreen : Control
     {
         var node = Run.Current;
         _visibleChoices = Run.VisibleChoices();
+        ShowScene(node.Event.Image);
         _title.Text = node.Event.Title;
         _text.Text = TextPlaceholders.FillWorld(node.Event.Text, Run.Data);
         _choices.ShowChoices(_visibleChoices);

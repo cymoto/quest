@@ -16,6 +16,17 @@ public class EventLoaderTests
     }
 
     [Fact]
+    public void Every_starter_event_names_a_scene_picture_that_exists()
+    {
+        var root = TestData.ProjectDir;
+        foreach (var ev in TestData.Story().Events)
+        {
+            Assert.False(string.IsNullOrEmpty(ev.Image), $"{ev.Id} has no image");
+            Assert.True(System.IO.File.Exists(System.IO.Path.Combine(root, "assets/story/scenes", ev.Image + ".png")), $"{ev.Id}: {ev.Image}.png");
+        }
+    }
+
+    [Fact]
     public void Starter_word_lists_and_enemies_load()
     {
         var library = TestData.Story();
