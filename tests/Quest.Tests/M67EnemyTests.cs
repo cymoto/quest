@@ -126,3 +126,61 @@ public class BoneHoundTests
         Assert.Equal(hound.MaxHp - 10, hound.Hp, 6);
     }
 }
+
+/// <summary>The powder keg (PLAN.md section 6.2, M6.7).</summary>
+public class PowderKegTests
+{
+    private static EnemyUnit Still(EnemyUnit enemy)
+    {
+        enemy.Frozen = true;
+        return enemy;
+    }
+
+    [Fact]
+    public void A_powder_keg_next_to_a_hero_lights_its_fuse_and_blows_up_its_3_by_3()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 2, 4), ("pirate", 0, 4));
+        var (elf, pirate) = (sim.Heroes[0], sim.Heroes[1]);
+        var keg = sim.Spawn("powder_keg", 2, 5);
+        var inside = Still(sim.Spawn("skeleton", 3, 6));
+        var outside = Still(sim.Spawn("skeleton", 2, 7));
+        sim.Run(keg.StepInterval + 0.01); // lights the fuse instead of attacking
+        Assert.Equal(elf.MaxHp, elf.Hp, 6);
+        Assert.Equal(9, SnapshotBuilder.From(sim).DangerTiles.Count);
+        sim.Run(sim.Tuning.Num("enemies.powder_keg.fuseTime"));
+        Assert.Equal(elf.MaxHp - sim.Stats.DamageTaken(35, elf.Stats.DEF), elf.Hp, 6);
+        Assert.Equal(pirate.MaxHp, pirate.Hp, 6);
+        Assert.Equal(inside.MaxHp - 35, inside.Hp, 6);
+        Assert.Equal(outside.MaxHp, outside.Hp, 6);
+        Assert.True(keg.IsDead);
+        Assert.Empty(SnapshotBuilder.From(sim).DangerTiles);
+    }
+
+    [Fact]
+    public void A_powder_keg_killed_early_still_blows_up_where_it_fell_a_moment_later()
+    {
+        var sim = CombatTestKit.Solo("elf", 0, 0);
+        var keg = sim.Spawn("powder_keg", 2, 5);
+        var nextToIt = Still(sim.Spawn("skeleton", 2, 6));
+        sim.DamageEnemy(keg, 100, null);
+        sim.Run(0.1);
+        Assert.Equal(nextToIt.MaxHp, nextToIt.Hp, 6);
+        sim.Run(0.15);
+        Assert.Equal(nextToIt.MaxHp - 35, nextToIt.Hp, 6);
+    }
+
+    [Fact]
+    public void One_blast_sets_off_a_keg_next_to_it()
+    {
+        var sim = CombatTestKit.Solo("elf", 0, 0);
+        var first = sim.Spawn("powder_keg", 2, 5);
+        var second = Still(sim.Spawn("powder_keg", 2, 6));
+        var beyond = Still(sim.Spawn("skeleton", 2, 7));
+        sim.DamageEnemy(first, 100, null);
+        sim.Run(0.25);
+        Assert.True(second.IsDead);
+        Assert.Equal(beyond.MaxHp, beyond.Hp, 6);
+        sim.Run(0.25);
+        Assert.Equal(beyond.MaxHp - 35, beyond.Hp, 6);
+    }
+}

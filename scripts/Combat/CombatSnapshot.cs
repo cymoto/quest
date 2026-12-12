@@ -20,10 +20,20 @@ public sealed class CombatSnapshot
     public List<FireState> Fires { get; set; } = new();
     public List<PromptState> Prompts { get; set; } = new();
     public List<HolyWaveState> HolyWaves { get; set; } = new();
+    /// <summary>Squares marked with a warning (danger_tile): an attack lands there soon.</summary>
+    public List<DangerTileState> DangerTiles { get; set; } = new();
     /// <summary>Rows an ice wizard slows (heroes there move and recharge slower).</summary>
     public List<int> SlowedRows { get; set; } = new();
     /// <summary>Rows a necromancer buffs (other enemies there hit harder and act faster).</summary>
     public List<int> BuffedRows { get; set; } = new();
+}
+
+public sealed class DangerTileState
+{
+    public int Row { get; set; }
+    public int Col { get; set; }
+    /// <summary>What is coming ("blast", "slam", "boulder", "frost", "broadside", "erupt").</summary>
+    public string Kind { get; set; }
 }
 
 public sealed class HolyWaveState

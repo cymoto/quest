@@ -68,6 +68,7 @@ public sealed partial class CombatSim
     {
         foreach (var enemy in Enemies.ToList())
         {
+            if (!enemy.IsDead) enemy.Type.UpdateAlways(enemy, dt * enemy.SpeedFactor, this);
             if (enemy.IsDead || enemy.Frozen || enemy.Carried) continue;
             double localDt = dt * enemy.SpeedFactor;
             enemy.Type.Update(enemy, localDt, this);
@@ -113,7 +114,21 @@ public sealed partial class CombatSim
         enemy.Hp = Math.Max(0, enemy.Hp - toHp);
         if (source != null) source.Totals.DamageDealt += damage;
         Emit(new CombatEvent(CombatEventKind.EnemyDamaged, enemy.Id, source?.Id ?? 0, damage, enemy.Pos));
-        if (enemy.IsDead) Emit(new CombatEvent(CombatEventKind.EnemyDied, enemy.Id, Pos: enemy.Pos));
+        if (enemy.IsDead) OnEnemyDied(enemy);
+    }
+
+    /// <summary>Kills an enemy outright (a powder keg that has blown itself up).</summary>
+    public void KillEnemy(EnemyUnit enemy)
+    {
+        if (enemy.IsDead) return;
+        enemy.Hp = 0;
+        OnEnemyDied(enemy);
+    }
+
+    private void OnEnemyDied(EnemyUnit enemy)
+    {
+        Emit(new CombatEvent(CombatEventKind.EnemyDied, enemy.Id, Pos: enemy.Pos));
+        enemy.Type.OnDeath(enemy, this);
     }
 
     private double DamageEnemyShield(EnemyUnit enemy, double damage)

@@ -38,6 +38,14 @@ public sealed class CombatGrid
     public IEnumerable<EnemyUnit> EnemiesAhead(GridPos from, int facing) =>
         EnemiesInRow(from.Row).Where(e => (e.Pos.Col - from.Col) * facing > 0);
 
+    /// <summary>The squares within 'radius' of 'centre' (a 3 by 3 for radius 1) that are on the grid.</summary>
+    public IEnumerable<GridPos> SquaresAround(GridPos centre, int radius)
+    {
+        for (int r = centre.Row - radius; r <= centre.Row + radius; r++)
+            for (int c = centre.Col - radius; c <= centre.Col + radius; c++)
+                if (Contains(new GridPos(r, c))) yield return new GridPos(r, c);
+    }
+
     /// <summary>A hero can enter a square on the grid that holds no hero (standing or down) and no enemy.</summary>
     public bool IsFreeForHero(GridPos p) => Contains(p) && HeroAt(p) == null && !EnemiesAt(p).Any();
 

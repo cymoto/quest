@@ -98,6 +98,7 @@ public sealed partial class CombatSim
         UpdateProjectiles(dt);
         UpdateFires(dt);
         UpdateHolyWaves(dt);
+        UpdateTelegraphs(dt);
         RemoveDeadEnemies();
         CheckForEnd();
     }

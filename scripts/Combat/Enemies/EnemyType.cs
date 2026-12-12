@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Quest.Combat.Units;
 
 namespace Quest.Combat.Enemies;
@@ -46,6 +47,15 @@ public abstract class EnemyType
 
     /// <summary>Called every frame with the enemy's own (slowed) time, for timers between steps.</summary>
     public virtual void Update(EnemyUnit enemy, double localDt, CombatSim sim) { }
+
+    /// <summary>Called every frame, even while it is carried or frozen (a powder keg's fuse keeps burning).</summary>
+    public virtual void UpdateAlways(EnemyUnit enemy, double dt, CombatSim sim) { }
+
+    /// <summary>Called once when it dies (a fallen powder keg still blows up; a bog slime splits).</summary>
+    public virtual void OnDeath(EnemyUnit enemy, CombatSim sim) { }
+
+    /// <summary>Squares it warns are about to be hit (a lit fuse's blast area), for the screen.</summary>
+    public virtual IEnumerable<GridPos> DangerSquares(EnemyUnit enemy, CombatSim sim) => System.Array.Empty<GridPos>();
 
     /// <summary>Called every frame for each living enemy: add any aura it spreads over its row.</summary>
     public virtual void AddAuras(EnemyUnit enemy, RowAuras auras, CombatSim sim) { }

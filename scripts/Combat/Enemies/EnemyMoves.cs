@@ -92,16 +92,23 @@ public static class EnemyMoves
     /// <summary>Strikes the first standing hero up to its reach ahead.</summary>
     public static bool StrikeWithinReach(EnemyUnit enemy, CombatSim sim)
     {
+        var hero = HeroWithinReach(enemy, sim);
+        if (hero == null) return false;
+        sim.EnemyStrikes(enemy, hero);
+        return true;
+    }
+
+    /// <summary>The first standing hero up to its reach ahead, or null.</summary>
+    public static HeroUnit HeroWithinReach(EnemyUnit enemy, CombatSim sim)
+    {
         for (int i = 1; i <= enemy.Reach; i++)
         {
             var square = enemy.Ahead(i);
-            if (!sim.Grid.Contains(square)) return false;
+            if (!sim.Grid.Contains(square)) return null;
             var hero = sim.Grid.StandingHeroAt(square);
-            if (hero == null) continue;
-            sim.EnemyStrikes(enemy, hero);
-            return true;
+            if (hero != null) return hero;
         }
-        return false;
+        return null;
     }
 
     /// <summary>Turns around when the next square ahead is off the grid.</summary>
