@@ -28,6 +28,7 @@ public partial class CombatScreen : Node2D
 {
     private ICombatSession _session;
     private GridView _grid;
+    private FightBackdrop _ground;
     private CombatPresenter _presenter;
     private CombatHud _hud;
     private PromptView _prompt;
@@ -61,6 +62,9 @@ public partial class CombatScreen : Node2D
         var backdrop = new CanvasLayer { Layer = -1 };
         AddChild(backdrop);
         backdrop.AddChild(Ui.Backdrop());
+        // The ground picture sits on the same back layer, above the plain colour; it is chosen per fight.
+        _ground = new FightBackdrop();
+        backdrop.AddChild(_ground);
         // AddChild puts a node into the scene tree under this one. Only nodes in the tree are drawn and get
         // _Process calls. Children draw after (on top of) their parent and earlier siblings.
         _grid = new GridView();
@@ -88,6 +92,7 @@ public partial class CombatScreen : Node2D
                     ?? setup.Heroes.FirstOrDefault(h => h.PlayerControlled) ?? setup.Heroes.First();
         var session = new LocalCombatSession(sim, local.PlayerId);
         _hud.FightTitle = HudText.FightTitle(setup.FightKey);
+        _ground.Show(setup.Scenery);
         UseSession(Net.IsOnline ? Share(session) : session);
         _debug = new DebugFightTools(this, session);
     }

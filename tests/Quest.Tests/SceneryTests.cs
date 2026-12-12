@@ -77,3 +77,16 @@ public class SceneryTests
         Assert.Equal(Scenery.Default, run.FightSetup().Scenery);
     }
 }
+
+public class SceneryParseTests
+{
+    [Theory]
+    [InlineData("forest/night", "forest", "night")]
+    [InlineData("crypt", "crypt", "day")]
+    [InlineData("nonsense/noon", "day", "day")]
+    [InlineData(null, "day", "day")]
+    public void A_scenery_is_read_from_mood_slash_time(string text, string mood, string time)
+    {
+        Assert.Equal(new Scenery(mood, time), Scenery.Parse(text));
+    }
+}

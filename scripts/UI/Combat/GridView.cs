@@ -3,18 +3,21 @@ using Godot;
 namespace Quest.UI.Combat;
 
 /// <summary>
-/// Placeholder grid tiles: a checkerboard floor with the spawn column marked.
+/// The grid drawn over the fight's ground picture (FightBackdrop): a faint checkerboard shade, thin teal
+/// lines and the spawn column marked. Everything is partly see-through, so the ground shows through and the
+/// squares stay easy to read on any background.
 /// Drawn with Godot's immediate-style drawing: _Draw runs once (and again after QueueRedraw), and the
 /// rectangles it draws stay on screen until the next redraw. Cheap for things that rarely change.
 /// </summary>
 public partial class GridView : Node2D
 {
-    // Dark teal-grey tiles with faint teal lines, to match the black and teal HUD; the sprites stay the
-    // brightest things on screen.
-    private static readonly Color TileA = new(0.07f, 0.11f, 0.11f);
-    private static readonly Color TileB = new(0.09f, 0.135f, 0.13f);
-    private static readonly Color SpawnTint = new(0.6f, 0.1f, 0.1f, 0.16f);
-    private static readonly Color Line = new(Ui.AccentDim, 0.35f);
+    // The alpha (fourth number) is how opaque a colour is: 0 invisible, 1 solid. Every other square gets a
+    // light black shade for a checkerboard, and the whole grid a slight darkening so the ground stays calm
+    // behind the sprites. The lines are teal to match the black and teal HUD.
+    private static readonly Color Shade = new(0, 0, 0, 0.18f);
+    private static readonly Color CheckerShade = new(0, 0, 0, 0.12f);
+    private static readonly Color SpawnTint = new(0.6f, 0.1f, 0.1f, 0.2f);
+    private static readonly Color Line = new(Ui.AccentDim, 0.4f);
 
     public int Rows { get; set; } = 6;
     public int Cols { get; set; } = 10;
@@ -29,7 +32,8 @@ public partial class GridView : Node2D
     private void DrawTile(int row, int col)
     {
         var rect = CombatLayout.SquareRect(row, col);
-        DrawRect(rect, (row + col) % 2 == 0 ? TileA : TileB);
+        DrawRect(rect, Shade);
+        if ((row + col) % 2 == 1) DrawRect(rect, CheckerShade);
         if (col == SpawnCol) DrawRect(rect, SpawnTint);
         DrawRect(rect, Line, false, 1);
     }

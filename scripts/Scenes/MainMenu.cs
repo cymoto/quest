@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Quest.Core;
 using Quest.Autoload;
 using Quest.Combat;
 using Quest.UI;
@@ -120,7 +121,9 @@ public partial class MainMenu : Control
     /// </summary>
     private void StartQuickFight(string fightKey)
     {
-        FightLauncher.Prepare(DebugFightTools.QuickSetup(fightKey), null);
+        var setup = DebugFightTools.QuickSetup(fightKey);
+        setup.Scenery = CommandLineScenery();
+        FightLauncher.Prepare(setup, null);
         Go(Screens.Combat);
     }
 
@@ -136,6 +139,14 @@ public partial class MainMenu : Control
         if (fight >= 0 && fight + 1 < args.Length) Callable.From(() => StartQuickFight(args[fight + 1])).CallDeferred();
         else if (Array.IndexOf(args, "--host") >= 0) CallDeferred(MethodName.HostGame);
         else if (join >= 0) JoinGame(join + 1 < args.Length && !args[join + 1].StartsWith("--") ? args[join + 1] : DefaultAddress);
+    }
+
+    /// <summary>--scenery forest/night picks a quick fight's background (default: the day field).</summary>
+    private static Scenery CommandLineScenery()
+    {
+        var args = OS.GetCmdlineUserArgs();
+        int at = Array.IndexOf(args, "--scenery");
+        return at >= 0 && at + 1 < args.Length ? Scenery.Parse(args[at + 1]) : Scenery.Default;
     }
 
     // GetTree() is the SceneTree: the object that runs the game loop and holds the current scene.

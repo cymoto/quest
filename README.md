@@ -88,7 +88,8 @@ dotnet test tests/Quest.Tests     # runs the rules tests (no Godot needed)
 
 To check every screen connects, run a whole solo run by itself with no window:
 `godot --headless --path . -- --smoke-run` (prints `SMOKE OK` at the Run End screen; see `SmokeRun.cs`).
-`-- --fight mixedTest` (or any fight in tuning.json) jumps straight into a quick fight.
+`-- --fight mixedTest` (or any fight in tuning.json) jumps straight into a quick fight; add
+`--scenery forest/night` (any mood: day, dusk, night, forest, crypt; time: day or night) to pick its background.
 `-- --screenshot shot.png --screenshot-after 5` saves what's on screen after 5 seconds and quits (needs a window,
 not `--headless`); combine it with `--fight` or a scene path to check the look.
 `--press "debug_switch_hero@0.5,skill@4+3"` presses input actions at set times first (here: switch to the
@@ -109,7 +110,8 @@ Quest.csproj         the game's C# project
 data/                game data, loaded at runtime (edit these to tune the game)
 assets/sprites/      sprite sheets with a JSON file each (frames, animations, anchor points); side views plus
                      _down_sheet (front) and _up_sheet (back) views for facing up and down
-assets/story/scenes/ one small pixel art picture per story event, shown above the event's text
+assets/story/scenes/ one small pixel art picture per story event, shown above the event's text, drawn at the event's time of day
+assets/fight/backgrounds/ the ground under each fight, one picture per mood and time of day (e.g. forest_night.png)
 assets/fonts/        the pixel font (Micro 5, SIL Open Font License; OFL.txt must ship with it)
 assets/shaders/      small shaders, such as the white hit flash
 scenes/              one .tscn per screen; each just attaches a script that builds the screen in code
@@ -118,7 +120,8 @@ tests/Quest.Tests/   rules tests (xUnit), compiled against the pure rules code i
 PLAN.md              the full design: every rule, the milestones, and the open guesses
 NOTES.md             working notes: decisions made while building, and the guesses taken
 CLAUDE.md            instructions for Claude Code
-tools/art/           Python (Pillow) scripts that draw the up and down sprite sheets and the M6.7 enemies, bosses and effects
+tools/art/           Python (Pillow) scripts that draw the up and down sprite sheets, the M6.7 enemies, bosses and effects,
+                     the story scenes (story_scenes/) and the fight backgrounds (fight_backgrounds/)
 ```
 
 ### Scripts
@@ -179,7 +182,7 @@ wave, enemies left and the boss's HP (bottom right); and a controls hint that fo
 - **`data/tuning.json`** holds every gameplay number: hero stats and abilities, enemy stats, wave sizes, spawn
   chances, story fight-start effects and the campaign shape. Change a number, then press **F3** in the game to
   reload it. Keys starting with `_` are notes. Entries marked `_guess` are placeholders nobody has tested yet.
-- **`data/story/events.json`** holds the 49 story events (each names its picture in `assets/story/scenes/` with `image`, and look-alike twins share a `twin` group), plus the lists of places, villains, quests and enemy
+- **`data/story/events.json`** holds the 49 story events (each names its picture in `assets/story/scenes/` with `image` and is fixed at `timeOfDay` day or night, and look-alike twins share a `twin` group), plus the lists of places, villains, quests and enemy
   names. **`data/story/EVENT_FORMAT.md`** explains how to write an event: choices, effects, targets, conditions
   and text placeholders like `{place}` and `{voters}`. A broken event is skipped and reported by its id in
   Godot's Output panel, so a typo never crashes the game.

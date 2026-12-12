@@ -8,7 +8,7 @@ namespace Quest.Data;
 /// <summary>Turns one event's JSON into a StoryEvent and checks every field, choice and effect.</summary>
 public sealed class EventParser
 {
-    public static readonly string[] Moods = { "day", "dusk", "night", "forest", "crypt" };
+    public static readonly string[] Moods = Scenery.Moods;
     public const int MaxChoices = 4;
 
     private readonly EventChecker _check;
