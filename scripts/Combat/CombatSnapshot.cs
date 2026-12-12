@@ -1,0 +1,100 @@
+using System.Collections.Generic;
+
+namespace Quest.Combat;
+
+/// <summary>
+/// Everything the screen needs to draw a fight at one moment. Built from the simulation on the host and
+/// sent to clients about 20 times a second, so host and clients draw from the same thing.
+/// </summary>
+public sealed class CombatSnapshot
+{
+    public double Time { get; set; }
+    public int Wave { get; set; }
+    public int WaveCount { get; set; }
+    public double NextWaveIn { get; set; }
+    public string Outcome { get; set; } = "Ongoing";
+    public double StartSlowLeft { get; set; }
+    public List<HeroState> Heroes { get; set; } = new();
+    public List<EnemyState> Enemies { get; set; } = new();
+    public List<ShotState> Shots { get; set; } = new();
+    public List<FireState> Fires { get; set; } = new();
+    public List<PromptState> Prompts { get; set; } = new();
+}
+
+public sealed class HeroState
+{
+    public int Id { get; set; }
+    public int PlayerId { get; set; }
+    public string ClassKey { get; set; }
+    public int Row { get; set; }
+    public int Col { get; set; }
+    public int Facing { get; set; }
+    public double Hp { get; set; }
+    public double MaxHp { get; set; }
+    public double Shield { get; set; }
+    public bool Down { get; set; }
+    public bool PlayerControlled { get; set; }
+    public bool Invulnerable { get; set; }
+    /// <summary>Seconds left and full length for basic, skill and ult, in that order.</summary>
+    public double[] CooldownLeft { get; set; } = new double[3];
+    public double[] CooldownLength { get; set; } = new double[3];
+    /// <summary>Pirate: whether the cannon is loaded. Null for other classes.</summary>
+    public bool? Loaded { get; set; }
+    /// <summary>Progress 0 to 1 of a busy action (reload, fire), or -1 when not busy.</summary>
+    public double BusyProgress { get; set; } = -1;
+    public string BusyLabel { get; set; } = "";
+    public bool Draining { get; set; }
+}
+
+public sealed class EnemyState
+{
+    public int Id { get; set; }
+    public string TypeId { get; set; }
+    public string Sheet { get; set; }
+    public string Name { get; set; }
+    public string Tint { get; set; }
+    public double DrawScale { get; set; } = 1;
+    public bool IsBoss { get; set; }
+    public int Row { get; set; }
+    public int Col { get; set; }
+    public int Facing { get; set; }
+    public double Hp { get; set; }
+    public double MaxHp { get; set; }
+    public double Shield { get; set; }
+    public double MaxShield { get; set; }
+    public bool Frozen { get; set; }
+    public bool Slowed { get; set; }
+    public bool Aiming { get; set; }
+}
+
+public sealed class ShotState
+{
+    public int Id { get; set; }
+    public string Kind { get; set; }
+    public int Row { get; set; }
+    public double X { get; set; }
+    public int Dir { get; set; }
+    public bool Stuck { get; set; }
+}
+
+public sealed class FireState
+{
+    public int Row { get; set; }
+    public int FromCol { get; set; }
+    public int ToCol { get; set; }
+    public double TimeLeft { get; set; }
+}
+
+public sealed class PromptState
+{
+    public int HeroId { get; set; }
+    public int PlayerId { get; set; }
+    /// <summary>"parry" or "heal".</summary>
+    public string Purpose { get; set; }
+    /// <summary>Arrows as "up", "down", "left", "right".</summary>
+    public List<string> Arrows { get; set; } = new();
+    public int Progress { get; set; }
+    public double TimeLeft { get; set; }
+    public double Duration { get; set; }
+    public int QueueLength { get; set; }
+}

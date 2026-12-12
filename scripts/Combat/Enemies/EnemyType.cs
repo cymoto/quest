@@ -1,0 +1,40 @@
+using Quest.Combat.Units;
+
+namespace Quest.Combat.Enemies;
+
+/// <summary>
+/// One kind of enemy in the registry: its sprite sheet, its numbers, an optional setup when it spawns,
+/// and the act step the simulation calls once per enemy step (every 1 / speed seconds, slowed by Drain).
+/// New enemies are new subclasses; the combat code never checks for a type by name.
+/// </summary>
+public abstract class EnemyType
+{
+    protected EnemyType(string id, string sheet)
+    {
+        Id = id;
+        Sheet = sheet;
+    }
+
+    public string Id { get; }
+    public string Sheet { get; }
+    /// <summary>Sheet to swap to when its shield breaks, or null.</summary>
+    public virtual string BrokenSheet => null;
+    /// <summary>Colour multiplier as "#rrggbb", or null for none. Used by placeholder types.</summary>
+    public virtual string Tint => null;
+    /// <summary>How much bigger to draw it (the boss is drawn at 2x). Rules still use one square.</summary>
+    public virtual double DrawScale => 1;
+    /// <summary>True for types that count toward the archer cap.</summary>
+    public virtual bool IsArcher => false;
+
+    /// <summary>The numbers this type spawns with.</summary>
+    public abstract EnemyStats Stats(CombatSim sim);
+
+    /// <summary>Called once right after it appears on the grid.</summary>
+    public virtual void OnSpawn(EnemyUnit enemy, CombatSim sim) { }
+
+    /// <summary>Called every frame with the enemy's own (slowed) time, for timers between steps.</summary>
+    public virtual void Update(EnemyUnit enemy, double localDt, CombatSim sim) { }
+
+    /// <summary>One step of behaviour.</summary>
+    public abstract void Act(EnemyUnit enemy, CombatSim sim);
+}

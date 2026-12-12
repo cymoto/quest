@@ -1,0 +1,124 @@
+using System;
+using System.Linq;
+using Quest.Combat.Enemies;
+using Quest.Combat.Units;
+
+namespace Quest.Combat;
+
+/// <summary>Enemies: spawning, stepping, moving, striking, taking damage and dying.</summary>
+public sealed partial class CombatSim
+{
+    public EnemyUnit Enemy(int id) => Enemies.FirstOrDefault(e => e.Id == id);
+
+    public int LivingArcherCount() => Enemies.Count(e => !e.IsDead && e.Type.IsArcher);
+
+    /// <summary>Spawns an enemy on the spawn column in a random row with no hero. Null when every row is taken.</summary>
+    public EnemyUnit SpawnEnemy(string typeId)
+    {
+        int col = SpawnColumn;
+        var rows = Grid.RowsWithNoHeroAt(col);
+        if (rows.Count == 0) return null;
+        return SpawnEnemyAt(Registry.Get(typeId), new GridPos(Rng.Pick(rows), col));
+    }
+
+    public EnemyUnit SpawnEnemyAt(EnemyType type, GridPos pos, double hpPercent = 0)
+    {
+        var enemy = new EnemyUnit(NextId(), type, pos, type.Stats(this).WithHpPercent(hpPercent));
+        Enemies.Add(enemy);
+        type.OnSpawn(enemy, this);
+        Emit(new CombatEvent(CombatEventKind.EnemySpawned, enemy.Id, Pos: pos, Text: type.Id));
+        return enemy;
+    }
+
+    /// <summary>The boss arrives with its wave, named after the run's villain, HP changed by story events.</summary>
+    public EnemyUnit SpawnBoss()
+    {
+        var rows = Grid.RowsWithNoHeroAt(SpawnColumn);
+        if (rows.Count == 0) rows = Enumerable.Range(0, Grid.Rows).ToList();
+        var boss = SpawnEnemyAt(Registry.Get(StarterEnemies.Boss), new GridPos(Rng.Pick(rows), SpawnColumn), Setup.BossHpPercent);
+        boss.IsBoss = true;
+        boss.DisplayName = Setup.BossName;
+        return boss;
+    }
+
+    /// <summary>Each enemy starts at full speed, then the fight-start slow and any Drain slow it.</summary>
+    private void UpdateEnemySpeeds()
+    {
+        double baseFactor = StartSlowLeft > 0 ? Tuning.Num("story.fightStart.slowMult") : 1;
+        foreach (var enemy in Enemies) enemy.SpeedFactor = baseFactor;
+        foreach (var hero in Heroes.Where(h => h.IsStanding)) hero.Kit.SlowEnemies();
+    }
+
+    private void UpdateEnemies(double dt)
+    {
+        foreach (var enemy in Enemies.ToList())
+        {
+            if (enemy.IsDead || enemy.Frozen) continue;
+            double localDt = dt * enemy.SpeedFactor;
+            enemy.Type.Update(enemy, localDt, this);
+            enemy.StepTimer += localDt;
+            if (enemy.StepTimer < enemy.StepInterval) continue;
+            enemy.StepTimer -= enemy.StepInterval;
+            enemy.Type.Act(enemy, this);
+        }
+    }
+
+    public void MoveEnemy(EnemyUnit enemy, GridPos to)
+    {
+        enemy.Pos = to;
+        Emit(new CombatEvent(CombatEventKind.EnemyMoved, enemy.Id, Pos: to, Amount: enemy.Facing));
+    }
+
+    public void TurnEnemy(EnemyUnit enemy)
+    {
+        enemy.Facing = -enemy.Facing;
+        Emit(new CombatEvent(CombatEventKind.EnemyTurned, enemy.Id, Pos: enemy.Pos, Amount: enemy.Facing));
+    }
+
+    public void EnemyStrikes(EnemyUnit enemy, HeroUnit hero)
+    {
+        Emit(new CombatEvent(CombatEventKind.EnemyStruck, enemy.Id, hero.Id, enemy.Damage, enemy.Pos));
+        AttackHero(hero, new IncomingAttack(enemy, null, enemy.Damage));
+    }
+
+    /// <summary>
+    /// A hero damages an enemy: the hero's STR scales it, the enemy's shield soaks it first, and leftover
+    /// damage from the hit that breaks the shield goes to HP.
+    /// </summary>
+    public void DamageEnemy(EnemyUnit enemy, double baseDamage, HeroUnit source)
+    {
+        if (enemy.IsDead) return;
+        double damage = source != null ? Stats.DamageDealt(baseDamage, source.Stats.STR) : baseDamage;
+        double toHp = DamageEnemyShield(enemy, damage);
+        enemy.Hp = Math.Max(0, enemy.Hp - toHp);
+        if (source != null) source.Totals.DamageDealt += damage;
+        Emit(new CombatEvent(CombatEventKind.EnemyDamaged, enemy.Id, source?.Id ?? 0, damage, enemy.Pos));
+        if (enemy.IsDead) Emit(new CombatEvent(CombatEventKind.EnemyDied, enemy.Id, Pos: enemy.Pos));
+    }
+
+    private double DamageEnemyShield(EnemyUnit enemy, double damage)
+    {
+        if (enemy.Shield <= 0) return damage;
+        double absorbed = Math.Min(enemy.Shield, damage);
+        enemy.Shield -= absorbed;
+        if (enemy.Shield <= 0) BreakShield(enemy);
+        return damage - absorbed;
+    }
+
+    private void BreakShield(EnemyUnit enemy)
+    {
+        enemy.Shield = 0;
+        if (enemy.Type.BrokenSheet != null) enemy.Sheet = enemy.Type.BrokenSheet;
+        Emit(new CombatEvent(CombatEventKind.EnemyShieldBroken, enemy.Id, Pos: enemy.Pos, Text: enemy.Sheet));
+    }
+
+    private void RemoveDeadEnemies()
+    {
+        var dead = Enemies.Where(e => e.IsDead).ToList();
+        foreach (var enemy in dead)
+        {
+            Enemies.Remove(enemy);
+            foreach (var hero in Heroes) hero.Kit.OnEnemyRemoved(enemy);
+        }
+    }
+}

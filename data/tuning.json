@@ -3,7 +3,13 @@
   "general": {
     "moveCooldown": 0.15,
     "startPause": 1.5,
-    "parriedArrowSpeed": 12
+    "parriedArrowSpeed": 12,
+    "gridRows": 6,
+    "gridCols": 10,
+    "startCooldownFraction": 1,
+    "_guess_startCooldownFraction": "Skill and ult start each fight at this share of their cooldown (1 = not ready, 0 = ready). Story 'ready' effects set it to 0 for that ability.",
+    "promptLagAllowance": 0.5,
+    "_guess_promptLagAllowance": "Extra seconds the host waits for a remote player's prompt answer before counting it as a fail."
   },
   "stats": {
     "dmgPerSTR": 0.03,
@@ -27,7 +33,11 @@
     "ultCd": 25,
     "parryArrows": 4,
     "parryWindow": 2,
-    "parryDmg": 20
+    "parryDmg": 20,
+    "start": [
+      2,
+      3
+    ]
   },
   "cleric": {
     "STR": 3,
@@ -44,7 +54,12 @@
     "ultHeal": 60,
     "ultCd": 18,
     "ultArrows": 8,
-    "ultWindow": 4
+    "ultWindow": 4,
+    "start": [
+      2,
+      2
+    ],
+    "drainTick": 0.5
   },
   "elf": {
     "STR": 6,
@@ -58,7 +73,11 @@
     "skillDmg": 18,
     "skillCd": 6,
     "ultDmg": 30,
-    "ultCd": 22
+    "ultCd": 22,
+    "start": [
+      1,
+      1
+    ]
   },
   "pirate": {
     "STR": 8,
@@ -72,13 +91,19 @@
     "reloadTime": 2,
     "fireDps": 30,
     "fireDuration": 2,
-    "ultCd": 24
+    "ultCd": 24,
+    "start": [
+      4,
+      1
+    ],
+    "fireTicksPerSecond": 4
   },
   "enemies": {
     "skeleton": {
       "hp": 40,
       "dmg": 8,
-      "speed": 1
+      "speed": 1,
+      "reach": 1
     },
     "spearman": {
       "hp": 50,
@@ -102,7 +127,22 @@
       "summonEvery": 10,
       "summonCount": 2,
       "summonType": "skeleton",
-      "drawScale": 2
+      "drawScale": 2,
+      "reach": 1
+    },
+    "armored_skeleton": {
+      "hp": 80,
+      "dmg": 10,
+      "speed": 0.6,
+      "reach": 1,
+      "_guess": "No art or rules yet: a grey-tinted skeleton. Notes say slow, takes reduced damage (not modelled)."
+    },
+    "bone_hound": {
+      "hp": 25,
+      "dmg": 6,
+      "speed": 2,
+      "reach": 1,
+      "_guess": "No art or rules yet: a grey-tinted skeleton. Notes say fast, 2 squares a second."
     }
   },
   "fights": {

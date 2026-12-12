@@ -1,0 +1,33 @@
+using System.Collections.Generic;
+using Quest.Combat.Units;
+
+namespace Quest.Combat;
+
+public enum ProjectileKind { Arrow, PierceArrow, Cannonball, EnemyArrow, ParriedArrow }
+
+/// <summary>
+/// A shot flying along a row. X is its position in columns (a fraction while between squares).
+/// Hero shots hit enemies; enemy shots hit standing heroes and can stop on a parrying Paladin.
+/// </summary>
+public sealed class Projectile
+{
+    public int Id;
+    public ProjectileKind Kind;
+    public int Row;
+    public double X;
+    public int Dir;
+    public double Speed;
+    public double BaseDamage;
+    /// <summary>The hero whose STR scales the damage (hero shots and parried arrows).</summary>
+    public HeroUnit Owner;
+    public EnemyUnit Shooter;
+    public bool Pierces;
+    public bool HitsHeroes;
+    public bool Ended;
+    /// <summary>The hero it is stuck on while its attack waits in a parry queue, or 0.</summary>
+    public int StuckOnHeroId;
+    public readonly HashSet<int> AlreadyHit = new();
+
+    public bool IsStuck => StuckOnHeroId != 0;
+    public bool IsFlying => !Ended && !IsStuck;
+}

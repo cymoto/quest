@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+using System.Linq;
+using Quest.Combat.Units;
+using Quest.Core;
+
+namespace Quest.Combat.Prompts;
+
+public enum Arrow { Up, Down, Left, Right }
+
+public enum PromptPress { Correct, Wrong, Completed, Ignored }
+
+/// <summary>
+/// A row of random arrows to enter before a circular timer runs out (the Paladin's parry and the Cleric's heal).
+/// A wrong arrow sends progress back to the first arrow.
+/// </summary>
+public sealed class ArrowPrompt
+{
+    public ArrowPrompt(string purpose, IEnumerable<Arrow> arrows, double seconds)
+    {
+        Purpose = purpose;
+        Arrows = arrows.ToList();
+        Duration = seconds;
+        TimeLeft = seconds;
+    }
+
+    public string Purpose { get; }
+    public IReadOnlyList<Arrow> Arrows { get; }
+    public int Progress { get; private set; }
+    public double Duration { get; }
+    public double TimeLeft { get; private set; }
+    /// <summary>For remote players: extra seconds the host waits for their answer.</summary>
+    public double Allowance { get; set; }
+    /// <summary>How many attacks wait behind this one (parry queue), for the screen.</summary>
+    public int QueueLength { get; set; }
+
+    public bool IsComplete => Progress >= Arrows.Count;
+    public bool IsExpired => TimeLeft + Allowance <= 0;
+
+    public static ArrowPrompt Random(string purpose, int count, double seconds, SeededRandom rng) =>
+        new(purpose, Enumerable.Range(0, count).Select(_ => (Arrow)rng.NextInt(4)), seconds);
+
+    public void Tick(double dt) => TimeLeft -= dt;
+
+    public PromptPress Press(Arrow arrow)
+    {
+        if (IsComplete || TimeLeft <= 0) return PromptPress.Ignored;
+        if (Arrows[Progress] != arrow)
+        {
+            Progress = 0;
+            return PromptPress.Wrong;
+        }
+        Progress++;
+        return IsComplete ? PromptPress.Completed : PromptPress.Correct;
+    }
+
+    public PromptState ToState(HeroUnit hero) => new()
+    {
+        HeroId = hero.Id,
+        PlayerId = hero.PlayerId,
+        Purpose = Purpose,
+        Arrows = Arrows.Select(a => a.ToString().ToLowerInvariant()).ToList(),
+        Progress = Progress,
+        TimeLeft = System.Math.Max(0, TimeLeft),
+        Duration = Duration,
+        QueueLength = QueueLength,
+    };
+}

@@ -1,26 +1,149 @@
-# Start here
+# Quest
 
-This zip is the brief for a four-hero Steam co-op grid game in Godot 4 with C#. It holds a plan, sprite sheets and data files, and no game code.
+A co-op grid adventure for one to four players, made in Godot 4 with C#.
 
-**First instruction for Claude Code:** read README.md and PLAN.md, build milestone 1 only, then stop and explain how to test it.
+Each player picks a different hero: **Paladin**, **Cleric**, **Elf** or **Pirate**. Together you travel through a
+randomly generated campaign of 13 stops: story events where everyone votes on what to do, two fights, and a
+boss. Nothing carries over between runs.
 
-How to use it:
+## The game
 
-1. The designer unzips this straight into the Godot .NET project folder, so PLAN.md, README.md, assets and data sit next to project.godot. The project already uses the Compatibility renderer, Nearest texture filtering and a C# solution.
-2. Read PLAN.md from top to bottom before starting. Section 16 lists the milestones; build them in order, one at a time, and after each one stop and explain how to test it before going on.
-3. Load every gameplay number from data/tuning.json; never hard-code one.
-4. Anything marked **guess** in the plan is a placeholder decision; keep it easy to change. Section 17 lists every guess for the designer to confirm.
-5. Leave this README, PLAN.md and the data files where they are. They are the brief, and the data files are loaded by the game.
+### Heroes
 
-What's inside:
+Every hero has four stats: **STR** (damage), **DEF** (damage taken), **AGI** (faster cooldowns) and **FAI**
+(max HP). Each has a basic attack, a skill and an ult on cooldowns.
 
-- **PLAN.md:** the full game plan, version 2, built from the designer's story mode and grid combat prototypes.
-- **data/tuning.json:** every number: hero stats and abilities, enemies, fights and waves, story fight-start effects, the campaign shape. Entries marked `_guess` were not prototyped.
-- **data/story/events.json:** 19 starter story events, plus places, villains, quest lines and known enemy types.
-- **data/story/EVENT_FORMAT.md:** how story events are written: fields, effects, targets, conditions, placeholders and tags.
-- **assets/sprites/heroes:** Paladin (white and red), Cleric, Elf and Pirate sheets. Heroes face right.
-- **assets/sprites/enemies:** skeleton, shield spearman, spearman without shield, skeleton archer, and a crowned purple skeleton for the boss. Enemies face left.
-- **assets/sprites/effects:** arrow, cannonball and smoke puff.
-- **assets/sprites/all_sprites_preview.png:** every frame at 4x with labels.
+| Hero | Basic | Skill | Ult |
+|---|---|---|---|
+| Paladin | Lance: hits the square in front | Shield on himself | Shield on every hero |
+| Cleric | Censer: hits the square in front | Drain: slows enemies ahead in her row and heals her | Heal (or revive) the hero in front, after an 8-arrow prompt |
+| Elf | Arrow down her row | Pierce: hits every enemy ahead | Volley: one arrow in every row |
+| Pirate | Cannonball (only when loaded) | Reload (stands still) | Fire on the whole row ahead |
 
-Every sheet is one row of 40 by 30 pixel frames, at 1x (use in game) and 3x (for portraits and previews), with a JSON file giving frame names, suggested animations, the feet anchor and other anchor points in 1x pixels.
+The Paladin **parries**: when an attack is about to hit him, four arrows appear above his head. Enter them
+before the timer runs out and he takes no damage and hits back.
+
+### Combat
+
+Fights are real-time on a grid 6 rows tall and 10 columns wide. Waves of skeletons, shielded spearmen and
+skeleton archers come in from the right edge. Enemies step about one square a second. Clear every wave to win;
+if every hero is down, the run is over.
+
+### Story mode
+
+Between fights, story events give the party up to four choices. Everyone votes at the same time and the most
+votes wins (ties go to the host). Losing choices that got votes can still have their own effects, such as stat
+boosts for the players who voted that way. Some outcomes only happen when enough of the party agrees, and
+those thresholds are hidden. Events can change stats and HP, add or remove enemies in the next fight, start
+the next fight with an ambush or a shield, and make the boss stronger or weaker.
+
+### Co-op
+
+One player hosts and the others join (through Steam, or over the local network while developing). The host's
+machine runs the rules for everyone; the others send their inputs and votes. In solo, one hero fights alone
+and the waves are smaller.
+
+## Running it
+
+You need:
+
+- **Godot 4.8, .NET edition** (the "Godot Engine - .NET" download, not the standard one).
+- **.NET 10 SDK** (`dotnet --version` should print 10.x). The project targets `net10.0`.
+- Optional: JetBrains Rider or VS Code for editing C#.
+
+Then:
+
+1. Open Godot, choose **Import**, and pick `project.godot` in this folder.
+2. Press **Build** (top right) once, or let Godot build when you run.
+3. Press **F5** to run. The main menu opens.
+
+From the command line you can check the code builds and the rules tests pass:
+
+```sh
+dotnet build                      # builds the game's C# code
+dotnet test tests/Quest.Tests     # runs the rules tests (no Godot needed)
+```
+
+### Debug keys
+
+| Key | What it does |
+|---|---|
+| F1 | Show the debug log |
+| F2 | Combat: play the next hero (or restart as the next class when alone) |
+| F3 | Reload `data/tuning.json` while the game runs |
+| F4 | Combat: heroes can't die |
+| F6 | Combat: add the other classes as idle heroes, to test heals, revives and shields |
+
+### Controls
+
+Move with WASD or the arrow keys. Basic attack: J, Space or the left mouse button (hold to repeat).
+Skill: K or the right mouse button. Ult: L or Q. Arrow prompts are answered with WASD or the arrow keys.
+
+## Where things are
+
+```
+project.godot        Godot project settings (480x270 base resolution, scaled up in whole steps)
+Quest.csproj         the game's C# project
+data/                game data, loaded at runtime (edit these to tune the game)
+assets/sprites/      sprite sheets with a JSON file each (frames, animations, anchor points)
+scenes/              one .tscn per screen; each just attaches a script that builds the screen in code
+scripts/             all C# code (see below)
+tests/Quest.Tests/   rules tests (xUnit), compiled against the pure rules code in scripts/
+PLAN.md              the full design: every rule, the milestones, and the open guesses
+NOTES.md             working notes: decisions made while building, and the guesses taken
+CLAUDE.md            instructions for Claude Code
+```
+
+### Scripts
+
+The code is split in two halves. **Rules** are plain C# with no Godot types, so they are easy to test and the
+host can run them for everyone. **Godot code** draws the rules and reads input.
+
+Rules (pure C#):
+
+| Folder | What's in it |
+|---|---|
+| `scripts/Core` | `TuningData` (reads tuning.json by path, e.g. `Num("paladin.basicDmg")`), `SeededRandom`, `StatRules` (the four stat formulas), `PartyMember` (a hero across a run), `RunData`, `NextFightChanges` |
+| `scripts/Data` | `EventLoader` and `EventParser`: read story JSON, check every event, skip bad ones with a clear message |
+| `scripts/Story` | The story event model and three registries of small handlers: `Effects/` (stat, heal, spawn, if...), `Conditions/` (votes, share, chance...), `Targets/` (voters, weakest, a class...) |
+| `scripts/Combat` | `CombatSim`, the whole fight as data, advanced by `Step(dt)`. `Units/` (heroes, enemies), `Heroes/` (one kit per class with its abilities), `Enemies/` (the enemy registry and shared moves), `Waves/` (fight plans and the wave director), `Prompts/` (arrow prompts) |
+
+Godot code:
+
+| Folder | What's in it |
+|---|---|
+| `scripts/Autoload` | Always-loaded nodes: `Settings` (input actions), `Tuning` (loads tuning.json), `GameSession`, `RunState`, `NetSession` |
+| `scripts/Scenes` | One script per screen: `MainMenu`, `CombatScreen`, `Gallery` |
+| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui`), and `Combat/` views: grid, heroes, enemies, shots, HUD, prompts |
+
+How a fight runs: `CombatScreen` creates a `CombatSim` inside a `LocalCombatSession`. Every frame it sends the
+player's keys as `CombatCommand`s, steps the simulation, and hands the resulting `CombatSnapshot` and
+`CombatEvent`s to `CombatPresenter`, which moves the sprites and shows damage numbers. The views never read
+the simulation directly, so an online client can draw the same screen from snapshots sent by the host.
+
+## Editing data
+
+- **`data/tuning.json`** holds every gameplay number: hero stats and abilities, enemy stats, wave sizes, spawn
+  chances, story fight-start effects and the campaign shape. Change a number, then press **F3** in the game to
+  reload it. Keys starting with `_` are notes. Entries marked `_guess` are placeholders nobody has tested yet.
+- **`data/story/events.json`** holds the story events, plus the lists of places, villains, quests and enemy
+  names. **`data/story/EVENT_FORMAT.md`** explains how to write an event: choices, effects, targets, conditions
+  and text placeholders like `{place}` and `{voters}`. A broken event is skipped and reported by its id in
+  Godot's Output panel, so a typo never crashes the game.
+
+## Adding code
+
+- **A new story effect, condition or target:** write one small class (see `scripts/Story/Effects/HeroEffects.cs`
+  for examples) and register it in `StarterEffects`, `StarterConditions` or `StarterTargets`. The JSON format
+  doesn't change.
+- **A new enemy:** subclass `EnemyType` (or use `MeleeType`), build its `Act` step from the helpers in
+  `EnemyMoves`, add its numbers under `enemies` in tuning.json, and register it in `StarterEnemies`.
+- **A change to a hero:** each class's abilities live in one kit in `scripts/Combat/Heroes`.
+- **A rules change:** add a test in `tests/Quest.Tests` next to the similar ones and run `dotnet test tests/Quest.Tests`.
+- **Code style:** small functions with names that say what they do, small classes with one job each, and no
+  gameplay numbers in code (they go in tuning.json).
+
+## Status
+
+Built so far: project setup and sprite import (milestone 1), the rules core with tests (milestone 2), and grid
+combat with skeletons and waves (milestone 3). See section 16 of PLAN.md for the full list of milestones.

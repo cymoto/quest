@@ -1,6 +1,18 @@
 # CLAUDE.md
 
-Godot 4.8 .NET (C#) four-hero co-op grid game. The brief is README.md and PLAN.md; working notes are in NOTES.md.
+Godot 4.8 .NET (C#) four-hero co-op grid game. README.md is for people; this file is for Claude Code.
+
+## Working on this project
+
+- Read PLAN.md from top to bottom before starting. It is the brief: every rule, the milestones (section 16)
+  and the guesses still to confirm (section 17).
+- Build the milestones in order, one at a time. After each one: `dotnet build` passes, the rules tests pass
+  (`dotnet test tests/Quest.Tests`), and explain how to test it in Godot (F5). Stop after each milestone unless
+  the user has asked you to keep going.
+- Anything marked **guess** in the plan is a placeholder: keep it behind one tuning value or one small rule so
+  it is cheap to change, and record what you assumed in NOTES.md.
+- Leave PLAN.md and the data files in place; the game loads data/ at runtime.
+- Keep README.md in sync with the code (folders, main scripts, how to run, status) as milestones land.
 
 ## Code style
 
@@ -12,4 +24,5 @@ so the code is very easy for a person to read and change.
 - Every gameplay number comes from data/tuning.json; never hard-code one.
 - Rules code in scripts/Core, Data, Story, Campaign and Combat stays pure C# with no Godot types, so it is
   testable with `dotnet test tests/Quest.Tests` and the host can run it for everyone.
+- Screens draw from `CombatSnapshot`s and events, never from the simulation directly, so online clients work.
 - `dotnet build` must pass before each commit.

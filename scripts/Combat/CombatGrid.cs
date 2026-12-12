@@ -1,0 +1,57 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Quest.Combat.Units;
+
+namespace Quest.Combat;
+
+/// <summary>Questions about who stands where on the 6 by 10 grid.</summary>
+public sealed class CombatGrid
+{
+    private readonly List<HeroUnit> _heroes;
+    private readonly List<EnemyUnit> _enemies;
+
+    public CombatGrid(int rows, int cols, List<HeroUnit> heroes, List<EnemyUnit> enemies)
+    {
+        Rows = rows;
+        Cols = cols;
+        _heroes = heroes;
+        _enemies = enemies;
+    }
+
+    public int Rows { get; }
+    public int Cols { get; }
+    public int LastCol => Cols - 1;
+
+    public bool Contains(GridPos p) => p.Row >= 0 && p.Row < Rows && p.Col >= 0 && p.Col < Cols;
+
+    /// <summary>Any hero in the square, standing or down.</summary>
+    public HeroUnit HeroAt(GridPos p) => _heroes.FirstOrDefault(h => h.Pos == p);
+
+    public HeroUnit StandingHeroAt(GridPos p) => _heroes.FirstOrDefault(h => h.IsStanding && h.Pos == p);
+
+    public IEnumerable<EnemyUnit> EnemiesAt(GridPos p) => _enemies.Where(e => !e.IsDead && e.Pos == p);
+
+    public IEnumerable<EnemyUnit> EnemiesInRow(int row) => _enemies.Where(e => !e.IsDead && e.Pos.Row == row);
+
+    /// <summary>Living enemies in the row strictly ahead of a square in the facing direction.</summary>
+    public IEnumerable<EnemyUnit> EnemiesAhead(GridPos from, int facing) =>
+        EnemiesInRow(from.Row).Where(e => (e.Pos.Col - from.Col) * facing > 0);
+
+    /// <summary>A hero can enter a square on the grid that holds no hero (standing or down) and no enemy.</summary>
+    public bool IsFreeForHero(GridPos p) => Contains(p) && HeroAt(p) == null && !EnemiesAt(p).Any();
+
+    public bool RowHasStandingHero(int row) => _heroes.Any(h => h.IsStanding && h.Pos.Row == row);
+
+    /// <summary>The nearest row with a standing hero; ties go to the upper row. Null when nobody is standing.</summary>
+    public int? NearestRowWithStandingHero(int fromRow)
+    {
+        var rows = _heroes.Where(h => h.IsStanding).Select(h => h.Pos.Row).Distinct().ToList();
+        if (rows.Count == 0) return null;
+        return rows.OrderBy(r => Math.Abs(r - fromRow)).ThenBy(r => r).First();
+    }
+
+    /// <summary>Rows whose square in this column holds no hero, standing or down.</summary>
+    public List<int> RowsWithNoHeroAt(int col) =>
+        Enumerable.Range(0, Rows).Where(r => HeroAt(new GridPos(r, col)) == null).ToList();
+}

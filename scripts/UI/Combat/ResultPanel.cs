@@ -1,0 +1,34 @@
+using System.Text;
+using Godot;
+using Quest.Combat;
+using Quest.Core;
+
+namespace Quest.UI.Combat;
+
+/// <summary>Shown when a fight ends: won or lost, time, waves and each hero's totals.</summary>
+public partial class ResultPanel : PanelContainer
+{
+    public static ResultPanel Make(FightResult result, string continueHint)
+    {
+        var panel = new ResultPanel();
+        panel.SetAnchorsPreset(LayoutPreset.Center);
+        panel.Position = new Vector2(110, 60);
+        panel.CustomMinimumSize = new Vector2(260, 140);
+        var box = new VBoxContainer();
+        panel.AddChild(box);
+        box.AddChild(Ui.Label(result.Won ? "Victory!" : "Defeat", Ui.Title, result.Won ? Ui.Gold : Ui.Bad));
+        box.AddChild(Ui.Label($"{result.Seconds:0} s, waves cleared: {result.WavesCleared}", Ui.Normal));
+        box.AddChild(Ui.Label(HeroLines(result), Ui.Small, Ui.Dim));
+        box.AddChild(Ui.Label(continueHint, Ui.Normal, Ui.Text));
+        return panel;
+    }
+
+    private static string HeroLines(FightResult result)
+    {
+        var text = new StringBuilder();
+        foreach (var h in result.Heroes)
+            text.AppendLine($"{HeroClasses.DisplayName(h.ClassKey)}: {h.DamageDealt:0} damage, {h.HealingDone:0} healed, " +
+                            $"downed {h.TimesDowned}x, {h.Parries} parries");
+        return text.ToString();
+    }
+}

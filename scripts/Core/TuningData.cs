@@ -39,8 +39,9 @@ public sealed class TuningData
     public double Num(string path)
     {
         var n = Node(path);
-        try { return n.GetValue<double>(); }
-        catch (Exception) { throw new FormatException($"tuning.json value at '{path}' is not a number."); }
+        if (n is JsonValue v && double.TryParse(v.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var d))
+            return d;
+        throw new FormatException($"tuning.json value at '{path}' is not a number.");
     }
 
     public int Int(string path) => (int)Math.Round(Num(path));
@@ -50,7 +51,7 @@ public sealed class TuningData
     public string Str(string path) => Node(path).GetValue<string>();
 
     public double[] Nums(string path) =>
-        Node(path).AsArray().Select(x => x.GetValue<double>()).ToArray();
+        Enumerable.Range(0, Node(path).AsArray().Count).Select(i => Num($"{path}.{i}")).ToArray();
 
     public int[] Ints(string path) => Nums(path).Select(x => (int)Math.Round(x)).ToArray();
 
