@@ -1,0 +1,149 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Quest.Autoload;
+using Quest.UI;
+
+namespace Quest.Scenes;
+
+/// <summary>
+/// M1 gallery: every hero and enemy sheet animating at game scale on a dark background, with names.
+/// Each sprite steps through its animations; the current one is written under it.
+/// </summary>
+public partial class Gallery : Node2D
+{
+    private const int CellsPerRow = 5;
+    private static readonly Vector2 FirstFeet = new(50, 90);
+    private static readonly Vector2 CellSize = new(92, 78);
+    private const double SecondsPerAnimation = 1.6;
+
+    private readonly List<GalleryCell> _cells = new();
+    private double _timer;
+    private int _step;
+
+    public override void _Ready()
+    {
+        AddBackdrop();
+        AddHeader();
+        var sheets = SheetsHeroesFirst();
+        for (int i = 0; i < sheets.Count; i++) AddCell(sheets[i], CellFeet(i));
+        AddEffectsRow(CellFeet(RoundUpToRow(sheets.Count)).Y - 16);
+        ShowStep();
+    }
+
+    public override void _Process(double delta)
+    {
+        _timer += delta;
+        if (_timer < SecondsPerAnimation) return;
+        _timer = 0;
+        _step++;
+        ShowStep();
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (e.IsActionPressed("ui_cancel") && ResourceLoader.Exists(Screens.MainMenu))
+            GetTree().ChangeSceneToFile(Screens.MainMenu);
+    }
+
+    private void AddBackdrop()
+    {
+        var layer = new CanvasLayer { Layer = -1 };
+        AddChild(layer);
+        layer.AddChild(Ui.Backdrop());
+    }
+
+    private void AddHeader()
+    {
+        AddLabel("Sprite gallery (M1)", new Vector2(8, 4), Ui.Large, Ui.Gold);
+        if (Tuning.Data == null)
+            AddLabel("tuning.json FAILED to load (see the Output panel)", new Vector2(8, 22), Ui.Small, Ui.Bad);
+        else
+            AddLabel($"tuning.json loaded: Paladin base HP {Tuning.Data.Num("paladin.hp")}, " +
+                     $"fight 2 waves {string.Join(", ", Tuning.Data.Ints("fights.fight2.waves"))}",
+                     new Vector2(8, 22), Ui.Small, Ui.Dim);
+    }
+
+    private static List<SheetInfo> SheetsHeroesFirst() =>
+        SpriteLibrary.AllSheetNames()
+            .Select(SpriteLibrary.Get)
+            .Where(info => info != null)
+            .OrderBy(info => info.FacesRight ? 0 : 1)
+            .ThenBy(info => info.Name)
+            .ToList();
+
+    private static Vector2 CellFeet(int index) =>
+        FirstFeet + new Vector2(index % CellsPerRow * CellSize.X, index / CellsPerRow * CellSize.Y);
+
+    private static int RoundUpToRow(int count) => (count + CellsPerRow - 1) / CellsPerRow * CellsPerRow;
+
+    private void AddCell(SheetInfo info, Vector2 feet)
+    {
+        AddFloorLine(feet);
+        var sprite = SpriteLibrary.MakeSprite(info.Name);
+        sprite.Position = feet;
+        AddChild(sprite);
+        var facing = info.FacesRight ? "faces right" : "faces left";
+        AddLabel($"{info.Name}  ({facing})", feet + new Vector2(-22, 3), Ui.Small, Ui.Text);
+        var animLabel = AddLabel("", feet + new Vector2(-22, 12), Ui.Small, Ui.Dim);
+        _cells.Add(new GalleryCell(sprite, info, animLabel));
+    }
+
+    private void AddFloorLine(Vector2 feet)
+    {
+        var floor = new Line2D { Width = 1, DefaultColor = new Color(1, 1, 1, 0.15f) };
+        floor.AddPoint(feet + new Vector2(-22, 0));
+        floor.AddPoint(feet + new Vector2(22, 0));
+        AddChild(floor);
+    }
+
+    private void AddEffectsRow(float y)
+    {
+        float x = FirstFeet.X - 20;
+        AddEffect(EffectSprites.Arrow, new Vector2(x + 10, y));
+        AddEffect(EffectSprites.Arrow, new Vector2(x + 40, y), EffectSprites.EnemyArrowTint, flip: true);
+        AddEffect(EffectSprites.Arrow, new Vector2(x + 70, y), EffectSprites.ParriedArrowTint);
+        AddEffect(EffectSprites.Cannonball, new Vector2(x + 100, y));
+        for (int i = 0; i < 4; i++) AddEffect(EffectSprites.SmokeFrame(i), new Vector2(x + 125 + i * 10, y));
+        AddLabel("effects: arrow, enemy arrow (red), parried arrow (gold), cannonball, smoke puff 1-4",
+                 new Vector2(x, y + 5), Ui.Small, Ui.Dim);
+    }
+
+    private void AddEffect(Texture2D texture, Vector2 at, Color? tint = null, bool flip = false) =>
+        AddChild(new Sprite2D { Texture = texture, Position = at, FlipH = flip, Modulate = tint ?? Colors.White });
+
+    private Label AddLabel(string text, Vector2 at, int size, Color color)
+    {
+        var label = Ui.Label(text, size, color);
+        label.Position = at;
+        AddChild(label);
+        return label;
+    }
+
+    private void ShowStep()
+    {
+        foreach (var cell in _cells) cell.ShowAnimation(_step);
+    }
+
+    /// <summary>One sheet in the gallery: its sprite and the label naming the animation playing.</summary>
+    private sealed class GalleryCell
+    {
+        private readonly AnimatedSprite2D _sprite;
+        private readonly SheetInfo _info;
+        private readonly Label _animLabel;
+
+        public GalleryCell(AnimatedSprite2D sprite, SheetInfo info, Label animLabel)
+        {
+            _sprite = sprite;
+            _info = info;
+            _animLabel = animLabel;
+        }
+
+        public void ShowAnimation(int step)
+        {
+            var anim = _info.AnimationNames[step % _info.AnimationNames.Count];
+            _sprite.Play(anim);
+            _animLabel.Text = $"anim: {anim}";
+        }
+    }
+}

@@ -13,11 +13,25 @@ config_version=5
 config/name="Quest"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
+run/main_scene="res://scenes/Gallery.tscn"
+
+[autoload]
+
+Settings="*res://scripts/Autoload/Settings.cs"
+Tuning="*res://scripts/Autoload/Tuning.cs"
+GameSession="*res://scripts/Autoload/GameSession.cs"
+RunState="*res://scripts/Autoload/RunState.cs"
+NetSession="*res://scripts/Autoload/NetSession.cs"
 
 [display]
 
+window/size/viewport_width=480
+window/size/viewport_height=270
+window/size/window_width_override=1440
+window/size/window_height_override=810
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep"
+window/stretch/scale_mode="integer"
 
 [dotnet]
 

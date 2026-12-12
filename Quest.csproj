@@ -3,5 +3,11 @@
     <TargetFramework>net10.0</TargetFramework>
     <TargetFramework Condition=" '$(GodotTargetPlatform)' == 'android' ">net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>disable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Rules tests are a separate plain .NET project (tests/Quest.Tests); keep them out of the game assembly. -->
+    <Compile Remove="tests/**" />
+    <None Remove="tests/**" />
+  </ItemGroup>
 </Project>

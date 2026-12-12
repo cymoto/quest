@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using Quest.Core;
+
+namespace Quest.Autoload;
+
+/// <summary>
+/// Autoload, first in the list: points the rules log at Godot's output panel and registers every input
+/// action with its default bindings (PLAN.md section 7). Actions are made in code rather than in
+/// project.godot so the Settings screen can reset and remap them in one place.
+/// </summary>
+public partial class Settings : Node
+{
+    /// <summary>Every action in the order the Settings screen lists them, with its display name.</summary>
+    public static readonly (string Action, string Label)[] Actions =
+    {
+        ("move_up", "Move up / arrow up"),
+        ("move_down", "Move down / arrow down"),
+        ("move_left", "Move left / arrow left"),
+        ("move_right", "Move right / arrow right"),
+        ("basic", "Basic attack"),
+        ("skill", "Skill"),
+        ("ult", "Ult"),
+        ("debug_switch_hero", "Debug: switch hero"),
+        ("debug_reload_tuning", "Debug: reload tuning"),
+        ("debug_invulnerable", "Debug: heroes can't die"),
+        ("debug_add_idle", "Debug: add idle heroes"),
+        ("debug_log", "Debug: show log"),
+    };
+
+    /// <summary>Default bindings per action. Controller buttons are a guess (PLAN.md section 17, item 16).</summary>
+    private static readonly Dictionary<string, Func<InputEvent[]>> DefaultBindings = new()
+    {
+        ["move_up"] = () => new InputEvent[] { Key(Godot.Key.W), Key(Godot.Key.Up), Pad(JoyButton.DpadUp), Stick(JoyAxis.LeftY, -1) },
+        ["move_down"] = () => new InputEvent[] { Key(Godot.Key.S), Key(Godot.Key.Down), Pad(JoyButton.DpadDown), Stick(JoyAxis.LeftY, 1) },
+        ["move_left"] = () => new InputEvent[] { Key(Godot.Key.A), Key(Godot.Key.Left), Pad(JoyButton.DpadLeft), Stick(JoyAxis.LeftX, -1) },
+        ["move_right"] = () => new InputEvent[] { Key(Godot.Key.D), Key(Godot.Key.Right), Pad(JoyButton.DpadRight), Stick(JoyAxis.LeftX, 1) },
+        ["basic"] = () => new InputEvent[] { Key(Godot.Key.J), Key(Godot.Key.Space), Mouse(MouseButton.Left), Pad(JoyButton.A) },
+        ["skill"] = () => new InputEvent[] { Key(Godot.Key.K), Mouse(MouseButton.Right), Pad(JoyButton.X) },
+        ["ult"] = () => new InputEvent[] { Key(Godot.Key.L), Key(Godot.Key.Q), Pad(JoyButton.Y) },
+        ["debug_switch_hero"] = () => new InputEvent[] { Key(Godot.Key.F2) },
+        ["debug_reload_tuning"] = () => new InputEvent[] { Key(Godot.Key.F3) },
+        ["debug_invulnerable"] = () => new InputEvent[] { Key(Godot.Key.F4) },
+        ["debug_add_idle"] = () => new InputEvent[] { Key(Godot.Key.F6) },
+        ["debug_log"] = () => new InputEvent[] { Key(Godot.Key.F1) },
+    };
+
+    public override void _EnterTree()
+    {
+        SendRulesLogToGodot();
+        RegisterActions(resetToDefaults: false);
+    }
+
+    private static void SendRulesLogToGodot()
+    {
+        Log.InfoSink = s => GD.Print(s);
+        Log.WarnSink = s => GD.PushWarning(s);
+    }
+
+    /// <summary>Makes every missing action; gives it default bindings when it is new or when resetting.</summary>
+    public static void RegisterActions(bool resetToDefaults)
+    {
+        foreach (var (action, _) in Actions)
+        {
+            bool isNew = !InputMap.HasAction(action);
+            if (isNew) InputMap.AddAction(action, 0.4f);
+            if (isNew || resetToDefaults) ApplyDefaultBindings(action);
+        }
+    }
+
+    public static void ApplyDefaultBindings(string action)
+    {
+        InputMap.ActionEraseEvents(action);
+        foreach (var ev in DefaultBindings[action]()) InputMap.ActionAddEvent(action, ev);
+    }
+
+    private static InputEventKey Key(Godot.Key k) => new() { PhysicalKeycode = k };
+    private static InputEventMouseButton Mouse(MouseButton b) => new() { ButtonIndex = b };
+    private static InputEventJoypadButton Pad(JoyButton b) => new() { ButtonIndex = b, Device = -1 };
+    private static InputEventJoypadMotion Stick(JoyAxis axis, float dir) => new() { Axis = axis, AxisValue = dir, Device = -1 };
+}
