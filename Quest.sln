@@ -1,0 +1,19 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2012
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Quest", "Quest.csproj", "{D8DD73B0-2065-4CCD-9ECA-4078EC383CEC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+	Debug|Any CPU = Debug|Any CPU
+	ExportDebug|Any CPU = ExportDebug|Any CPU
+	ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D8DD73B0-2065-4CCD-9ECA-4078EC383CEC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8DD73B0-2065-4CCD-9ECA-4078EC383CEC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8DD73B0-2065-4CCD-9ECA-4078EC383CEC}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{D8DD73B0-2065-4CCD-9ECA-4078EC383CEC}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{D8DD73B0-2065-4CCD-9ECA-4078EC383CEC}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{D8DD73B0-2065-4CCD-9ECA-4078EC383CEC}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+	EndGlobalSection
+EndGlobal

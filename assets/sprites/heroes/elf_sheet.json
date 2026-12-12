@@ -1,0 +1,75 @@
+{
+  "name": "elf",
+  "files": {
+    "1x": "elf_sheet_1x.png",
+    "3x": "elf_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 2,
+  "facing": "right",
+  "kind": "heroe",
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle"
+    },
+    {
+      "index": 1,
+      "name": "draw"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "loop": true
+    },
+    "attack": {
+      "frames": [
+        1,
+        0
+      ],
+      "ms_per_frame": [
+        300,
+        260
+      ],
+      "loop": false
+    }
+  },
+  "attack_total_ms_in_demo": 560,
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame, at the feet line; set the sprite origin here and put it on the grid cell floor"
+  },
+  "anchors": {
+    "arrow_spawn": {
+      "frame": "draw",
+      "x": 37,
+      "y": 19,
+      "note": "arrowhead tip in the draw pose; release the arrow from here 300 ms into the attack"
+    }
+  },
+  "effects": {
+    "arrow": "Use effects/arrow.png (points right). Demo speed 900 px/s at 3x scale, flies straight along the row."
+  },
+  "notes": "Pink hair, green top, longbow. Arms stay still when shooting; only the string draws back.",
+  "palette": {
+    "F": "#f2c7a0",
+    "H": "#6b4423",
+    "K": "#1b1b24",
+    "L": "#c9d1de",
+    "M": "#eef3fa",
+    "N": "#f48fbf",
+    "T": "#8a5a2b",
+    "V": "#5fbf4a",
+    "W": "#f2f2f2",
+    "f": "#c98c66",
+    "n": "#c0558a",
+    "v": "#2f7d34"
+  }
+}

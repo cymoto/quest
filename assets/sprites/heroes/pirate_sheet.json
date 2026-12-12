@@ -1,0 +1,73 @@
+{
+  "name": "pirate",
+  "files": {
+    "1x": "pirate_sheet_1x.png",
+    "3x": "pirate_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 2,
+  "facing": "right",
+  "kind": "heroe",
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle"
+    },
+    {
+      "index": 1,
+      "name": "fire"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "loop": true
+    },
+    "attack": {
+      "frames": [
+        1,
+        0
+      ],
+      "ms_per_frame": [
+        250,
+        350
+      ],
+      "loop": false
+    }
+  },
+  "attack_total_ms_in_demo": 600,
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame, at the feet line; set the sprite origin here and put it on the grid cell floor"
+  },
+  "anchors": {
+    "muzzle": {
+      "frame": "fire",
+      "x": 38,
+      "y": 22.5,
+      "note": "cannon mouth in the fire pose; spawn the cannonball, muzzle sparks and smoke here at the start of the attack"
+    }
+  },
+  "effects": {
+    "cannonball": "Use effects/cannonball.png. Demo speed 700 px/s at 3x scale. In the demo it arcs a little; on the grid it should travel along its row.",
+    "muzzle_flash": "14 sparks (#ffe08a and #ffffff, 4 px, 0.25 to 0.55 s) in a cone forward, plus 6 grey smoke puffs (#8d8aa8)."
+  },
+  "notes": "In the art files this hero is called the bruiser. Shirtless, red bandana, ship's cannon held at the hip. The fire frame is already shifted 2 px back for the recoil.",
+  "palette": {
+    "C": "#454b5e",
+    "D": "#565e70",
+    "G": "#e0b13a",
+    "K": "#1b1b24",
+    "R": "#c23b3b",
+    "U": "#e0a47c",
+    "c": "#272b38",
+    "q": "#4e331f",
+    "u": "#a8674a"
+  }
+}

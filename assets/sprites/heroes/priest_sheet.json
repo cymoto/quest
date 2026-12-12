@@ -1,0 +1,88 @@
+{
+  "name": "priest",
+  "files": {
+    "1x": "priest_sheet_1x.png",
+    "3x": "priest_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 2,
+  "facing": "right",
+  "kind": "heroe",
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle"
+    },
+    {
+      "index": 1,
+      "name": "swing"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "loop": true
+    },
+    "attack": {
+      "frames": [
+        1,
+        0
+      ],
+      "ms_per_frame": [
+        300,
+        220
+      ],
+      "loop": false
+    }
+  },
+  "attack_total_ms_in_demo": 520,
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame, at the feet line; set the sprite origin here and put it on the grid cell floor"
+  },
+  "anchors": {
+    "smoke_idle": {
+      "frame": "idle",
+      "x": 30.5,
+      "y": 25,
+      "note": "censer vent; spawn smoke puffs here about every 150 ms while idle"
+    },
+    "smoke_swing": {
+      "frame": "swing",
+      "x": 35.5,
+      "y": 20,
+      "note": "censer vent in the swing pose; puffs about every 45 ms while attacking"
+    },
+    "swing_pivot": {
+      "frame": "swing",
+      "x": 25.5,
+      "y": 20,
+      "note": "censer arc centre; radius 10 px, sweeps from -2.1 rad to 0 rad over 240 ms with ease-out, dropping smoke puffs along the arc"
+    }
+  },
+  "effects": {
+    "smoke": "Use effects/smoke_puff.png. Puffs drift up 16 to 26 px/s with a small sideways wobble, live 1.6 to 2.5 s, grow from 1 to 4 px and fade to transparent. Colour #dcd8ee at 55% opacity."
+  },
+  "notes": "In the art files this hero is called the cleric. Golden hair, white robe with gold trim, brass incense censer on a chain.",
+  "palette": {
+    "A": "#f7d65a",
+    "D": "#565e70",
+    "E": "#b8c0d8",
+    "F": "#f2c7a0",
+    "G": "#e0b13a",
+    "H": "#6b4423",
+    "K": "#1b1b24",
+    "L": "#c9d1de",
+    "W": "#f2f2f2",
+    "a": "#c79a2a",
+    "f": "#c98c66",
+    "q": "#4e331f",
+    "y": "#a8862e"
+  }
+}

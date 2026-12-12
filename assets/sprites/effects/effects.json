@@ -1,0 +1,43 @@
+{
+  "arrow": {
+    "files": [
+      "arrow_1x.png",
+      "arrow_3x.png"
+    ],
+    "size_1x": [
+      13,
+      1
+    ],
+    "points": "right",
+    "tip": {
+      "x": 12,
+      "y": 0
+    }
+  },
+  "cannonball": {
+    "files": [
+      "cannonball_1x.png",
+      "cannonball_3x.png"
+    ],
+    "size_1x": [
+      6,
+      6
+    ],
+    "centre": {
+      "x": 3,
+      "y": 3
+    }
+  },
+  "smoke_puff": {
+    "files": [
+      "smoke_puff_1x.png",
+      "smoke_puff_3x.png"
+    ],
+    "frame_size_1x": [
+      4,
+      4
+    ],
+    "frame_count": 4,
+    "note": "frames go from a small dense puff to a large faint one; step through them over the puff's life (1.6 to 2.5 s)"
+  }
+}

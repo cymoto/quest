@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Editor / OS / build
+.idea/
+.DS_Store
+bin/
+obj/

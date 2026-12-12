@@ -1,0 +1,95 @@
+{
+  "name": "skeleton",
+  "files": {
+    "1x": "skeleton_sheet_1x.png",
+    "3x": "skeleton_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 5,
+  "facing": "left",
+  "kind": "enemy",
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "frames": [
+    {
+      "index": 0,
+      "name": "walk_1"
+    },
+    {
+      "index": 1,
+      "name": "walk_2"
+    },
+    {
+      "index": 2,
+      "name": "attack_windup"
+    },
+    {
+      "index": 3,
+      "name": "attack_strike"
+    },
+    {
+      "index": 4,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms_per_frame": 500,
+      "loop": true,
+      "note": "one step cycle per grid cell at 1 cell per second"
+    },
+    "attack": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "ms_per_frame": [
+        250,
+        200,
+        150
+      ],
+      "loop": false
+    },
+    "death": {
+      "frames": [
+        4
+      ],
+      "loop": false,
+      "note": "hold, then fade out over 0.5 s"
+    }
+  },
+  "attack_total_ms_in_demo": 600,
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame, at the feet line; set the sprite origin here and put it on the grid cell floor"
+  },
+  "anchors": {
+    "sword_tip": {
+      "frame": "attack_strike",
+      "x": 2,
+      "y": 20,
+      "note": "where the strike lands, in the cell in front (to the left)"
+    }
+  },
+  "effects": {
+    "hit_flash": "Flash the sprite white for 80 ms when hit (in code, no frame needed)."
+  },
+  "notes": "Basic enemy. Drawn facing LEFT because enemies walk right to left. Flip horizontally when it turns around and walks right. Rusty sword, glowing blue eye.",
+  "palette": {
+    "D": "#565e70",
+    "K": "#1b1b24",
+    "O": "#e9e3cb",
+    "S": "#8a93a6",
+    "T": "#8a5a2b",
+    "X": "#3a2a35",
+    "g": "#7fe3ff",
+    "o": "#b3a888"
+  }
+}

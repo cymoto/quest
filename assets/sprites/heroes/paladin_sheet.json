@@ -1,0 +1,108 @@
+{
+  "name": "paladin",
+  "files": {
+    "1x": "paladin_sheet_1x.png",
+    "3x": "paladin_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 5,
+  "facing": "right",
+  "kind": "heroe",
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle"
+    },
+    {
+      "index": 1,
+      "name": "walk_step"
+    },
+    {
+      "index": 2,
+      "name": "attack_windup"
+    },
+    {
+      "index": 3,
+      "name": "attack_thrust"
+    },
+    {
+      "index": 4,
+      "name": "shield"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        1,
+        0
+      ],
+      "ms_per_frame": 300,
+      "loop": true
+    },
+    "attack": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "ms_per_frame": [
+        120,
+        220,
+        80
+      ],
+      "loop": false
+    },
+    "shield": {
+      "frames": [
+        4
+      ],
+      "loop": false
+    }
+  },
+  "attack_total_ms_in_demo": 420,
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame, at the feet line; set the sprite origin here and put it on the grid cell floor"
+  },
+  "anchors": {
+    "lance_tip": {
+      "frame": "attack_thrust",
+      "x": 36,
+      "y": 18,
+      "note": "where the lance hits; the melee hit lands here"
+    },
+    "shield_center": {
+      "frame": "shield",
+      "x": 24,
+      "y": 23,
+      "note": "centre of the held shield"
+    }
+  },
+  "effects": {
+    "holy_shield": "Drawn in code, not a sprite: a half-ellipse in front of the paladin, forward reach 110 px and height 2x the paladin at the demo's 3x scale; grows over 320 ms, holds until 1350 ms, fades out by 1900 ms. Gold/white outline with soft inner rings."
+  },
+  "notes": "Original demo: couched-lance knight in a red-plumed helm with a blue and gold shield. Lance is held upright when idle.",
+  "palette": {
+    "B": "#2f5bb7",
+    "D": "#565e70",
+    "G": "#e0b13a",
+    "H": "#6b4423",
+    "K": "#1b1b24",
+    "L": "#c9d1de",
+    "M": "#eef3fa",
+    "R": "#c23b3b",
+    "S": "#8a93a6",
+    "W": "#f2f2f2",
+    "b": "#1f3f85"
+  }
+}
