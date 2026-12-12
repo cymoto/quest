@@ -33,8 +33,13 @@ public partial class ClassSelectScreen : Control
         column.AddChild(Ui.Label("Choose your hero", Ui.Large, Ui.Gold));
         column.AddChild(CardRow());
         column.AddChild(ButtonRow());
+        // Redraw whenever the host shares a new lobby (someone picked or locked).
+        // Unsubscribed in _ExitTree, since the autoload outlives this screen.
+        Session.LobbyChanged += Refresh;
         Refresh();
     }
+
+    public override void _ExitTree() => Session.LobbyChanged -= Refresh;
 
     private Control CardRow()
     {
@@ -64,17 +69,11 @@ public partial class ClassSelectScreen : Control
         return row;
     }
 
-    // ---- actions (solo applies them directly; online sends them to the host) ----
+    // ---- actions: requests to the host, who answers by sharing the lobby (in solo the host is this machine) ----
 
-    private void Pick(string classKey)
-    {
-        if (Lobby.TryPick(Session.LocalPlayerId, classKey)) Refresh();
-    }
+    private static void Pick(string classKey) => Session.Pick(classKey);
 
-    private void Lock()
-    {
-        if (Lobby.TryLock(Session.LocalPlayerId)) Refresh();
-    }
+    private static void Lock() => Session.LockIn();
 
     private void StartRun()
     {
@@ -98,6 +97,6 @@ public partial class ClassSelectScreen : Control
         if (e is InputEventKey { Pressed: true } key && key.Keycode is >= Key.Key1 and <= Key.Key4)
             Pick(HeroClasses.All[(int)(key.Keycode - Key.Key1)]);
         else if (e.IsActionPressed("ui_accept")) { if (!_lock.Disabled) Lock(); else StartRun(); }
-        else if (e.IsActionPressed("ui_cancel")) GetTree().ChangeSceneToFile(Screens.Lobby);
+        else if (e.IsActionPressed("ui_cancel") && !Session.IsOnline) GetTree().ChangeSceneToFile(Screens.Lobby);
     }
 }

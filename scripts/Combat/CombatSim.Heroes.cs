@@ -23,6 +23,16 @@ public sealed partial class CombatSim
         return hero;
     }
 
+    /// <summary>A player left the game mid-fight: their hero leaves the grid (no bot takes over).</summary>
+    public void RemovePlayer(int playerId)
+    {
+        var hero = HeroOfPlayer(playerId);
+        if (hero == null) return;
+        Heroes.Remove(hero);
+        RemotePlayers.Remove(playerId);
+        Log.Info($"{hero.DisplayName} left the fight.");
+    }
+
     private GridPos ClassStart(string classKey)
     {
         var start = Tuning.Ints($"{classKey}.start");

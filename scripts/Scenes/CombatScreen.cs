@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Quest.Autoload;
 using Quest.Combat;
+using Quest.Combat.Net;
 using Quest.Core;
 using Quest.UI;
 using Quest.UI.Combat;
@@ -35,9 +37,21 @@ public partial class CombatScreen : Node2D
     public override void _Ready()
     {
         BuildScene();
-        var setup = FightLauncher.Pending ?? DebugFightTools.DefaultSetup(HeroClasses.Paladin);
-        StartFight(setup);
+        if (FightLauncher.IsRemote) WatchHostsFight();
+        else StartFight(FightLauncher.Pending ?? DebugFightTools.DefaultSetup(HeroClasses.Paladin));
+        RunState.Instance.PlayerRemoved += OnPlayerRemoved;
     }
+
+    // _ExitTree runs when this screen is freed: drop our network handlers and autoload subscriptions,
+    // since NetSession and RunState live on after the screen is gone.
+    public override void _ExitTree()
+    {
+        foreach (var type in new[] { NetMessages.Command, NetMessages.Snapshot, NetMessages.Events, NetMessages.FightOver })
+            Net.Off(type);
+        RunState.Instance.PlayerRemoved -= OnPlayerRemoved;
+    }
+
+    private static NetSession Net => NetSession.Instance;
 
     private void BuildScene()
     {
@@ -62,14 +76,46 @@ public partial class CombatScreen : Node2D
         _presenter.Banner += _hud.ShowBanner;
     }
 
-    /// <summary>Starts (or restarts) a fight run on this machine.</summary>
+    /// <summary>
+    /// Starts (or restarts) a fight run on this machine. Hosting online, the fight is wrapped in a
+    /// HostedCombatSession that shares it with the clients and takes their commands.
+    /// </summary>
     public void StartFight(FightSetup setup)
     {
         var sim = new CombatSim(setup, Tuning.Data);
-        var local = setup.Heroes.FirstOrDefault(h => h.PlayerControlled) ?? setup.Heroes.First();
+        var local = setup.Heroes.FirstOrDefault(h => h.PlayerId == Net.MyId)
+                    ?? setup.Heroes.FirstOrDefault(h => h.PlayerControlled) ?? setup.Heroes.First();
         var session = new LocalCombatSession(sim, local.PlayerId);
-        UseSession(session);
+        UseSession(Net.IsOnline ? Share(session) : session);
         _debug = new DebugFightTools(this, session);
+    }
+
+    /// <summary>Host: everyone else's hero is remote (their prompts get the lag allowance).</summary>
+    private HostedCombatSession Share(LocalCombatSession session)
+    {
+        foreach (var hero in session.Sim.Heroes.Where(h => h.PlayerId != Net.MyId)) session.Sim.RemotePlayers.Add(hero.PlayerId);
+        var hosted = new HostedCombatSession(session,
+            events => Net.ToClients(NetMessages.Events, events),
+            snapshot => Net.ToClients(NetMessages.Snapshot, snapshot, fast: true),
+            result => Net.ToClients(NetMessages.FightOver, result));
+        Net.On<CombatCommand>(NetMessages.Command, hosted.Receive);
+        return hosted;
+    }
+
+    /// <summary>Client: draw the host's fight from the snapshots and events it sends; send our commands to it.</summary>
+    private void WatchHostsFight()
+    {
+        var remote = new RemoteCombatSession(Net.MyId, command => Net.ToHost(NetMessages.Command, command));
+        Net.On<CombatSnapshot>(NetMessages.Snapshot, (_, snapshot) => remote.ReceiveSnapshot(snapshot));
+        Net.On<List<CombatEvent>>(NetMessages.Events, (_, events) => remote.ReceiveEvents(events));
+        Net.On<FightResult>(NetMessages.FightOver, (_, result) => remote.ReceiveResult(result));
+        UseSession(remote);
+    }
+
+    /// <summary>A player left mid-fight: on the host their hero leaves the grid; clients see it in the next snapshot.</summary>
+    private void OnPlayerRemoved(int playerId)
+    {
+        if (_session is HostedCombatSession hosted) hosted.RemovePlayer(playerId);
     }
 
     /// <summary>Shows a session's fight from scratch (used on start and by clients in online play).</summary>
@@ -81,7 +127,12 @@ public partial class CombatScreen : Node2D
         _resultPanel = null;
         _grid.Rows = Tuning.Data.Int("general.gridRows");
         _grid.Cols = Tuning.Data.Int("general.gridCols");
-        _grid.SpawnCol = session is LocalCombatSession local ? local.Sim.SpawnColumn : _grid.Cols - 1;
+        _grid.SpawnCol = session switch
+        {
+            LocalCombatSession local => local.Sim.SpawnColumn,
+            HostedCombatSession hosted => hosted.Sim.SpawnColumn,
+            _ => _grid.Cols - 1,
+        };
         // QueueRedraw asks Godot to call the node's _Draw again on the next frame (custom drawing is cached).
         _grid.QueueRedraw();
     }
@@ -95,17 +146,31 @@ public partial class CombatScreen : Node2D
         if (_session.Result == null) _input.Poll(_session, _prompt.IsUpFor(_session.LocalPlayerId));
         _session.Update(delta);
         _presenter.Play(_session.TakeEvents());
-        _presenter.Apply(_session.Snapshot);
+        ApplySnapshotIfNew();
         _prompt.Show(_session.Snapshot, _presenter);
         _hud.DebugLine = _debug?.StatusLine ?? "";
         _hud.Show(_session.Snapshot, _session.LocalPlayerId);
         if (_session.Result != null && _resultPanel == null) ShowResult(_session.Result);
     }
 
+    /// <summary>
+    /// Views only take a snapshot when it's a new one: offline that is every frame, for a client only when
+    /// the host's next one arrives, so in-between motion (gliding, flying shots) isn't reset each frame.
+    /// </summary>
+    private void ApplySnapshotIfNew()
+    {
+        if (ReferenceEquals(_session.Snapshot, _lastApplied)) return;
+        _lastApplied = _session.Snapshot;
+        _presenter.Apply(_lastApplied);
+    }
+
+    private CombatSnapshot _lastApplied;
+
     private void ShowResult(FightResult result)
     {
         Log.Info($"Fight {(result.Won ? "won" : "lost")} after {result.Seconds:0} s, waves cleared {result.WavesCleared}.");
-        string hint = FightLauncher.HasCampaign ? "Enter: continue" : "Enter: fight again   Esc: menu";
+        string hint = FightLauncher.IsRemote ? "Waiting for the host to continue..."
+                    : FightLauncher.HasCampaign ? "Enter: continue" : "Enter: fight again   Esc: menu";
         _resultPanel = ResultPanel.Make(result, hint);
         var layer = new CanvasLayer { Layer = 5 };
         AddChild(layer);
@@ -122,6 +187,7 @@ public partial class CombatScreen : Node2D
 
     private void Continue()
     {
+        if (FightLauncher.IsRemote) return; // the host continues for everyone
         if (FightLauncher.HasCampaign) FightLauncher.Finish(_session.Result);
         // Reloading the scene throws this screen away and builds it again from scratch: a clean restart.
         else GetTree().ReloadCurrentScene();

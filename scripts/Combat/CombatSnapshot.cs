@@ -93,6 +93,7 @@ public sealed class FireState
 
 public sealed class PromptState
 {
+    public int Id { get; set; }
     public int HeroId { get; set; }
     public int PlayerId { get; set; }
     /// <summary>"parry" or "heal".</summary>

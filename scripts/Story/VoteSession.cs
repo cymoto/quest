@@ -30,11 +30,13 @@ public sealed class VoteSession
     /// <summary>Records a vote. False if the player already voted, isn't in the party, or the vote is closed.</summary>
     public bool Cast(int playerId, int choice)
     {
-        if (IsClosed || !_players.Contains(playerId) || Votes.ContainsKey(playerId)) return false;
-        if (choice < 0 || choice >= _choiceCount) return false;
+        if (!CanCast(playerId, choice)) return false;
         Votes[playerId] = choice;
         return true;
     }
+
+    public bool CanCast(int playerId, int choice) =>
+        !IsClosed && _players.Contains(playerId) && !Votes.ContainsKey(playerId) && choice >= 0 && choice < _choiceCount;
 
     public void Tick(double dt)
     {

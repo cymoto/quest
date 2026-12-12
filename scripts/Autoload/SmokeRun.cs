@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Godot;
 using Quest.Core;
 using Quest.Scenes;
@@ -5,37 +7,55 @@ using Quest.Scenes;
 namespace Quest.Autoload;
 
 /// <summary>
-/// Debug autoload that plays a whole solo run by itself, to check every screen connects:
-/// main menu, class pick, each story event (votes A, then Continue), each fight (won with the F7 debug key),
-/// and the Run End screen. It does nothing unless Godot is started with "-- --smoke-run", e.g.
-///   godot --headless --path . -- --smoke-run
+/// Debug autoload that plays a whole run by itself, to check every screen connects. It does nothing unless
+/// Godot is started with one of these after "--":
+///   --smoke-run              solo: menu, class pick, every story event (votes A), every fight (won with F7), Run End
+///   --smoke-host N           host a game, wait for N players in all, then play the run as host
+///   --smoke-join             join 127.0.0.1 and play along (votes B, answers nothing in fights)
+///   --smoke-quit-in-fight    with --smoke-join: close the game in the first fight (tests a player leaving)
+/// For example: godot --headless --path . -- --smoke-host 2   and in another terminal   ... -- --smoke-join
 ///
 /// Why an autoload: an autoload is a node Godot creates once at startup and keeps alive across scene changes
 /// (scenes come and go; autoloads stay). That lets this driver watch every screen of the run.
-/// It sends real input events (Input.ParseInputEvent) so it walks the same path a player's keys would.
+/// It mostly sends real key presses (Input.ParseInputEvent), so it walks the same path a player's keys would.
 /// </summary>
 public partial class SmokeRun : Node
 {
+    private enum Role { Off, Solo, Host, Client }
+
     private const double StepSeconds = 0.3;
-    private const double GiveUpSeconds = 180;
+    private const double GiveUpSeconds = 200;
+    private const double HostLingerSeconds = 3;
+
+    private Role _role;
+    private int _playersWanted = 1;
+    private bool _quitInFight;
     private double _timer;
     private double _elapsed;
-    private bool _active;
     private int _actions;
+    private double _atEnd;
+
+    private static GameSession Session => GameSession.Instance;
+    private static RunState State => RunState.Instance;
 
     public override void _Ready()
     {
-        _active = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--smoke-run") >= 0;
-        if (_active) Log.Info("SMOKE: starting a solo run");
+        var args = OS.GetCmdlineUserArgs();
+        _role = args.Contains("--smoke-run") ? Role.Solo : args.Contains("--smoke-host") ? Role.Host
+              : args.Contains("--smoke-join") ? Role.Client : Role.Off;
+        int host = Array.IndexOf(args, "--smoke-host");
+        if (host >= 0 && host + 1 < args.Length) _playersWanted = int.Parse(args[host + 1]);
+        _quitInFight = args.Contains("--smoke-quit-in-fight");
+        if (_role != Role.Off) Log.Info($"SMOKE: starting as {_role}");
     }
 
     // _Process(delta) runs every frame; we only act every StepSeconds so each screen has time to build.
     public override void _Process(double delta)
     {
-        if (!_active) return;
+        if (_role == Role.Off) return;
         _elapsed += delta;
         _timer += delta;
-        if (_elapsed > GiveUpSeconds) Finish($"SMOKE FAILED: stuck on {GetTree().CurrentScene?.Name}");
+        if (_elapsed > GiveUpSeconds) Finish($"SMOKE FAILED ({_role}): stuck on {GetTree().CurrentScene?.Name}");
         if (_timer < StepSeconds) return;
         _timer = 0;
         Step(GetTree().CurrentScene);
@@ -45,22 +65,67 @@ public partial class SmokeRun : Node
     {
         switch (screen)
         {
-            case MainMenu: StartSoloRun(); break;
-            case StoryScreen: PressKey(_actions++ % 2 == 0 ? Key.Key1 : Key.Enter); break;
-            case CombatScreen: if (_actions++ % 2 == 0) PressKey(Key.F7); else PressKey(Key.Enter); break;
-            case RunEndScreen: Finish($"SMOKE OK: reached Run End ({RunState.Instance.Run.Outcome}) after {_elapsed:0} s, " +
-                                      $"{RunState.Instance.Run.VoteLog.Count} votes, {RunState.Instance.Run.Fights.Count} fights"); break;
+            case MainMenu: StartFromMenu(); break;
+            case LobbyScreen: if (_role != Role.Client && Session.Lobby.Players.Count >= _playersWanted) Session.OpenForEveryone(Screens.ClassSelect); break;
+            case ClassSelectScreen: PickAndStart(); break;
+            case StoryScreen: Vote(); break;
+            case CombatScreen: Fight(); break;
+            case RunEndScreen: AtRunEnd(); break;
         }
     }
 
-    private static void StartSoloRun()
+    private void StartFromMenu()
     {
-        var session = GameSession.Instance;
-        session.StartSolo();
-        session.Lobby.TryPick(session.LocalPlayerId, HeroClasses.Elf);
-        session.Lobby.TryLock(session.LocalPlayerId);
-        RunState.Instance.StartRun(session.Lobby, "smoke");
+        if (_actions++ > 0 && _role == Role.Client) { Finish($"SMOKE ({_role}): back at the menu"); return; }
+        switch (_role)
+        {
+            case Role.Solo: Session.StartSolo(); GetTree().ChangeSceneToFile(Screens.Lobby); break;
+            case Role.Host: Session.HostGame(); GetTree().ChangeSceneToFile(Screens.Lobby); break;
+            case Role.Client: Session.JoinGame("127.0.0.1"); break;
+        }
     }
+
+    /// <summary>Picks the first free class and locks in; the host starts once everyone has locked.</summary>
+    private void PickAndStart()
+    {
+        if (_role == Role.Solo && Session.Lobby.Players.Count == 0) return;
+        var me = Session.LocalPlayer;
+        if (me == null) return;
+        if (me.ClassKey == null) Session.Pick(HeroClasses.All.First(c => Session.Lobby.HolderOf(c) == null));
+        else if (!me.Locked) Session.LockIn();
+        else if (Session.IsHost && Session.Lobby.EveryoneLocked) State.StartRun(Session.Lobby, "smoke");
+    }
+
+    /// <summary>The host votes A and continues; clients vote B.</summary>
+    private void Vote()
+    {
+        if (State.Resolution == null) PressKey(_role == Role.Client ? Key.Key2 : Key.Key1);
+        else if (Session.IsHost) PressKey(Key.Enter);
+    }
+
+    /// <summary>The host wins each fight with F7 and presses Enter on the result. A client just watches (or quits).</summary>
+    private void Fight()
+    {
+        if (_quitInFight) { Finish($"SMOKE ({_role}): quitting mid-fight on purpose"); return; }
+        if (!Session.IsHost) return;
+        PressKey(_actions++ % 2 == 0 ? Key.F7 : Key.Enter);
+    }
+
+    /// <summary>Clients report right away; the host waits a moment so clients reach Run End before it closes.</summary>
+    private void AtRunEnd()
+    {
+        var run = State.Run;
+        string summary = $"SMOKE OK ({_role}): reached Run End ({run.Outcome}) after {_elapsed:0} s, " +
+                         $"{run.VoteLog.Count} votes, {run.Fights.Count} fights, party {Digest(run.Data)}";
+        if (_role != Role.Host) { Finish(summary); return; }
+        _atEnd += StepSeconds;
+        if (_atEnd >= HostLingerSeconds) Finish(summary);
+    }
+
+    /// <summary>Each hero's HP and stats, so the logs of different machines can be compared.</summary>
+    private static string Digest(RunData data) =>
+        string.Join(" ", data.Party.Select(m => $"{m.ClassKey}:{m.Hp:0}/{m.MaxHp:0}:" +
+                                                string.Join(".", StatBlock.Names.Select(n => m.Stats[n]))));
 
     /// <summary>
     /// Sends a key press as if the player pressed it. A key event (not an InputEventAction) is needed so a
@@ -75,6 +140,7 @@ public partial class SmokeRun : Node
     private void Finish(string message)
     {
         Log.Info(message);
+        _role = Role.Off;
         GetTree().Quit();
     }
 }

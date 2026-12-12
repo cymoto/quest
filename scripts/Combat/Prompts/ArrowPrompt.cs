@@ -23,6 +23,8 @@ public sealed class ArrowPrompt
         TimeLeft = seconds;
     }
 
+    /// <summary>Unique within a fight, so a client can tell a new prompt from the one before.</summary>
+    public int Id { get; private set; }
     public string Purpose { get; }
     public IReadOnlyList<Arrow> Arrows { get; }
     public int Progress { get; private set; }
@@ -39,9 +41,13 @@ public sealed class ArrowPrompt
     public static ArrowPrompt Random(string purpose, int count, double seconds, SeededRandom rng) =>
         new(purpose, Enumerable.Range(0, count).Select(_ => (Arrow)rng.NextInt(4)), seconds);
 
-    /// <summary>Remote players get a little extra time for their answer to arrive (PLAN.md section 12).</summary>
+    /// <summary>
+    /// Gives the prompt its id, and remote players a little extra time for their answer to arrive
+    /// (PLAN.md section 12). Every prompt goes through here before it is shown.
+    /// </summary>
     public ArrowPrompt WithAllowance(HeroUnit hero, CombatSim sim)
     {
+        Id = sim.NextId();
         if (sim.IsRemotePlayer(hero.PlayerId)) Allowance = sim.Tuning.Num("general.promptLagAllowance");
         return this;
     }
@@ -62,6 +68,7 @@ public sealed class ArrowPrompt
 
     public PromptState ToState(HeroUnit hero) => new()
     {
+        Id = Id,
         HeroId = hero.Id,
         PlayerId = hero.PlayerId,
         Purpose = Purpose,

@@ -58,7 +58,9 @@ Then:
 3. Press **F5** to run. The main menu opens.
 4. **Play solo** starts a full run on your own: lobby (set a seed to replay a run), pick a hero, then the
    campaign of story events, two fights and the boss, ending on the Run End screen with every vote listed.
-5. To try combat straight away, choose **Quick fight**. It skips the lobby and story and drops all four heroes
+   **Host game** and **Join game** (with the host's address) play over the local network. This works but is
+   early groundwork: online co-op milestones are deferred (see Status).
+6. To try combat straight away, choose **Quick fight**. It skips the lobby and story and drops all four heroes
    onto the grid against a test wave (`fights.test` in `data/tuning.json`). You play the Paladin; press **F2**
    to take over the next hero. The others stand still, since there are no bots.
 
@@ -82,6 +84,7 @@ dotnet test tests/Quest.Tests     # runs the rules tests (no Godot needed)
 
 To check every screen connects, run a whole solo run by itself with no window:
 `godot --headless --path . -- --smoke-run` (prints `SMOKE OK` at the Run End screen; see `SmokeRun.cs`).
+The same driver can test local-network play: `-- --smoke-host 2` in one terminal and `-- --smoke-join` in another.
 
 ### Controls
 
@@ -117,13 +120,14 @@ Rules (pure C#):
 | `scripts/Data` | `EventLoader` and `EventParser`: read story JSON, check every event, skip bad ones with a clear message |
 | `scripts/Campaign` | `CampaignGenerator` (builds a run's 13 stops from a seed), `CampaignRun` (where the party is, story votes, fight results, the vote log) |
 | `scripts/Story` | `VoteSession` and `VoteCounter` (collecting and counting votes, tie-breaks), `EventResolver` (applies the winning and outvoted outcomes), the story event model and three registries of small handlers: `Effects/` (stat, heal, spawn, if...), `Conditions/` (votes, share, chance...), `Targets/` (voters, weakest, a class...) |
+| `scripts/Combat/Net` | `HostedCombatSession` and `RemoteCombatSession` (the host's and a client's side of a shared fight), `CombatWire` (JSON for snapshots, events, commands) |
 | `scripts/Combat` | `CombatSim`, the whole fight as data, advanced by `Step(dt)`. `Units/` (heroes, enemies), `Heroes/` (one kit per class with its abilities), `Enemies/` (the enemy registry and shared moves), `Waves/` (fight plans and the wave director), `Prompts/` (arrow prompts) |
 
 Godot code:
 
 | Folder | What's in it |
 |---|---|
-| `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Tuning` (loads tuning.json), `GameSession` (the lobby and who you are), `RunState` (loads the story, runs the campaign and switches screens), `NetSession` (networking, M7), `SmokeRun` (the self-playing check) |
+| `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Tuning` (loads tuning.json), `GameSession` (the lobby and who you are), `RunState` (loads the story, runs the campaign and votes, switches screens), `NetSession` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetMessages`, `SmokeRun` (the self-playing check) |
 | `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `RunEndScreen`, `Gallery` |
 | `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui`, `ClassInfo`, `ClassCard`), `Story/` (progress track, scene strip, choices, outcomes, party panel) and `Combat/` views: grid, heroes, enemies, shots, HUD, prompts |
 

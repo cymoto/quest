@@ -63,6 +63,9 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | A random seed is "run-" plus six digits | `RunState.NewSeed` |
 | Back to lobby after a run clears everyone's class picks | `RunEndScreen.BackToLobby` |
 | Vote markers use one placeholder colour per class; the scene strip has placeholder skies per mood | `ClassInfo.Colour`, `SceneStrip` |
+| LAN: port 7777, players named "Player N" in join order, joins refused once a run starts | `NetSession`, `GameSession.OnHello` |
+| A client checks its own prompt presses locally and sends only the pass; the host times it out | `RemoteCombatSession`, `PromptAnswer` |
+| Between snapshots a client's shots keep their last speed for up to 0.15 s | `ShotView` |
 | Spawn roll: one roll picks archer, then spearman, else skeleton; an archer over the cap becomes a skeleton | `WaveDirector.PickRandomType` |
 
 ## Solo balance run (milestone 5)

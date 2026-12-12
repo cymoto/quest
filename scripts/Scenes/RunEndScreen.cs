@@ -64,22 +64,31 @@ public partial class RunEndScreen : Control
         if (Run.VoteLog.Count == 0) column.AddChild(Ui.Label("No votes were cast.", Ui.Small, Ui.Dim));
     }
 
+    /// <summary>The host takes everyone back to the lobby; others can only leave.</summary>
     private void AddBackButton()
     {
-        var back = Ui.Button("Back to lobby", Ui.Large);
+        bool host = GameSession.Instance.IsHost;
+        var back = Ui.Button(host ? "Back to lobby" : "Leave", Ui.Large);
         back.Position = new Vector2(12, 244);
-        back.Pressed += BackToLobby;
+        back.Pressed += host ? BackToLobby : () => GameSession.Instance.BackToMenu("");
         AddChild(back);
         back.GrabFocus();
+        if (host) return;
+        var waiting = Ui.Label("Waiting for the host...", Ui.Normal, Ui.Dim);
+        waiting.Position = new Vector2(90, 248);
+        AddChild(waiting);
     }
 
     // Changing scene from inside _Ready is not allowed, so GoToMenu runs via CallDeferred: at the end of the frame.
     private void GoToMenu() => GetTree().ChangeSceneToFile(Screens.MainMenu);
 
-    private void BackToLobby()
+    /// <summary>Host: same group, picks cleared, everyone back to the lobby.</summary>
+    private static void BackToLobby()
     {
-        GameSession.Instance.Lobby.ResetPicks();
-        GetTree().ChangeSceneToFile(Screens.Lobby);
+        var session = GameSession.Instance;
+        session.Lobby.ResetPicks();
+        session.ShareLobby();
+        session.OpenForEveryone(Screens.Lobby);
     }
 
     private static Label Wrapped(string text, int size, Color colour)

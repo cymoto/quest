@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Quest.Autoload;
 using Quest.Core;
@@ -6,10 +7,11 @@ using Quest.UI;
 namespace Quest.Scenes;
 
 /// <summary>
-/// The lobby: the player list, the host's options (vote timer, a seed for debugging) and Start for the host.
-/// Start goes to class select. Online play fills the player list from the network (milestone 7).
+/// The lobby: the player list, the host's options (vote timer, a seed for debugging) and "Choose classes"
+/// for the host, which opens class select on every machine.
 /// The lobby data lives in the GameSession autoload, not here: this screen is a scene and is freed when
-/// you leave it, while the group must last the whole session.
+/// you leave it, while the group must last the whole session. Online, the host changes options and
+/// everyone else sees them when the host shares the lobby.
 /// </summary>
 public partial class LobbyScreen : Control
 {
@@ -17,15 +19,16 @@ public partial class LobbyScreen : Control
     private LineEdit _seed;
     private OptionButton _timer;
     private Button _start;
+    private Label _hint;
 
     private static GameSession Session => GameSession.Instance;
-    private LobbyState Lobby => Session.Lobby;
+    private static LobbyState Lobby => Session.Lobby;
 
     public override void _Ready()
     {
         SetAnchorsPreset(LayoutPreset.FullRect);
         // Opened on its own from the editor: make a solo group so the screen works.
-        if (Session.Lobby.Players.Count == 0) Session.StartSolo();
+        if (Lobby.Players.Count == 0) Session.StartSolo();
         AddChild(Ui.Backdrop());
         var column = new VBoxContainer { Position = new Vector2(24, 16), CustomMinimumSize = new Vector2(300, 0) };
         AddChild(column);
@@ -34,8 +37,15 @@ public partial class LobbyScreen : Control
         column.AddChild(_playerList);
         column.AddChild(HostOptions());
         column.AddChild(Buttons());
+        _hint = Ui.Label("", Ui.Small, Ui.Dim);
+        column.AddChild(_hint);
+        // Redraw whenever the lobby changes. Unsubscribed in _ExitTree, since the autoload outlives this screen.
+        Session.LobbyChanged += Refresh;
         Refresh();
+        _start.GrabFocus();
     }
+
+    public override void _ExitTree() => Session.LobbyChanged -= Refresh;
 
     private Control HostOptions()
     {
@@ -44,44 +54,67 @@ public partial class LobbyScreen : Control
         // An OptionButton is a drop-down list. Each item has a label and an id (here the seconds).
         _timer = new OptionButton();
         foreach (var seconds in Tuning.Data.Ints("story.voteTimerOptions")) _timer.AddItem(seconds == 0 ? "Off" : $"{seconds} s", seconds);
-        _timer.ItemSelected += _ => Lobby.VoteTimerSeconds = _timer.GetSelectedId();
+        _timer.ItemSelected += _ => SetOption(() => Lobby.VoteTimerSeconds = _timer.GetSelectedId());
         grid.AddChild(_timer);
         grid.AddChild(Ui.Label("Seed (debug)", Ui.Normal));
         // A LineEdit is a one-line text box; TextChanged is its signal for every edit.
         _seed = new LineEdit { PlaceholderText = "blank = random", Text = Lobby.Seed, CustomMinimumSize = new Vector2(140, 0) };
-        _seed.TextChanged += text => Lobby.Seed = text.Trim();
+        _seed.TextChanged += text => SetOption(() => Lobby.Seed = text.Trim());
         grid.AddChild(_seed);
         return grid;
+    }
+
+    /// <summary>Host only: change an option, then share the lobby so everyone sees it.</summary>
+    private static void SetOption(System.Action change)
+    {
+        if (!Session.IsHost) return;
+        change();
+        Session.ShareLobby();
     }
 
     private Control Buttons()
     {
         var row = new HBoxContainer();
         _start = Ui.Button("Choose classes", Ui.Large);
-        _start.Pressed += () => GetTree().ChangeSceneToFile(Screens.ClassSelect);
+        _start.Pressed += () => Session.OpenForEveryone(Screens.ClassSelect);
         row.AddChild(_start);
-        var back = Ui.Button("Back", Ui.Large);
-        back.Pressed += () => GetTree().ChangeSceneToFile(Screens.MainMenu);
+        var back = Ui.Button(Session.IsOnline ? "Leave" : "Back", Ui.Large);
+        back.Pressed += Leave;
         row.AddChild(back);
         return row;
     }
+
+    private static void Leave() => Session.BackToMenu("");
 
     /// <summary>Redraws the player list and enables what the local player may change.</summary>
     public void Refresh()
     {
         foreach (var child in _playerList.GetChildren()) child.QueueFree();
         foreach (var player in Lobby.Players)
-            _playerList.AddChild(Ui.Label($"{player.Name}{(player.IsHost ? "  (host)" : "")}", Ui.Normal));
+        {
+            string tags = (player.IsHost ? "  (host)" : "") + (player.PlayerId == Session.LocalPlayerId ? "  (you)" : "");
+            _playerList.AddChild(Ui.Label(player.Name + tags, Ui.Normal));
+        }
         bool host = Session.IsHost;
         _timer.Disabled = !host || !Session.IsOnline;
         _seed.Editable = host;
+        if (!host) _seed.Text = Lobby.Seed;
         _start.Disabled = !host;
         _timer.Select(_timer.GetItemIndex(Lobby.VoteTimerSeconds));
+        _hint.Text = Hint(host);
+    }
+
+    private static string Hint(bool host)
+    {
+        if (!Session.IsOnline) return "";
+        if (!host) return "Waiting for the host to choose classes...";
+        var addresses = IP.GetLocalAddresses().Where(a => a.Contains('.') && !a.StartsWith("127.")).Take(2);
+        return $"{Lobby.Players.Count}/{LobbyState.MaxPlayers} players. Others join with: {string.Join(" or ", addresses.Append("127.0.0.1"))}";
     }
 
     // "ui_cancel" (Esc) and "ui_accept" (Enter, Space) are input actions Godot defines for every project.
     public override void _UnhandledInput(InputEvent e)
     {
-        if (e.IsActionPressed("ui_cancel")) GetTree().ChangeSceneToFile(Screens.MainMenu);
+        if (e.IsActionPressed("ui_cancel")) Leave();
     }
 }

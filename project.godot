@@ -19,9 +19,9 @@ run/main_scene="res://scenes/MainMenu.tscn"
 
 Settings="*res://scripts/Autoload/Settings.cs"
 Tuning="*res://scripts/Autoload/Tuning.cs"
+NetSession="*res://scripts/Autoload/NetSession.cs"
 GameSession="*res://scripts/Autoload/GameSession.cs"
 RunState="*res://scripts/Autoload/RunState.cs"
-NetSession="*res://scripts/Autoload/NetSession.cs"
 SmokeRun="*res://scripts/Autoload/SmokeRun.cs"
 
 [display]

@@ -11,7 +11,9 @@ namespace Quest.Scenes;
 
 /// <summary>
 /// The Story screen (PLAN.md section 9.3): progress track, scene strip, story text with lettered choices,
-/// and the party panel. Players vote; once the vote closes the outcomes are shown, then Continue moves on.
+/// and the party panel. Players vote; once the vote closes the outcomes are shown, then the host's Continue
+/// moves everyone on. The vote itself lives in the RunState autoload (it is shared over the network); this
+/// screen only shows it and sends this player's vote.
 ///
 /// Godot basics used here:
 /// - A *scene* is a saved tree of nodes (scenes/Story.tscn). Ours holds one Control node with this script
@@ -35,11 +37,11 @@ public partial class StoryScreen : Control
     private Label _timerLabel;
     private Button _continue;
 
-    private VoteSession _votes;
     private List<StoryChoice> _visibleChoices;
-    private StoryResolution _resolution;
 
-    private static CampaignRun Run => RunState.Instance.Run;
+    private static RunState State => RunState.Instance;
+    private static CampaignRun Run => State.Run;
+    private static VoteSession Votes => State.Votes;
     private static GameSession Session => GameSession.Instance;
 
     public override void _Ready()
@@ -48,11 +50,18 @@ public partial class StoryScreen : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         // Opened on its own from the editor (no run yet): start a debug run, which reloads this screen.
         // The scene can't change during _Ready, so CallDeferred runs it at the end of the frame.
-        if (Run == null) { Callable.From(RunState.Instance.StartDebugRun).CallDeferred(); return; }
+        if (Run == null) { Callable.From(State.StartDebugRun).CallDeferred(); return; }
         AddChild(Ui.Backdrop());
         BuildLayout();
-        StartEvent();
+        ShowEvent();
+        // Subscribe to the autoload's C# event. The autoload outlives this screen, so _ExitTree must
+        // unsubscribe, or the event would later call into a freed node.
+        State.StoryChanged += Refresh;
+        Refresh();
     }
+
+    // _ExitTree runs when the node leaves the scene tree (here: when the scene changes).
+    public override void _ExitTree() => State.StoryChanged -= Refresh;
 
     // ---- layout (480 by 270 base pixels) ----
 
@@ -97,39 +106,40 @@ public partial class StoryScreen : Control
 
     // ---- one event ----
 
-    private void StartEvent()
+    private void ShowEvent()
     {
         var node = Run.Current;
         _visibleChoices = Run.VisibleChoices();
-        _votes = new VoteSession(Run.Data.Party.Select(m => m.PlayerId), _visibleChoices.Count, VoteTimerSeconds());
         _title.Text = node.Event.Title;
         _text.Text = TextPlaceholders.FillWorld(node.Event.Text, Run.Data);
         _choices.ShowChoices(_visibleChoices);
         _track.Show(Run.Nodes, Run.Position);
         _strip.ShowParty(Run.Data.Party, Run.Data.HostPlayerId, node.Event.Mood);
         _party.ShowRun(Run.Data, NextFightKind());
-        ShowVotingState();
     }
-
-    /// <summary>No timer in solo: the single vote resolves at once.</summary>
-    private static int VoteTimerSeconds() => Session.IsOnline ? Session.Lobby.VoteTimerSeconds : 0;
 
     private string NextFightKind() => Run.Nodes.Skip(Run.Position).FirstOrDefault(n => n.IsFight)?.Kind;
 
+    /// <summary>Sends this player's vote to the host (in solo, the host is this machine).</summary>
     private void CastLocalVote(int choice)
     {
-        if (_resolution != null || !_votes.Cast(Session.LocalPlayerId, choice)) return;
-        ShowVotingState();
-        if (_votes.IsClosed) ResolveVote();
+        if (State.Resolution == null && Votes.CanCast(Session.LocalPlayerId, choice)) State.CastLocalVote(choice);
     }
 
-    // _Process runs every frame. Here it only counts the optional vote timer down.
+    // _Process runs every frame. Here it only updates the optional vote timer's label
+    // (RunState counts the timer down).
     public override void _Process(double delta)
     {
-        if (_votes == null || _resolution != null || !_votes.HasTimer) return;
-        _votes.Tick(delta);
-        _timerLabel.Text = $"Vote closes in {Mathf.Max(0, _votes.TimeLeft):0} s";
-        if (_votes.IsClosed) ResolveVote();
+        if (Votes == null || State.Resolution != null || !Votes.HasTimer) return;
+        _timerLabel.Text = $"Vote closes in {Mathf.Max(0, Votes.TimeLeft):0} s";
+    }
+
+    /// <summary>Shows the votes so far, or the outcome once the vote has closed.</summary>
+    private void Refresh()
+    {
+        if (Run?.Current?.IsStory != true || Votes == null) return;
+        if (State.Resolution != null) ShowResolution(State.Resolution);
+        else ShowVotingState();
     }
 
     private void ShowVotingState()
@@ -137,21 +147,16 @@ public partial class StoryScreen : Control
         _choices.Visible = true;
         _outcome.Visible = false;
         _continue.Visible = false;
-        _choices.ShowVotes(_votes.Votes, ClassOf, _votes.Votes.ContainsKey(Session.LocalPlayerId));
-        _strip.ShowVotes(_votes.Votes.ToDictionary(v => v.Key, v => ChoiceList.Letters[v.Value]));
+        _choices.ShowVotes(Votes.Votes, ClassOf, Votes.Votes.ContainsKey(Session.LocalPlayerId));
+        _strip.ShowVotes(Votes.Votes.ToDictionary(v => v.Key, v => ChoiceList.Letters[v.Value]));
+        _timerLabel.Text = Votes.Votes.ContainsKey(Session.LocalPlayerId) ? "Waiting for the others to vote..." : "";
     }
 
     private string ClassOf(int playerId) => Run.Data.Member(playerId)?.ClassKey;
 
-    private void ResolveVote()
-    {
-        _resolution = Run.ResolveStory(_votes.Votes);
-        ShowResolution(_resolution);
-    }
-
     private void ShowResolution(StoryResolution resolution)
     {
-        _timerLabel.Text = "";
+        _timerLabel.Text = Session.IsHost ? "" : "Waiting for the host to continue...";
         _choices.Visible = false;
         _outcome.Visible = true;
         _outcome.ShowResolution(resolution, Run.Data);
@@ -163,14 +168,13 @@ public partial class StoryScreen : Control
 
     private void Continue()
     {
-        if (_resolution == null || !Session.IsHost) return;
-        RunState.Instance.FinishStoryNode();
+        if (State.Resolution != null && Session.IsHost) State.FinishStoryNode();
     }
 
     /// <summary>Keys 1-4 vote for choices A-D.</summary>
     public override void _UnhandledInput(InputEvent e)
     {
-        if (_votes == null || e is not InputEventKey { Pressed: true, Echo: false } key) return;
+        if (Votes == null || e is not InputEventKey { Pressed: true, Echo: false } key) return;
         if (key.Keycode is >= Key.Key1 and <= Key.Key4) CastLocalVote((int)(key.Keycode - Key.Key1));
     }
 }

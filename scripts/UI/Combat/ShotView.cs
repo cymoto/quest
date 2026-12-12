@@ -10,6 +10,13 @@ namespace Quest.UI.Combat;
 /// </summary>
 public partial class ShotView : Sprite2D
 {
+    /// <summary>Longest a shot keeps flying on its own when no new snapshot arrives (a lost packet or two).</summary>
+    private const double MaxCoastSeconds = 0.15;
+
+    private Vector2 _target;
+    private Vector2 _velocity;
+    private double _sinceSync;
+
     public static ShotView Create(ShotState state)
     {
         var view = new ShotView();
@@ -35,11 +42,27 @@ public partial class ShotView : Sprite2D
         _ => Colors.White,
     };
 
+    /// <summary>
+    /// Takes the shot's place from a new snapshot. Online, snapshots come about 20 times a second, so the
+    /// shot also remembers how fast it moved since the last one and keeps going at that speed in between
+    /// (see _Process). Offline a snapshot comes every frame and this is exact.
+    /// </summary>
     public void Sync(ShotState state)
     {
-        Position = CombatLayout.Centre(state.Row, state.X);
+        var target = CombatLayout.Centre(state.Row, state.X);
+        if (_sinceSync > 0) _velocity = (target - _target) / (float)_sinceSync;
+        _target = target;
+        _sinceSync = 0;
+        Position = target;
         FlipH = state.Dir < 0;
         if (Offset != Vector2.Zero) Offset = new Vector2(FlipH ? -EffectSprites.HolyArrowTipOffset.X : EffectSprites.HolyArrowTipOffset.X, Offset.Y);
         ZIndex = CombatLayout.ZIndex(state.Row, CombatLayout.LayerShot);
+    }
+
+    // _Process runs every frame with delta = seconds since the last frame: move on by velocity * time.
+    public override void _Process(double delta)
+    {
+        _sinceSync += delta;
+        if (_sinceSync <= MaxCoastSeconds) Position = _target + _velocity * (float)_sinceSync;
     }
 }

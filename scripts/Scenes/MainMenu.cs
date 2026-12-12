@@ -8,13 +8,25 @@ using Quest.UI.Combat;
 namespace Quest.Scenes;
 
 /// <summary>
-/// Main menu. Each button is one line in AddButtons; later milestones add Host, Join and Settings.
+/// Main menu. Each button is one line in AddButtons; Settings comes in a later milestone.
 /// This is the game's main scene (set in project.godot), so it is the first screen you see on F5.
 /// Control is Godot's base type for UI nodes: anything with a rectangle on screen that can take mouse and keyboard focus.
+///
+/// For testing several windows on one PC, the command line can skip the menu:
+///   -- --host          host a game and open the lobby
+///   -- --join [ip]     join a game (127.0.0.1 when no address is given)
+/// In the editor, Debug > Customize Run Instances can start several windows with different arguments.
 /// </summary>
 public partial class MainMenu : Control
 {
+    private const string DefaultAddress = "127.0.0.1";
+    private static bool _commandLineUsed;
+
     private VBoxContainer _buttons;
+    private LineEdit _address;
+    private Label _message;
+
+    private static GameSession Session => GameSession.Instance;
 
     // _Ready runs once when the node and all its children have entered the scene tree. It's where a screen
     // builds itself. (A node's constructor runs too early: it isn't in the tree yet.)
@@ -27,16 +39,20 @@ public partial class MainMenu : Control
         title.Position = new Vector2(30, 24);
         AddChild(title);
         // A VBoxContainer stacks its children vertically, so buttons need no positions of their own.
-        _buttons = new VBoxContainer { Position = new Vector2(30, 90), CustomMinimumSize = new Vector2(140, 0) };
+        _buttons = new VBoxContainer { Position = new Vector2(30, 80), CustomMinimumSize = new Vector2(160, 0) };
         AddChild(_buttons);
         AddButtons();
+        AddMessage();
         // Keyboard focus on the first button, so arrow keys and Enter work without a mouse.
         _buttons.GetChild<Button>(0).GrabFocus();
+        UseCommandLineOnce();
     }
 
     private void AddButtons()
     {
         AddButton("Play solo", PlaySolo);
+        AddButton("Host game", HostGame);
+        AddJoinRow();
         AddButton("Quick fight", StartQuickFight);
         AddButton("Sprite gallery", () => Go(Screens.Gallery));
         AddButton("Quit", () => GetTree().Quit());
@@ -50,10 +66,46 @@ public partial class MainMenu : Control
         _buttons.AddChild(button);
     }
 
+    /// <summary>"Join game" with the host's address beside it.</summary>
+    private void AddJoinRow()
+    {
+        // An HBoxContainer lays its children out left to right.
+        var row = new HBoxContainer();
+        var join = Ui.Button("Join game", Ui.Large);
+        join.Pressed += () => JoinGame(_address.Text.Trim());
+        row.AddChild(join);
+        _address = new LineEdit { Text = DefaultAddress, CustomMinimumSize = new Vector2(90, 0) };
+        _address.AddThemeFontSizeOverride("font_size", Ui.Normal);
+        row.AddChild(_address);
+        _buttons.AddChild(row);
+    }
+
+    /// <summary>Shows why we came back here (the host left, a join failed...), then clears it.</summary>
+    private void AddMessage()
+    {
+        _message = Ui.Label(Session.MenuMessage, Ui.Normal, Ui.Bad);
+        _message.Position = new Vector2(30, 240);
+        AddChild(_message);
+        Session.MenuMessage = "";
+    }
+
     private void PlaySolo()
     {
-        GameSession.Instance.StartSolo();
+        Session.StartSolo();
         Go(Screens.Lobby);
+    }
+
+    private void HostGame()
+    {
+        if (Session.HostGame()) Go(Screens.Lobby);
+        else _message.Text = $"Could not host (is port {NetSession.Port} in use?).";
+    }
+
+    /// <summary>The lobby opens when the host accepts us (GameSession), or a message comes back here.</summary>
+    private void JoinGame(string address)
+    {
+        if (string.IsNullOrEmpty(address)) address = DefaultAddress;
+        _message.Text = Session.JoinGame(address) ? $"Joining {address}..." : $"Could not join {address}.";
     }
 
     /// <summary>Straight into combat with all four heroes and a test wave: no lobby, no story.</summary>
@@ -61,6 +113,18 @@ public partial class MainMenu : Control
     {
         FightLauncher.Prepare(DebugFightTools.QuickSetup(), null);
         Go(Screens.Combat);
+    }
+
+    /// <summary>Handles --host and --join the first time the menu opens.</summary>
+    private void UseCommandLineOnce()
+    {
+        if (_commandLineUsed) return;
+        _commandLineUsed = true;
+        // OS.GetCmdlineUserArgs returns the arguments after "--" on the command line.
+        var args = OS.GetCmdlineUserArgs();
+        int join = Array.IndexOf(args, "--join");
+        if (Array.IndexOf(args, "--host") >= 0) CallDeferred(MethodName.HostGame);
+        else if (join >= 0) JoinGame(join + 1 < args.Length && !args[join + 1].StartsWith("--") ? args[join + 1] : DefaultAddress);
     }
 
     // GetTree() is the SceneTree: the object that runs the game loop and holds the current scene.
