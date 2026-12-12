@@ -30,6 +30,12 @@ public abstract class EnemyType
     /// <summary>False while this kind of damage can't touch it at all: shots fly through it and hits do nothing.</summary>
     public virtual bool CanBeHit(EnemyUnit enemy, DamageKind kind) => true;
 
+    /// <summary>False while it takes up no room: heroes and other units can enter its square (a burrowed worm).</summary>
+    public virtual bool BlocksSquare(EnemyUnit enemy) => true;
+
+    /// <summary>False while a holy wave passes over it without picking it up (a burrowed worm).</summary>
+    public virtual bool CanBeCarried(EnemyUnit enemy) => true;
+
     /// <summary>The damage a hit really does after the enemy's own defences (armor); 0 means it is immune.</summary>
     public virtual double DamageTaken(EnemyUnit enemy, double damage, DamageKind kind, CombatSim sim) => damage;
 

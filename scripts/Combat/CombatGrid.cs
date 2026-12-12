@@ -46,8 +46,14 @@ public sealed class CombatGrid
                 if (Contains(new GridPos(r, c))) yield return new GridPos(r, c);
     }
 
-    /// <summary>A hero can enter a square on the grid that holds no hero (standing or down) and no enemy.</summary>
-    public bool IsFreeForHero(GridPos p) => Contains(p) && HeroAt(p) == null && !EnemiesAt(p).Any();
+    /// <summary>
+    /// A hero can enter a square on the grid that holds no hero (standing or down) and no enemy that blocks it
+    /// (a burrowed grave worm doesn't).
+    /// </summary>
+    public bool IsFreeForHero(GridPos p) => Contains(p) && HeroAt(p) == null && !BlockingEnemiesAt(p).Any();
+
+    /// <summary>Living enemies on the square that take up room (not a burrowed worm).</summary>
+    public IEnumerable<EnemyUnit> BlockingEnemiesAt(GridPos p) => EnemiesAt(p).Where(e => e.Type.BlocksSquare(e));
 
     /// <summary>True when a standing hero is in 'from''s row, ahead of it in the direction 'facing'.</summary>
     public bool RowHasStandingHeroAhead(GridPos from, int facing) =>

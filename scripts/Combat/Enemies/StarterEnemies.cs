@@ -29,6 +29,7 @@ public static class StarterEnemies
         registry.Register(new PowderKegType());
         registry.Register(new WraithType());
         registry.Register(new BogSlimeType());
+        registry.Register(new GraveWormType());
         registry.Register(new MeleeType("slimeling", "slimeling"));
     }
 }

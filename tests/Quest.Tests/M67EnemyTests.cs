@@ -300,3 +300,71 @@ public class BogSlimeTests
         Assert.All(sim.Enemies.Where(e => !e.IsDead), e => Assert.Equal(Facing.Right, e.Facing));
     }
 }
+
+/// <summary>The grave worm (PLAN.md section 6.2, M6.7).</summary>
+public class GraveWormTests
+{
+    [Fact]
+    public void A_burrowed_worm_cannot_be_hit_and_shots_pass_over_it()
+    {
+        var sim = CombatTestKit.Solo("elf", 2, 2);
+        var worm = sim.Spawn("grave_worm", 2, 6);
+        var behind = sim.Spawn("skeleton", 2, 8);
+        worm.Frozen = behind.Frozen = true;
+        sim.DamageEnemy(worm, 10, null);
+        sim.ShootFromHero(sim.OnlyHero(), ProjectileKind.Arrow, 2, 20, 10);
+        sim.Run(0.5);
+        Assert.Equal(worm.MaxHp, worm.Hp, 6);
+        Assert.True(behind.Hp < behind.MaxHp);
+    }
+
+    [Fact]
+    public void A_burrowed_worm_is_not_blocked_by_heroes()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 4, 3), ("pirate", 3, 5));
+        var worm = sim.Spawn("grave_worm", 2, 5);
+        sim.Run(worm.StepInterval + 0.01);
+        Assert.Equal(new GridPos(3, 5), worm.Pos);
+    }
+
+    [Fact]
+    public void A_hero_can_walk_over_a_burrowed_worm()
+    {
+        var sim = CombatTestKit.Solo("elf", 2, 2);
+        var worm = sim.Spawn("grave_worm", 2, 3);
+        worm.Frozen = true;
+        Assert.True(sim.Move(sim.OnlyHero(), 0, 1));
+    }
+
+    [Fact]
+    public void A_worm_surfaces_in_front_of_the_frontmost_hero_after_the_warning_then_never_moves()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 2, 3), ("pirate", 2, 6));
+        var pirate = sim.Heroes[1];
+        var worm = sim.Spawn("grave_worm", 2, 9);
+        sim.Run(worm.StepInterval + 0.01); // in the heroes' row: the ground starts to shake
+        Assert.Contains(SnapshotBuilder.From(sim).DangerTiles, t => t.Row == 2 && t.Col == 7);
+        Assert.Equal(pirate.MaxHp, pirate.Hp, 6);
+        sim.Run(sim.Tuning.Num("enemies.grave_worm.eruptWarn"));
+        Assert.Equal(new GridPos(2, 7), worm.Pos);
+        Assert.Equal(pirate.MaxHp - sim.Stats.DamageTaken(15, pirate.Stats.DEF), pirate.Hp, 6);
+        sim.DamageEnemy(worm, 10, null);
+        Assert.Equal(worm.MaxHp - 10, worm.Hp, 6); // surfaced, it can be hit
+        sim.Move(pirate, -2, 0);
+        sim.Run(10);
+        Assert.Equal(new GridPos(2, 7), worm.Pos);
+    }
+
+    [Fact]
+    public void A_surfaced_worm_bites_the_hero_in_front_every_bite_interval()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("pirate", 2, 6));
+        var pirate = sim.OnlyHero();
+        pirate.Invulnerable = true;
+        var worm = sim.Spawn("grave_worm", 2, 9);
+        sim.Run(worm.StepInterval + sim.Tuning.Num("enemies.grave_worm.eruptWarn") + 0.02);
+        sim.TakeEvents();
+        sim.Run(3 * sim.Tuning.Num("enemies.grave_worm.biteEvery") + 0.02);
+        Assert.Equal(3, sim.TakeEvents().Count(e => e.Kind == CombatEventKind.EnemyStruck && e.UnitId == worm.Id));
+    }
+}

@@ -40,7 +40,7 @@ public sealed class HolyWave
 
     private void PickUpPassedEnemies()
     {
-        foreach (var enemy in _sim.Enemies.Where(e => !e.IsDead && e.Pos.Col <= Front && _touched.Add(e.Id)).ToList())
+        foreach (var enemy in _sim.Enemies.Where(e => !e.IsDead && e.Type.CanBeCarried(e) && e.Pos.Col <= Front && _touched.Add(e.Id)).ToList())
             PickUp(enemy);
     }
 
