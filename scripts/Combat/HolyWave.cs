@@ -49,7 +49,7 @@ public sealed class HolyWave
         enemy.Carried = true;
         _carried.Add((enemy, Destination(enemy)));
         foreach (var hero in _sim.Heroes) hero.Kit.OnEnemyCarried(enemy);
-        if (Num("dmg") > 0) _sim.DamageEnemy(enemy, Num("dmg"), _caster);
+        if (Num("dmg") > 0) _sim.DamageEnemy(enemy, Num("dmg"), _caster, DamageKind.Holy);
         _sim.Emit(new CombatEvent(CombatEventKind.EnemyCarried, enemy.Id, Pos: enemy.Pos));
     }
 

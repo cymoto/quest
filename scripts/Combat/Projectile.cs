@@ -32,6 +32,9 @@ public sealed class Projectile
     /// <summary>Called for every enemy it hits, after the damage (the holy arrow fills faith).</summary>
     public System.Action<EnemyUnit> OnHitEnemy;
 
+    /// <summary>The holy arrow does holy damage; every other shot does normal damage.</summary>
+    public DamageKind DamageKind => Kind == ProjectileKind.HolyArrow ? DamageKind.Holy : DamageKind.Normal;
+
     public bool IsStuck => StuckOnHeroId != 0;
     public bool IsFlying => !Ended && !IsStuck;
 }

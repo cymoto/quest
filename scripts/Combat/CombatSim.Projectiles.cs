@@ -86,13 +86,17 @@ public sealed partial class CombatSim
         if (!shot.IsStuck) EndProjectile(shot);
     }
 
-    /// <summary>A normal shot stops at the first enemy; a piercing one hits every enemy once.</summary>
+    /// <summary>
+    /// A normal shot stops at the first enemy; a piercing one hits every enemy once. Enemies this shot can't touch
+    /// (a faded wraith, a burrowed worm) let it fly through.
+    /// </summary>
     private void HitEnemiesAt(Projectile shot, GridPos square)
     {
-        foreach (var enemy in Grid.EnemiesAt(square).Where(e => !shot.AlreadyHit.Contains(e.Id)).ToList())
+        var targets = Grid.EnemiesAt(square).Where(e => !shot.AlreadyHit.Contains(e.Id) && e.Type.CanBeHit(e, shot.DamageKind));
+        foreach (var enemy in targets.ToList())
         {
             shot.AlreadyHit.Add(enemy.Id);
-            DamageEnemy(enemy, shot.BaseDamage, shot.Owner);
+            DamageEnemy(enemy, shot.BaseDamage, shot.Owner, shot.DamageKind);
             shot.OnHitEnemy?.Invoke(enemy);
             Emit(new CombatEvent(CombatEventKind.ProjectileHit, shot.Id, enemy.Id, Pos: square));
             if (!shot.Pierces) { shot.X = square.Col; EndProjectile(shot); return; }

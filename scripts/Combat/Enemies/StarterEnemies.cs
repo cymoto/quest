@@ -24,7 +24,7 @@ public static class StarterEnemies
         registry.Register(new IceWizardType());
         registry.Register(new NecromancerType());
         registry.Register(new BossType(tuning.Num("enemies.boss.drawScale")));
-        registry.Register(new PlaceholderType("armored_skeleton", tuning.Has("enemies.armored_skeleton.hp")));
+        registry.Register(new ArmoredType());
         registry.Register(new PlaceholderType("bone_hound", tuning.Has("enemies.bone_hound.hp")));
     }
 }

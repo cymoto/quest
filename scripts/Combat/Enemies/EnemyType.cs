@@ -26,6 +26,12 @@ public abstract class EnemyType
     /// <summary>True for types that count toward the archer cap.</summary>
     public virtual bool IsArcher => false;
 
+    /// <summary>False while this kind of damage can't touch it at all: shots fly through it and hits do nothing.</summary>
+    public virtual bool CanBeHit(EnemyUnit enemy, DamageKind kind) => true;
+
+    /// <summary>The damage a hit really does after the enemy's own defences (armor); 0 means it is immune.</summary>
+    public virtual double DamageTaken(EnemyUnit enemy, double damage, DamageKind kind, CombatSim sim) => damage;
+
     /// <summary>The numbers this type spawns with.</summary>
     public abstract EnemyStats Stats(CombatSim sim);
 

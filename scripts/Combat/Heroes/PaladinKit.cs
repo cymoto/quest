@@ -34,7 +34,7 @@ public sealed class PaladinKit : HeroKit
         {
             var square = from.Ahead(facing, i);
             if (!Sim.Grid.Contains(square)) break;
-            foreach (var enemy in Sim.Grid.EnemiesAt(square).ToList()) Sim.DamageEnemy(enemy, Num("holyLance.dmg"), Hero);
+            foreach (var enemy in Sim.Grid.EnemiesAt(square).ToList()) Sim.DamageEnemy(enemy, Num("holyLance.dmg"), Hero, DamageKind.Holy);
         }
     }
 

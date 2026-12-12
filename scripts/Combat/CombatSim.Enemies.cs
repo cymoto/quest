@@ -100,13 +100,15 @@ public sealed partial class CombatSim
     }
 
     /// <summary>
-    /// A hero damages an enemy: the hero's STR scales it, the enemy's shield soaks it first, and leftover
-    /// damage from the hit that breaks the shield goes to HP.
+    /// A hero damages an enemy: the hero's STR scales it, the enemy's own defences (armor) reduce it, its shield
+    /// soaks it next, and leftover damage from the hit that breaks the shield goes to HP. Nothing happens when this
+    /// kind of damage can't touch it (a faded wraith).
     /// </summary>
-    public void DamageEnemy(EnemyUnit enemy, double baseDamage, HeroUnit source)
+    public void DamageEnemy(EnemyUnit enemy, double baseDamage, HeroUnit source, DamageKind kind = DamageKind.Normal)
     {
-        if (enemy.IsDead) return;
+        if (enemy.IsDead || !enemy.Type.CanBeHit(enemy, kind)) return;
         double damage = source != null ? Stats.DamageDealt(baseDamage, source.Stats.STR) : baseDamage;
+        damage = enemy.Type.DamageTaken(enemy, damage, kind, this);
         double toHp = DamageEnemyShield(enemy, damage);
         enemy.Hp = Math.Max(0, enemy.Hp - toHp);
         if (source != null) source.Totals.DamageDealt += damage;
