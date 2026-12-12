@@ -91,6 +91,8 @@ To check every screen connects, run a whole solo run by itself with no window:
 `-- --fight mixedTest` (or any fight in tuning.json) jumps straight into a quick fight.
 `-- --screenshot shot.png --screenshot-after 5` saves what's on screen after 5 seconds and quits (needs a window,
 not `--headless`); combine it with `--fight` or a scene path to check the look.
+`--press "debug_switch_hero@0.5,skill@4+3"` presses input actions at set times first (here: switch to the
+Cleric, then hold her skill from 4 s for 3 s), to catch a charge, a shot or a hit in the picture.
 The same driver can test local-network play: `-- --smoke-host 2` in one terminal and `-- --smoke-join` in another.
 
 ### Controls

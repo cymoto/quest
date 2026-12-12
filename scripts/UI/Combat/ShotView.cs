@@ -1,5 +1,6 @@
 using Godot;
 using Quest.Combat;
+using Quest.UI.Combat.Effects;
 
 namespace Quest.UI.Combat;
 
@@ -25,6 +26,7 @@ public partial class ShotView : Sprite2D
         view.Texture = TextureFor(state);
         view.Modulate = TintFor(state.Kind);
         if (state.Kind == nameof(ProjectileKind.HolyArrow)) view.Offset = EffectSprites.HolyArrowTipOffset;
+        if (IsElfArrow(state.Kind)) view.AddChild(ArrowTrail.Make(strong: state.Kind == nameof(ProjectileKind.PierceArrow)));
         view.Sync(state);
         return view;
     }
@@ -36,6 +38,10 @@ public partial class ShotView : Sprite2D
         nameof(ProjectileKind.HolyArrow) => EffectSprites.HolyArrowFrame(state.SizeStep),
         _ => EffectSprites.Arrow,
     };
+
+    /// <summary>The Elf shoots plain arrows (basic and ult) and piercing arrows (skill); those get a trail.</summary>
+    private static bool IsElfArrow(string kind) =>
+        kind == nameof(ProjectileKind.Arrow) || kind == nameof(ProjectileKind.PierceArrow);
 
     private static Color TintFor(string kind) => kind switch
     {

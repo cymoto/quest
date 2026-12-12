@@ -148,8 +148,18 @@ public partial class CombatPresenter : Node2D
     private void PlayHeroAbility(CombatEvent e)
     {
         var view = Hero(e.UnitId);
-        if (e.Text == "Basic") view?.PlayOnce("attack");
-        else if (e.Text == "Ult") view?.PlayOnce("shield");
+        if (view == null) return;
+        if (view.ClassKey == "pirate") { PlayCannon(view, e.Text); return; }
+        if (e.Text == "Basic") view.PlayOnce("attack");
+        else if (e.Text == "Ult") view.PlayOnce("shield");
+    }
+
+    /// <summary>The Pirate's shot (basic) and fire (ult) both go off from his cannon with a muzzle blast.</summary>
+    private void PlayCannon(HeroView pirate, string slot)
+    {
+        if (slot != "Basic" && slot != "Ult") return;
+        pirate.PlayOnce("attack");
+        AddChild(pirate.MakeMuzzleBlast());
     }
 
     // ---- hit feedback ----

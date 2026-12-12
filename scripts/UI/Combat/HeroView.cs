@@ -1,5 +1,6 @@
 using Godot;
 using Quest.Combat;
+using Quest.UI.Combat.Effects;
 
 namespace Quest.UI.Combat;
 
@@ -15,7 +16,9 @@ public partial class HeroView : UnitView
     private const float BarWidth = 24;
 
     private HeroState _state;
+    private ChargeGlow _chargeGlow;
 
+    public string ClassKey => _state?.ClassKey;
     public override double MaxHp => _state?.MaxHp ?? 0;
     protected override float GlideSquaresPerSecond => 8;
     /// <summary>The Cleric keeps praying while she charges her holy arrow.</summary>
@@ -38,6 +41,7 @@ public partial class HeroView : UnitView
         // Our sheets face right; FlipH mirrors the image to face left.
         Sprite.FlipH = state.Facing < 0;
         ShowDownPose(state.Down);
+        ShowChargeGlow(state);
         PlayResting();
         QueueRedraw();
     }
@@ -53,7 +57,6 @@ public partial class HeroView : UnitView
     {
         if (_state == null || _state.Down) return;
         if (_state.Shield > 0) DrawShieldGlow();
-        if (_state.ChargeSeconds >= 0) DrawChargeGlow();
         if (_state.Slowed) DrawFrostRing();
         DrawHpBar();
         if (_state.BusyProgress >= 0) Bars.Draw(this, new Vector2(-BarWidth / 2, -31), BarWidth, 2, _state.BusyProgress, Ui.Gold);
@@ -65,18 +68,35 @@ public partial class HeroView : UnitView
         DrawArc(new Vector2(4 * side, -12), 14, -Mathf.Pi / 2, Mathf.Pi / 2, 12, ShieldGlow, 3);
     }
 
-    /// <summary>Placeholder charge glow: grows from radius 10 to 28 as the charge fills, at her charge_glow anchor.</summary>
-    private void DrawChargeGlow()
+    /// <summary>
+    /// While the Cleric charges, a ChargeGlow child shines behind her and grows with the charge; it is added
+    /// when charging starts and removed (QueueFree) when she lets go or is downed.
+    /// </summary>
+    private void ShowChargeGlow(HeroState state)
     {
-        float share = (float)(_state.ChargeSeconds / _state.ChargeMax);
-        var centre = Sheet.AnchorFromFeet("charge_glow", Sprite.FlipH);
-        float radius = Mathf.Lerp(10, 28, share);
-        DrawCircle(centre, radius, new Color(1f, 0.94f, 0.63f, 0.10f + 0.20f * share));
-        DrawArc(centre, radius, 0, Mathf.Tau, 24, new Color(1f, 0.94f, 0.63f, 0.5f * share), 1);
+        bool charging = state.ChargeSeconds >= 0 && !state.Down && state.ChargeMax > 0;
+        if (charging && _chargeGlow == null)
+        {
+            _chargeGlow = ChargeGlow.Make(Sheet.AnchorFromFeet("charge_glow", Sprite.FlipH), Sheet.AnchorFromFeet("prayer_hands", Sprite.FlipH));
+            AddChild(_chargeGlow);
+        }
+        else if (!charging && _chargeGlow != null)
+        {
+            _chargeGlow.QueueFree();
+            _chargeGlow = null;
+        }
+        if (_chargeGlow != null) _chargeGlow.Share = (float)(state.ChargeSeconds / state.ChargeMax);
     }
 
     /// <summary>Where the Paladin's lance tip is now, in the presenter's coordinates (the holy lance starts there).</summary>
-    public Vector2 LanceTip => Position + Sheet.AnchorFromFeet("lance_tip", Sprite.FlipH);
+    public Vector2 LanceTip => Anchor("lance_tip");
+
+    /// <summary>A named point on the sheet (lance tip, cannon muzzle) in the presenter's coordinates.</summary>
+    public Vector2 Anchor(string name) => Position + Sheet.AnchorFromFeet(name, Sprite.FlipH);
+
+    /// <summary>The Pirate's cannon goes off: flash, sparks and smoke at the muzzle, left in the presenter.</summary>
+    public MuzzleBlast MakeMuzzleBlast() =>
+        MuzzleBlast.Make(Anchor("muzzle"), FacesLeft ? -1 : 1, ZIndex + 1);
     public bool FacesLeft => Sprite.FlipH;
 
     /// <summary>A pale blue ring at his feet while an ice wizard slows him (placeholder art).</summary>
