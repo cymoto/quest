@@ -43,7 +43,7 @@ Story events are plain JSON. A file holds a list of events. The starter events a
 | `requires` | Optional condition. The event only appears in runs where it is true, e.g. `"cleric"`. |
 | `choices` | 1 to 4 choices. |
 
-Choice fields: `label` (required), `tags` (how bots lean), `requires` (choice hidden unless true), `chosen`, `outvoted`.
+Choice fields: `label` (required), `tags` (optional labels, not used by the game), `requires` (choice hidden unless true), `chosen`, `outvoted`.
 
 Text placeholders: `{place}`, `{villain}`, `{voters}` (e.g. "Elf and Pirate"), `{voter}` (first voter).
 
@@ -98,9 +98,9 @@ These match the combat demo and are placeholders to tune.
 Base stats (STR/DEF/AGI/FAI): Paladin 5/10/3/8, Cleric 3/4/5/10, Elf 6/2/8/3, Pirate 8/5/2/5.
 Base HP before FAI: Paladin 100, Cleric 40, Elf 65, Pirate 85 (totals 140, 90, 80, 110).
 
-## Bot tags
+## Tags
 
-`brave`, `honor`, `holy`, `mercy`, `bold`, `greed`, `sneaky`, `cautious`, `nature`. Bots weigh these by class personality, and a choice that requires a bot's class gets extra weight.
+The starter events carry `tags` such as `brave`, `holy` or `greed`. They were for bot voters, which the game doesn't have. The loader accepts and ignores them.
 
 ## Example: hidden 3 of 4 threshold
 

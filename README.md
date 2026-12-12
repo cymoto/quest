@@ -17,7 +17,7 @@ What's inside:
 - **PLAN.md:** the full game plan, version 2, built from the designer's story mode and grid combat prototypes.
 - **data/tuning.json:** every number: hero stats and abilities, enemies, fights and waves, story fight-start effects, the campaign shape. Entries marked `_guess` were not prototyped.
 - **data/story/events.json:** 19 starter story events, plus places, villains, quest lines and known enemy types.
-- **data/story/EVENT_FORMAT.md:** how story events are written: fields, effects, targets, conditions, placeholders and bot tags.
+- **data/story/EVENT_FORMAT.md:** how story events are written: fields, effects, targets, conditions, placeholders and tags.
 - **assets/sprites/heroes:** Paladin (white and red), Cleric, Elf and Pirate sheets. Heroes face right.
 - **assets/sprites/enemies:** skeleton, shield spearman, spearman without shield, skeleton archer, and a crowned purple skeleton for the boss. Enemies face left.
 - **assets/sprites/effects:** arrow, cannonball and smoke puff.

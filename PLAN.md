@@ -34,12 +34,12 @@ The designer unzips this into the Godot project folder, so these sit next to `pr
 - **assets/sprites/** – all sprite sheets (section 14).
 - **data/tuning.json** – every gameplay number: hero stats and abilities, enemy stats, fight sizes, story fight-start effects, campaign shape. The game must read every number from here, never hard-code one. Entries marked `_guess` were not prototyped.
 - **data/story/events.json** – 19 starter story events, plus lists of places, villains and quest lines, and the known enemy types.
-- **data/story/EVENT_FORMAT.md** – the story event format: fields, effects, targets, conditions, text placeholders and bot tags. It is the specification for the story event loader in section 9.
+- **data/story/EVENT_FORMAT.md** – the story event format: fields, effects, targets, conditions and text placeholders. It is the specification for the story event loader in section 9.
 
 Suggested folders for code and scenes (create them in milestone 1):
 
 - **scenes/** – one scene per screen (Boot, MainMenu, Lobby, ClassSelect, Story, Combat, RunEnd) and reusable pieces (Grid, HeroUnit, EnemyUnit, Projectile, ArrowPrompt, PartyPanel, AbilityBar).
-- **scripts/** – grouped as Core (run state, seeded random, tuning loader), Data (JSON loading and checking), Story (events, effects, conditions, voting, bots), Campaign (generator), Combat (simulation, heroes, abilities, enemy types, waves, prompts), Net (session layer, messages), UI.
+- **scripts/** – grouped as Core (run state, seeded random, tuning loader), Data (JSON loading and checking), Story (events, effects, conditions, voting), Campaign (generator), Combat (simulation, heroes, abilities, enemy types, waves, prompts), Net (session layer, messages), UI.
 - **tests/** – rules tests.
 
 Suggested autoloads: **Tuning** (loads data/tuning.json once), **GameSession** (players, classes, who is host), **RunState** (seed, the 13 nodes, position, party HP and stats, pending next-fight changes), **NetSession** (section 12).
@@ -84,7 +84,7 @@ The class key in all data is lower case: `paladin`, `cleric`, `elf`, `pirate`. T
 - **Basic, Censer:** hits the square in front, 9 damage, 0.9 s cooldown. Hits every enemy in that square.
 - **Skill, Drain:** for 4 s, every enemy in her row in the direction she faces moves and acts at 0.4 times its normal speed, with golden particles streaming from each one into her censer. Drain also **heals her** 4 HP per drained enemy per second, paid every 0.5 s, only while she is up. 10 s cooldown.
 - **Ult, Heal:** heals the hero in the square in front of her by 60, or **revives them at 60 HP if they are down**. 18 s cooldown. If no hero is in front, it fails and doesn't go on cooldown.
-  - When a player controls her, casting the heal starts a prompt of 8 random arrows with a circular 4 s timer. Enter them all in time and the heal lands on the hero who was in front when she cast it. Miss the timer and the heal doesn't happen, but the ult still goes on cooldown. A bot Cleric (section 10) heals instantly.
+  - When a player controls her, casting the heal starts a prompt of 8 random arrows with a circular 4 s timer. Enter them all in time and the heal lands on the hero who was in front when she cast it. Miss the timer and the heal doesn't happen, but the ult still goes on cooldown.
 
 ### 5.4 Elf
 
@@ -142,13 +142,13 @@ Story events may also name `armored_skeleton` and `bone_hound`, which have no ar
 - Enemies spawn on column 9, in a random row whose column-9 square has no hero, facing left.
 - A fight is a list of waves from tuning.json. A wave spawns one enemy every 1.5 s. When a wave is fully spawned and every enemy is dead, there's a 3 s pause before the next. There's a 1.5 s pause before wave 1.
 - Each spawn picks its type by chance: archer chance (only while fewer than the archer cap are alive), spearman chance, otherwise skeleton.
-- Wave sizes are multiplied by 0.5 + 0.125 × number of heroes, rounded, never below 1 (**guess**; the demo always used full-size waves).
+- Wave sizes are multiplied by 0.5 + 0.125 × number of heroes, rounded, never below 1 (confirmed by the designer; the demo always used full-size waves). There are no bot companions, so in solo one hero fights the 5/8-size waves alone; expect to tune the solo factor once fights are playable.
 - The fight is won when all waves are cleared, and lost when every hero is down.
-- Fight 2 uses the demo's tested fight: 5 waves of 8, 12, 16, 20 and 24, with 20% archers (at most 3 alive) and 25% spearmen. With all four heroes run by the demo's simple AI, the party won every time in about 140 to 150 s; one hero alone lost in wave 1 or 2. Fight 1 is a lighter **guess**: 3 waves of 8, 12, 16 with no archers and 15% spearmen.
+- Fight 2 uses the demo's tested fight: 5 waves of 8, 12, 16, 20 and 24, with 20% archers (at most 3 alive) and 25% spearmen. With all four heroes run by the demo's simple AI, the party won every time in about 140 to 150 s; one hero alone lost in wave 1 or 2. Fight 1 is lighter (confirmed by the designer): 3 waves of 8, 12, 16 with no archers and 15% spearmen.
 
-### 6.4 The boss (guess)
+### 6.4 The boss
 
-No boss was prototyped. Placeholder, all numbers in tuning.json:
+No boss was prototyped. The designer confirmed this design; all numbers are in tuning.json:
 
 - The boss is named after the run's villain (from the villains list) and uses the crowned purple skeleton sheet drawn at 2x size, while still occupying one square for the rules.
 - 600 HP, 20 damage, speed 0.5, melee reach 1, using the shared melee step. Every 10 s it calls in 2 skeletons at column 9.
@@ -166,7 +166,7 @@ A fight node opens the grid combat and passes in:
 - Heroes whose skill or ult starts the fight ready.
 - The boss HP change in percent.
 
-It returns: won or lost, each hero's HP and down state after the fight, and a summary for the end screen (damage dealt, healing done, times downed, parries). The story map then clears the next-fight changes, gets downed heroes up with 20 HP, and moves on.
+It returns: won or lost, each hero's HP and down state after the fight, and a summary for the end screen (damage dealt, healing done, times downed, parries). The story map then clears the next-fight changes, gets downed heroes up with 20 HP (confirmed by the designer), and moves on.
 
 ## 7. Controls
 
@@ -211,19 +211,15 @@ It returns: won or lost, each hero's HP and down state after the fight, and a su
 - A side panel: each hero's HP bar and stats (with plus or minus against their base), and a preview of the next fight's enemies and start-state changes.
 - After the boss, an end screen with a log of every vote: the split, tie-breaks, and who was outvoted.
 
-## 10. Bot companions (guess)
+## 10. No bot companions
 
-The story demo filled empty seats with bot companions that vote; the combat demo used simple AI allies only for testing. Solo heroes lose early in the tested fights, so:
-
-- The host can turn **companions** on in the lobby (default on for solo, off otherwise). When on, every class nobody picked is played by a bot for the whole run.
-- **Bot voting:** each choice has hidden `tags`; each class has a liking per tag (tags listed in EVENT_FORMAT.md: brave, honor, holy, mercy, bold, greed, sneaky, cautious, nature) plus a little seeded randomness, and a choice that requires the bot's class gets extra weight. Bots cast their votes at random moments over the first few seconds.
-- **Bot fighting:** simple rules, as in the combat demo: the Cleric stands behind whichever ally is down or lowest on health and heals or revives them; the others move to the nearest row with enemies, turn toward enemies behind them, and use abilities when useful (Paladin shields when hurt, Elf volleys when 3 or more rows have enemies, Pirate reloads when empty and breathes fire at 3 or more enemies). Bots don't get parry or heal prompts.
+The designer decided against bots. Nobody plays a class that no player picked: a party of one is one hero alone, a party of two is two heroes, and so on. Only players vote. Fights get smaller for fewer heroes through the party-size scaling in section 6.3. The story demo's bot voters and the combat demo's AI allies are not part of the game.
 
 ## 11. Screens and flow
 
 Boot → Main Menu (Play solo, Host game, Join, Settings, Quit) → Lobby → Class Select → campaign loop (Story or Combat for each node) → Run End (victory or defeat, the vote log, per-hero totals) → back to the Lobby with the same group.
 
-- **Lobby:** player list with Steam names, the host's options (vote timer, companions, seed field for debugging), Start for the host only.
+- **Lobby:** player list with Steam names, the host's options (vote timer, seed field for debugging), Start for the host only.
 - **Class Select:** four class cards with the idle sprite, stats and three abilities. A class someone picked is greyed out with their name. Players can change until they lock. The host starts when everyone has locked.
 - **Combat HUD:** a frame per hero (portrait, HP, shield, down marker, Pirate's loaded marker or reload bar); the local player's three abilities with cooldown rings and their keys; wave number; enemy HP bars (and the spearman's shield bar) when damaged; floating damage and heal numbers; the arrow prompt with its circular timer above the prompted hero.
 - **Settings:** volume, fullscreen, input remapping, screen shake on or off.
@@ -233,10 +229,10 @@ Boot → Main Menu (Play solo, Host game, Join, Settings, Quit) → Lobby → Cl
 - **Host-authoritative.** The host's machine runs the campaign, the votes and the combat simulation. Other players send requests (move, use an ability, vote, prompt result) and the host decides.
 - Use Godot's high-level multiplayer on a swappable transport: offline for solo (same code path, the host is the only player), local ENet for development (several game windows on one PC), and Steam (lobbies plus relayed networking, no port forwarding). Only NetSession talks to the transport.
 - **Combat sync:** clients send inputs only. The host sends a state snapshot about 20 times a second (positions as squares, HP, shields, cooldowns, slows, loaded state) plus reliable one-off events (ability used, projectile spawned, hit, down, death, wave start, fight end). Clients animate between snapshots.
-- **Prompts in co-op:** each player answers only their own hero's prompt. The host creates the prompt (arrows and time limit) and sends it to that player; the player's game shows it and sends back pass or fail. The host waits for the answer up to the time limit plus a small allowance for lag, and treats no answer as a fail (**guess**). If no human controls the Paladin, attacks on him resolve normally.
+- **Prompts in co-op:** each player answers only their own hero's prompt. The host creates the prompt (arrows and time limit) and sends it to that player; the player's game shows it and sends back pass or fail. The host waits for the answer up to the time limit plus a small allowance for lag, and treats no answer as a fail (**guess**). If nobody plays the Paladin, there are no parries.
 - **Story sync:** the host sends the event, votes as they arrive, the timer and the resolved outcome. Everyone builds the same run from the shared seed, but the host's results are final.
 - **Steam lobby:** host creates a friends-only lobby with 4 seats; friends join through the Steam overlay invite or the friends list. No joining once the run starts.
-- **Disconnects (guess):** if a client leaves mid-run, a bot takes over their hero when companions are on, otherwise their hero is removed. If the host leaves, the run ends for everyone and they return to the main menu.
+- **Disconnects (confirmed by the designer):** if a client leaves mid-run, their hero is removed from the run (no bot takes over). If the host leaves, the run ends for everyone and they return to the main menu.
 
 ## 13. Pixel and screen setup
 
@@ -285,20 +281,20 @@ Each milestone ends with a playable or testable build and its acceptance checks 
 - Acceptance: the hero reaches every square and can't leave the grid or enter an occupied square; skeletons step once a second, share squares, move toward the nearest row with a hero, turn at both edges and hit the hero in front; clearing all waves shows a win and losing all heroes shows a loss.
 
 **M4 – All four heroes**
-- Every ability in section 5, shields, Drain with its heal, the Pirate's loaded and reload states, fire, down and revive, and both arrow prompts, including the full parry queue. A debug option to add the other heroes as bots (section 10) so fights can be tested alone.
+- Every ability in section 5, shields, Drain with its heal, the Pirate's loaded and reload states, fire, down and revive, and both arrow prompts, including the full parry queue. Debug options to make heroes unable to die and to place extra, idle heroes on the grid, so abilities that target allies (heal, revive, shields) can be tested alone.
 - Acceptance: rules tests for every ability in sections 5.2 to 5.5, including: melee hits every enemy in the square in front; basic arrows and cannonballs stop at the first enemy; pierce hits all enemies ahead in the row; the volley fires in all six rows; the Pirate can't fire unloaded or move while reloading or burning; Drain slows only enemies ahead in her row and heals her per drained enemy; the heal revives a downed hero and doesn't go on cooldown with nobody in front; a missed heal prompt still starts the cooldown; a wrong arrow resets a prompt; a missed parry lands every queued attack at once; a queued attacker dying drops only its attack.
 
 **M5 – All enemies**
 - The spearman (shield, broken sheet, reach 2), the skeleton archer (back column, row seeking, aim, arrows into the parry queue, parried arrows flying back), placeholder armored skeleton and bone hound, the spawn chances and archer cap, fight 1 and fight 2 from tuning.json.
-- Acceptance: the spearman's shield absorbs damage until broken and the leftover goes to HP; archers never leave column 9 and only shoot rows with a standing hero; with four bot heroes, fight 2 is won in roughly 2 to 3 minutes.
+- Acceptance: the spearman's shield absorbs damage until broken and the leftover goes to HP; archers never leave column 9 and only shoot rows with a standing hero; fight 1 and fight 2 play through to a win or a loss with one hero at solo wave size, and the designer gets a note of how far the hero got and how long it took, for tuning.
 
 **M6 – Story mode and the full campaign, solo**
-- The Story screen (section 9.3), voting with solo instant pick, all effects, conditions and targets, the campaign generator, fight nodes opening the Combat scene with the handoff in 6.5, the boss, bot companions, and the Run End screen with the vote log.
-- Acceptance: a full solo run with companions plays from Main Menu to Run End; the same seed and choices give the same run; rules tests cover a clear win, a tie broken by the host, the coin flip, outvoted effects going to their own voters, a hidden 3 of 4 threshold, choices hidden by `requires`, and each fight-start flag changing the fight as described.
+- The Story screen (section 9.3), voting with solo instant pick, all effects, conditions and targets, the campaign generator, fight nodes opening the Combat scene with the handoff in 6.5, the boss, and the Run End screen with the vote log.
+- Acceptance: a full solo run with one hero plays from Main Menu to Run End; the same seed and choices give the same run; rules tests cover a clear win, a tie broken by the host, the coin flip, outvoted effects going to their own voters, a hidden 3 of 4 threshold, choices hidden by `requires`, and each fight-start flag changing the fight as described.
 
 **M7 – Multiplayer over local network**
 - NetSession with offline and ENet transports, Lobby, Class Select with unique picks, synced voting, synced combat, prompts for each player's own hero, and disconnect handling.
-- Acceptance: four game windows on one PC can host and join, pick four different classes, vote with the timer, and finish a run; each player answers only their own prompts; closing a client mid-fight follows section 12; closing the host returns everyone to the menu.
+- Acceptance: four game windows on one PC can host and join, pick four different classes, vote with the timer, and finish a run; each player answers only their own prompts; closing a client mid-fight removes their hero (section 12); closing the host returns everyone to the menu.
 
 **M8 – Steam**
 - The Steam transport, lobbies, invites, Steam names.
@@ -312,15 +308,17 @@ Each milestone ends with a playable or testable build and its acceptance checks 
 - A written checklist played in solo and with 4 players: every ability, every effect type, both prompts, each enemy, a disconnect on each screen, one run won and one lost.
 - Acceptance: the checklist passes, and any failure is listed with steps to reproduce.
 
-## 17. Guesses still to confirm with the designer
+## 17. Guesses and decisions
 
-1. **Fight 1 and the boss fight:** fight 1 is 3 waves (8, 12, 16) with no archers; the boss fight is 2 waves (6, 10) with the boss arriving in wave 1. Only fight 2 was tested.
-2. **The boss:** 600 HP, 20 damage, speed 0.5, calls 2 skeletons every 10 s, drawn as the crowned purple skeleton at 2x, named after the run's villain.
-3. **Party size:** waves shrink for fewer heroes (5/8 size with one hero, 3/4 with two, 7/8 with three, full size with four).
+Items marked confirmed or decided are settled. The rest are still guesses to confirm with the designer.
+
+1. **Fight 1 and the boss fight (confirmed 2026-12-12):** fight 1 is 3 waves (8, 12, 16) with no archers; the boss fight is 2 waves (6, 10) with the boss arriving in wave 1.
+2. **The boss (confirmed 2026-12-12):** 600 HP, 20 damage, speed 0.5, calls 2 skeletons every 10 s, drawn as the crowned purple skeleton at 2x, named after the run's villain.
+3. **Party size (confirmed 2026-12-12):** waves shrink for fewer heroes (5/8 size with one hero, 3/4 with two, 7/8 with three, full size with four).
 4. **Story enemy changes:** `spawn` adds to wave 1, and `remove` takes spawns out of wave 1.
 5. **Fight-start flags:** ambush spawns enemies on column 7; headstart delays wave 1 by 2 s; shield gives every hero 30 HP for 6 s; slow halves enemy speed for 5 s.
-6. **Bot companions:** on by default in solo, they both vote and fight. The combat demo's allies were only for testing, but solo heroes can't survive the tested fights alone.
-7. **Downed heroes after a fight** get up with 20 HP.
+6. **Bot companions (decided 2026-12-12): none.** Solo is one hero alone; empty classes stay empty and only players vote (section 10).
+7. **Downed heroes after a fight (confirmed 2026-12-12)** get up with 20 HP.
 8. **Ties:** if the host voted for neither tied choice it's a seeded coin flip; if nobody voted, a seeded random choice wins.
 9. **Outvoted outcomes** are shown to everyone, not just the players who were outvoted.
 10. **Melee:** the Paladin's lance and the Cleric's censer hit every enemy in the square in front.
@@ -328,6 +326,6 @@ Each milestone ends with a playable or testable build and its acceptance checks 
 12. **The spearman's shield** blocks hits from every side, and his spear reaches 2 squares.
 13. **Armored skeleton and bone hound** stand in as tinted skeletons until they're designed.
 14. **Prompts online:** each player's own game runs their prompt and reports pass or fail; no answer in time counts as a fail.
-15. **Disconnects:** a bot takes over a leaving player's hero when companions are on, otherwise the hero is removed; the host leaving ends the run.
+15. **Disconnects (decided 2026-12-12):** a leaving player's hero is removed, with no bot taking over; the host leaving ends the run.
 16. **Controller buttons:** left stick or d-pad, A basic, X skill, Y ult.
 17. **Pirate reload:** there's no reload frame; it's shown with a bar on the idle frame.

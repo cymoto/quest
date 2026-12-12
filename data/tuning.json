@@ -96,7 +96,6 @@
       "arrowSpeed": 6
     },
     "boss": {
-      "_guess": true,
       "hp": 600,
       "dmg": 20,
       "speed": 0.5,
@@ -107,7 +106,7 @@
     }
   },
   "fights": {
-    "_note": "Wave sizes are multiplied by partyScale and rounded, never below 1. fight2 is the demo's tested fight; fight1 and boss are guesses.",
+    "_note": "Wave sizes are multiplied by partyScale and rounded, never below 1. fight2 is the demo's tested fight; fight1, boss and partyScale were confirmed by the designer on 2026-12-12.",
     "partyScale": {
       "base": 0.5,
       "perHero": 0.125
@@ -115,7 +114,6 @@
     "spawnEvery": 1.5,
     "pauseBetween": 3,
     "fight1": {
-      "_guess": true,
       "waves": [
         8,
         12,
@@ -138,7 +136,6 @@
       "maxArchers": 3
     },
     "boss": {
-      "_guess": true,
       "waves": [
         6,
         10
