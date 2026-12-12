@@ -28,7 +28,7 @@ namespace Quest.Scenes;
 /// </summary>
 public partial class StoryScreen : Control
 {
-    private ProgressTrack _track;
+    private RunMap _map;
     private SceneStrip _strip;
     private ScrollContainer _scroll;
     private TextureRect _scene;
@@ -73,7 +73,7 @@ public partial class StoryScreen : Control
         // Framed backgrounds first, so the story column and the party panel draw on top of them.
         AddChild(Ui.Frame(new Rect2(2, 62, 334, 207)));
         AddChild(Ui.Frame(new Rect2(336, 14, 143, 255)));
-        _track = Place(new ProgressTrack(), new Rect2(4, 2, 472, 12));
+        _map = Place(new RunMap(), new Rect2(4, 2, 472, 12));
         _strip = Place(new SceneStrip { ClipContents = true }, new Rect2(4, 16, 328, 44));
         _party = Place(new PartyPanel(), new Rect2(338, 16, 140, 250));
         BuildStoryColumn();
@@ -163,12 +163,13 @@ public partial class StoryScreen : Control
         _text.Text = TextPlaceholders.FillWorld(node.Event.Text, Run.Data);
         _choices.ShowChoices(_visibleChoices);
         KeepChoicesInView();
-        _track.Show(Run.Nodes, Run.Position);
+        _map.Show(Run.Nodes, Run.Position, LeaderClass());
         _strip.ShowParty(Run.Data.Party, Run.Data.HostPlayerId, node.Event.Scenery);
-        _party.ShowRun(Run.Data, NextFightKind());
+        _party.ShowRun(Run.Data, new RunProgress(Run.Nodes, Run.Position));
     }
 
-    private string NextFightKind() => Run.Nodes.Skip(Run.Position).FirstOrDefault(n => n.IsFight)?.Kind;
+    /// <summary>The hero whose face walks the run map: your own, or the first in the party if you have none.</summary>
+    private string LeaderClass() => ClassOf(Session.LocalPlayerId) ?? Run.Data.Party.FirstOrDefault()?.ClassKey;
 
     /// <summary>Sends this player's vote to the host (in solo, the host is this machine).</summary>
     private void CastLocalVote(int choice)
@@ -210,7 +211,7 @@ public partial class StoryScreen : Control
         _choices.Visible = false;
         _outcome.Visible = true;
         _outcome.ShowResolution(resolution, Run.Data);
-        _party.ShowRun(Run.Data, NextFightKind());
+        _party.ShowRun(Run.Data, new RunProgress(Run.Nodes, Run.Position));
         _continue.Visible = Session.IsHost;
         // GrabFocus gives the button keyboard focus, so Enter presses it.
         if (_continue.Visible) _continue.GrabFocus();

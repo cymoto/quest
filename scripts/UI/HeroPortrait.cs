@@ -52,6 +52,15 @@ public static class HeroPortrait
         canvas.DrawRect(box.Grow(-0.5f), frame, false, 1);
     }
 
+    /// <summary>Just the face, stretched into `box` (a 12x12 box draws it at its real size), with a thin frame.</summary>
+    public static void DrawFace(CanvasItem canvas, string classKey, Rect2 box, Color frame)
+    {
+        canvas.DrawRect(box.Grow(1), Ui.Background);
+        var sheet = SpriteLibrary.Get(classKey);
+        if (sheet?.Sheet1x != null) canvas.DrawTextureRectRegion(sheet.Sheet1x, box, SourceRect(classKey));
+        canvas.DrawRect(box.Grow(0.5f), frame, false, 1);
+    }
+
     private static Rect2 SourceRect(string classKey)
     {
         var corner = HeadCorner.TryGetValue(classKey ?? "", out var c) ? c : new Vector2I(14, 6);

@@ -14,14 +14,14 @@ public static class StorySceneMotion
     private const string ShaderPath = "res://assets/shaders/story_scene_motion.gdshader";
 
     // How much fog drifts over a scene, by the event's mood, and stronger for a few pictures where fog is the point.
-    private static readonly Dictionary<string, float> FogByMood = new() { ["night"] = 0.12f, ["crypt"] = 0.1f };
+    private static readonly Dictionary<string, float> FogByMood = new() { ["night"] = 0.1f, ["crypt"] = 0.08f };
     private static readonly Dictionary<string, float> FogByPicture = new()
     {
         ["fog"] = 0.5f, ["frozen_lake"] = 0.3f, ["singing_graves"] = 0.3f, ["ghost_ship"] = 0.3f,
         ["gravedigger"] = 0.25f, ["cove"] = 0.2f, ["knight_grave"] = 0.2f,
     };
     private static readonly Dictionary<string, float> LightningByPicture = new() { ["storm"] = 4.5f };
-    private const float NightFogFallback = 0.12f;
+    private const float NightFogFallback = 0.08f;
 
     /// <summary>
     /// A ShaderMaterial is the shader plus its uniform values; setting it as a node's Material makes the node

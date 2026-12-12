@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using Quest.Campaign;
 using Quest.Core;
 using Quest.UI.Combat;
 
@@ -13,12 +14,13 @@ namespace Quest.UI.Story;
 /// </summary>
 public partial class PartyPanel : VBoxContainer
 {
-    public void ShowRun(RunData run, string nextFight)
+    public void ShowRun(RunData run, RunProgress progress)
     {
         foreach (var child in GetChildren()) child.QueueFree();
+        AddChild(Ui.Label($"Stop {progress.StopNumber} of {progress.TotalStops}", Ui.Small, Ui.Dim));
         AddChild(Ui.Label("Party", Ui.Normal, Ui.Accent));
         foreach (var member in run.Party) AddMember(member);
-        AddChild(Ui.Label(nextFight == null ? "No fights left" : $"Next fight: {FightName(nextFight)}", Ui.Normal, Ui.AccentBright));
+        AddChild(Ui.Label(NextFightLine(progress), Ui.Normal, Ui.AccentBright));
         foreach (var line in FightPreview(run)) AddChild(Wrapped(line, Ui.Text));
     }
 
@@ -27,6 +29,15 @@ public partial class PartyPanel : VBoxContainer
         AddChild(Ui.Label($"{member.DisplayName}  {member.Hp:0}/{member.MaxHp:0} HP", Ui.Small));
         AddChild(new HpBar { Share = member.HpShare, CustomMinimumSize = new Vector2(130, 3) });
         AddChild(Wrapped(ClassInfo.StatLine(member.Stats, member.BaseStats), Ui.Dim));
+    }
+
+    /// <summary>"Next fight: Fight 1, in 2 stops", or "No fights left".</summary>
+    private static string NextFightLine(RunProgress progress)
+    {
+        if (progress.NextFightKind == null) return "No fights left";
+        int away = progress.StopsToNextFight ?? 0;
+        string when = away == 0 ? "now" : away == 1 ? "next stop" : $"in {away} stops";
+        return $"Next fight: {FightName(progress.NextFightKind)}, {when}";
     }
 
     private static string FightName(string key) => Quest.UI.Combat.Hud.HudText.FightTitle(key);
