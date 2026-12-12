@@ -103,7 +103,7 @@ public partial class StoryScreen : Control
         // A C# event on our own class; += subscribes a method that runs when the list raises it.
         _choices.Chose += CastLocalVote;
         _outcome = new OutcomeView();
-        _continue = Ui.Button("Continue", Ui.Large);
+        _continue = Ui.Button("Continue");
         // Button.Pressed is a Godot *signal*: a named notification a node sends out. In C# signals look
         // like events, so += connects a handler to it.
         _continue.Pressed += Continue;

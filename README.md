@@ -110,6 +110,8 @@ data/                game data, loaded at runtime (edit these to tune the game)
 assets/sprites/      sprite sheets with a JSON file each (frames, animations, anchor points); side views plus
                      _down_sheet (front) and _up_sheet (back) views for facing up and down
 assets/story/scenes/ one small pixel art picture per story event, shown above the event's text
+assets/fonts/        the pixel font (Micro 5, SIL Open Font License; OFL.txt must ship with it)
+assets/shaders/      small shaders, such as the white hit flash
 scenes/              one .tscn per screen; each just attaches a script that builds the screen in code
 scripts/             all C# code (see below)
 tests/Quest.Tests/   rules tests (xUnit), compiled against the pure rules code in scripts/
@@ -163,6 +165,10 @@ The game is black and teal. Every UI colour is in the palette at the top of `scr
 `scripts/UI/QuestTheme.cs` builds one Godot Theme from it (buttons, labels, text boxes, panels, scroll bars,
 drop-down lists) that the `Look` autoload puts on the root window, so every screen picks it up. The combat HUD
 is drawn in code from the same palette. Change a colour in `Ui.cs` and both follow.
+
+Text uses the pixel font Micro 5 (`scripts/UI/PixelFont.cs`). It is only sharp at whole multiples of size 11,
+so `Ui.Small` and `Ui.Normal` are 11, `Ui.Large` is 22 and `Ui.Title` is 33. To swap fonts, change the file
+and `PixelFont.Size`.
 
 The combat HUD shows each hero's HP, shield, faith or cannon, status and whether skill and ult are ready (top);
 your hero, your three abilities with their keys, names, READY or seconds left (bottom); the fight, wave, next

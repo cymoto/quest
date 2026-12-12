@@ -72,10 +72,10 @@ public partial class ClassSelectScreen : Control
     private Control ButtonRow()
     {
         var row = new HBoxContainer();
-        _lock = Ui.Button("Lock in", Ui.Large);
+        _lock = Ui.Button("Lock in");
         _lock.Pressed += Lock;
         row.AddChild(_lock);
-        _start = Ui.Button("Start run", Ui.Large);
+        _start = Ui.Button("Start run");
         _start.Pressed += StartRun;
         row.AddChild(_start);
         _hint = Ui.Label("", Ui.Normal, Ui.Dim);

@@ -66,7 +66,7 @@ public partial class MainMenu : Control
 
     private void AddButton(string text, Action onPressed)
     {
-        var button = Ui.Button(text, Ui.Large);
+        var button = Ui.Button(text);
         // Pressed is a *signal*: Godot's name for an event a node sends out. In C# you connect to it with +=.
         button.Pressed += onPressed;
         _buttons.AddChild(button);
@@ -77,7 +77,7 @@ public partial class MainMenu : Control
     {
         // An HBoxContainer lays its children out left to right.
         var row = new HBoxContainer();
-        var join = Ui.Button("Join game", Ui.Large);
+        var join = Ui.Button("Join game");
         join.Pressed += () => JoinGame(_address.Text.Trim());
         row.AddChild(join);
         _address = new LineEdit { Text = DefaultAddress, CustomMinimumSize = new Vector2(90, 0) };

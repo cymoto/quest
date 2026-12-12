@@ -10,10 +10,12 @@ namespace Quest.UI;
 /// </summary>
 public static class Ui
 {
-    public const int Small = 6;
-    public const int Normal = 8;
-    public const int Large = 12;
-    public const int Title = 20;
+    // Text sizes are whole multiples of the pixel font's size so its squares stay sharp (see PixelFont).
+    // Small and Normal are the same size on screen; Small is kept as a name for dense HUD text.
+    public const int Small = PixelFont.Size;
+    public const int Normal = PixelFont.Size;
+    public const int Large = PixelFont.Size * 2;
+    public const int Title = PixelFont.Size * 3;
 
     // ---- the palette: black and teal ----
     // Every colour the UI uses lives here. QuestTheme turns these into the Godot Theme used by buttons, labels
@@ -31,9 +33,9 @@ public static class Ui
     public static readonly Color Bad = new(0.95f, 0.35f, 0.35f);
     public static readonly Color Shield = new(0.55f, 0.8f, 1f);
 
-    // A *theme* is Godot's styling system for UI (fonts, colours, box styles). ThemeDB.FallbackFont is the
-    // default font used when no theme sets one.
-    public static Font Font => ThemeDB.FallbackFont;
+    // A *theme* is Godot's styling system for UI (fonts, colours, box styles). QuestTheme makes this pixel
+    // font the theme's default, and custom-drawn text (DrawText below) uses it directly.
+    public static Font Font => PixelFont.Font;
 
     public static Label Label(string text, int size = Normal, Color? color = null)
     {

@@ -68,7 +68,7 @@ public partial class RunEndScreen : Control
     private void AddBackButton()
     {
         bool host = GameSession.Instance.IsHost;
-        var back = Ui.Button(host ? "Back to lobby" : "Leave", Ui.Large);
+        var back = Ui.Button(host ? "Back to lobby" : "Leave");
         back.Position = new Vector2(12, 244);
         back.Pressed += host ? BackToLobby : () => GameSession.Instance.BackToMenu("");
         AddChild(back);

@@ -81,10 +81,10 @@ public partial class LobbyScreen : Control
     private Control Buttons()
     {
         var row = new HBoxContainer();
-        _start = Ui.Button("Choose classes", Ui.Large);
+        _start = Ui.Button("Choose classes");
         _start.Pressed += () => Session.OpenForEveryone(Screens.ClassSelect);
         row.AddChild(_start);
-        var back = Ui.Button(Session.IsOnline ? "Leave" : "Back", Ui.Large);
+        var back = Ui.Button(Session.IsOnline ? "Leave" : "Back");
         back.Pressed += Leave;
         row.AddChild(back);
         return row;

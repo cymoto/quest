@@ -15,7 +15,7 @@ public static class QuestTheme
 {
     public static Theme Build()
     {
-        var theme = new Theme { DefaultFontSize = Ui.Normal };
+        var theme = new Theme { DefaultFont = PixelFont.Font, DefaultFontSize = Ui.Normal };
         StyleButtons(theme);
         StyleLabels(theme);
         StyleTextBoxes(theme);
@@ -61,7 +61,12 @@ public static class QuestTheme
         theme.SetColor("font_disabled_color", "Button", Ui.Dim);
     }
 
-    private static void StyleLabels(Theme theme) => theme.SetColor("font_color", "Label", Ui.Text);
+    /// <summary>Label text colour, and 1 px between wrapped lines (Godot's default 3 is roomy for a 5 px font).</summary>
+    private static void StyleLabels(Theme theme)
+    {
+        theme.SetColor("font_color", "Label", Ui.Text);
+        theme.SetConstant("line_spacing", "Label", 1);
+    }
 
     private static void StyleTextBoxes(Theme theme)
     {
