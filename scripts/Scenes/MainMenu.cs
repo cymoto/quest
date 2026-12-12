@@ -36,12 +36,16 @@ public partial class MainMenu : Control
         // Anchors pin a Control's edges to its parent; FullRect makes this screen fill the whole window.
         SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(Ui.Backdrop());
-        var title = Ui.Label("Quest", Ui.Title * 2, Ui.Gold);
+        var title = Ui.Label("Quest", Ui.Title * 2, Ui.Accent);
         title.Position = new Vector2(30, 24);
         AddChild(title);
         // A VBoxContainer stacks its children vertically, so buttons need no positions of their own.
-        _buttons = new VBoxContainer { Position = new Vector2(30, 80), CustomMinimumSize = new Vector2(160, 0) };
-        AddChild(_buttons);
+        _buttons = new VBoxContainer { CustomMinimumSize = new Vector2(160, 0) };
+        // A PanelContainer draws the theme's panel box (black with a teal border) and sizes itself to fit
+        // its one child, here the column of buttons.
+        var frame = new PanelContainer { Position = new Vector2(26, 76) };
+        AddChild(frame);
+        frame.AddChild(_buttons);
         AddButtons();
         AddMessage();
         // Keyboard focus on the first button, so arrow keys and Enter work without a mouse.

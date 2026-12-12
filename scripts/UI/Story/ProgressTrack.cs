@@ -31,7 +31,7 @@ public partial class ProgressTrack : Control
 
     private void DrawNode(CampaignNode node, Vector2 at, int index)
     {
-        var colour = index < _position ? Ui.Dim : index == _position ? Ui.Gold : Ui.Text;
+        var colour = index < _position ? Ui.Dim : index == _position ? Ui.AccentBright : Ui.Text;
         float size = index == _position ? 5 : 3.5f;
         if (node.IsStory) DrawCircle(at, size, colour);
         else DrawRect(new Rect2(at - Vector2.One * size, Vector2.One * size * 2), node.IsBoss ? Ui.Bad : colour);

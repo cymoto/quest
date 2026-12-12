@@ -98,9 +98,9 @@ public partial class EnemyView : UnitView
         float top = -34 * (float)_state.DrawScale;
         if (_state.IsBoss && !string.IsNullOrEmpty(_state.Name))
             Ui.DrawTextCentred(this, new Vector2(0, top - 3), _state.Name, Ui.Small, Ui.Gold);
-        if (_state.Hp < _state.MaxHp || _state.IsBoss)
-            Bars.Draw(this, new Vector2(-BarWidth / 2, top), BarWidth, 2, _state.Hp / _state.MaxHp, Ui.Bad);
+        // Every enemy always shows its HP bar (red), with its shield bar (blue) just above while it has one.
+        Bars.Draw(this, new Vector2(-BarWidth / 2, top), BarWidth, 2, _state.Hp / _state.MaxHp, Ui.Bad);
         if (_state.Shield > 0)
-            Bars.Draw(this, new Vector2(-BarWidth / 2, top - 3), BarWidth, 2, _state.Shield / _state.MaxShield, Ui.Shield);
+            Bars.Draw(this, new Vector2(-BarWidth / 2, top - 4), BarWidth, 2, _state.Shield / _state.MaxShield, Ui.Shield);
     }
 }

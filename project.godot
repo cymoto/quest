@@ -18,11 +18,13 @@ run/main_scene="res://scenes/MainMenu.tscn"
 [autoload]
 
 Settings="*res://scripts/Autoload/Settings.cs"
+Look="*res://scripts/Autoload/Look.cs"
 Tuning="*res://scripts/Autoload/Tuning.cs"
 NetSession="*res://scripts/Autoload/NetSession.cs"
 GameSession="*res://scripts/Autoload/GameSession.cs"
 RunState="*res://scripts/Autoload/RunState.cs"
 SmokeRun="*res://scripts/Autoload/SmokeRun.cs"
+Screenshot="*res://scripts/Autoload/Screenshot.cs"
 
 [display]
 

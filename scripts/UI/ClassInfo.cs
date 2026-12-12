@@ -42,6 +42,10 @@ public static class ClassInfo
 
     public static IReadOnlyList<string> AbilityLines(string classKey) => Abilities[classKey];
 
+    /// <summary>The short name of an ability (slot 0 basic, 1 skill, 2 ult): the text before the colon.</summary>
+    public static string AbilityName(string classKey, int slot) =>
+        Abilities.TryGetValue(classKey, out var lines) && slot < lines.Length ? lines[slot].Split(':')[0] : "";
+
     /// <summary>A tint per class for small markers such as vote portraits.</summary>
     public static Color Colour(string classKey) => classKey switch
     {

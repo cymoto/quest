@@ -30,7 +30,7 @@ public partial class ClassSelectScreen : Control
         AddChild(Ui.Backdrop());
         var column = new VBoxContainer { Position = new Vector2(8, 4) };
         AddChild(column);
-        column.AddChild(Ui.Label("Choose your hero", Ui.Large, Ui.Gold));
+        column.AddChild(Ui.Label("Choose your hero", Ui.Large, Ui.Accent));
         column.AddChild(CardRow());
         column.AddChild(ButtonRow());
         // Redraw whenever the host shares a new lobby (someone picked or locked).

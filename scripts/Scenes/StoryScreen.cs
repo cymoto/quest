@@ -29,6 +29,7 @@ public partial class StoryScreen : Control
 {
     private ProgressTrack _track;
     private SceneStrip _strip;
+    private ScrollContainer _scroll;
     private TextureRect _scene;
     private Label _title;
     private Label _text;
@@ -68,8 +69,11 @@ public partial class StoryScreen : Control
 
     private void BuildLayout()
     {
+        // Framed backgrounds first, so the story column and the party panel draw on top of them.
+        AddChild(Ui.Frame(new Rect2(2, 62, 334, 207)));
+        AddChild(Ui.Frame(new Rect2(336, 14, 143, 255)));
         _track = Place(new ProgressTrack(), new Rect2(4, 2, 472, 12));
-        _strip = Place(new SceneStrip { ClipContents = true }, new Rect2(4, 16, 328, 62));
+        _strip = Place(new SceneStrip { ClipContents = true }, new Rect2(4, 16, 328, 44));
         _party = Place(new PartyPanel(), new Rect2(338, 16, 140, 250));
         BuildStoryColumn();
     }
@@ -86,11 +90,11 @@ public partial class StoryScreen : Control
     /// <summary>The text and choices sit in a ScrollContainer, so long outcomes can scroll.</summary>
     private void BuildStoryColumn()
     {
-        var scroll = Place(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }, new Rect2(6, 82, 328, 186));
+        _scroll = Place(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }, new Rect2(6, 64, 328, 204));
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(320, 0) };
-        scroll.AddChild(column);
+        _scroll.AddChild(column);
         _scene = SceneImage();
-        _title = Ui.Label("", Ui.Large, Ui.Gold);
+        _title = Ui.Label("", Ui.Large, Ui.AccentBright);
         _text = Ui.Label("", Ui.Normal);
         _text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _text.CustomMinimumSize = new Vector2(316, 0);
@@ -134,6 +138,16 @@ public partial class StoryScreen : Control
         _scene.Visible = found;
     }
 
+    /// <summary>
+    /// When a long event pushes the choices below the bottom, scrolls just enough to show them. It waits a frame
+    /// (CallDeferred) because the containers only work out their new sizes after this frame's changes.
+    /// </summary>
+    private void KeepChoicesInView()
+    {
+        _scroll.ScrollVertical = 0;
+        Callable.From(() => _scroll.EnsureControlVisible(_choices)).CallDeferred();
+    }
+
     // ---- one event ----
 
     private void ShowEvent()
@@ -144,6 +158,7 @@ public partial class StoryScreen : Control
         _title.Text = node.Event.Title;
         _text.Text = TextPlaceholders.FillWorld(node.Event.Text, Run.Data);
         _choices.ShowChoices(_visibleChoices);
+        KeepChoicesInView();
         _track.Show(Run.Nodes, Run.Position);
         _strip.ShowParty(Run.Data.Party, Run.Data.HostPlayerId, node.Event.Mood);
         _party.ShowRun(Run.Data, NextFightKind());

@@ -46,13 +46,10 @@ public partial class OutcomeView : VBoxContainer
     private static PanelContainer Chip(string text)
     {
         var panel = new PanelContainer();
-        // A StyleBoxFlat is a simple box style (background colour, rounded corners, padding) for a panel.
-        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.25f, 0.22f, 0.12f), ContentMarginLeft = 3, ContentMarginRight = 3,
-            CornerRadiusTopLeft = 2, CornerRadiusTopRight = 2, CornerRadiusBottomLeft = 2, CornerRadiusBottomRight = 2,
-        });
-        panel.AddChild(Ui.Label(text, Ui.Small, Ui.Gold));
+        // A StyleBox is the box drawn behind a panel. This override swaps the theme's panel box for a smaller,
+        // lighter one on this chip only; QuestTheme.Box keeps it in the shared black and teal style.
+        panel.AddThemeStyleboxOverride("panel", QuestTheme.Box(Ui.PanelLight, Ui.AccentDim, padX: 3, padY: 0));
+        panel.AddChild(Ui.Label(text, Ui.Small, Ui.AccentBright));
         return panel;
     }
 }

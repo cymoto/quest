@@ -7,6 +7,7 @@ using Quest.Combat.Net;
 using Quest.Core;
 using Quest.UI;
 using Quest.UI.Combat;
+using Quest.UI.Combat.Hud;
 
 namespace Quest.Scenes;
 
@@ -86,6 +87,7 @@ public partial class CombatScreen : Node2D
         var local = setup.Heroes.FirstOrDefault(h => h.PlayerId == Net.MyId)
                     ?? setup.Heroes.FirstOrDefault(h => h.PlayerControlled) ?? setup.Heroes.First();
         var session = new LocalCombatSession(sim, local.PlayerId);
+        _hud.FightTitle = HudText.FightTitle(setup.FightKey);
         UseSession(Net.IsOnline ? Share(session) : session);
         _debug = new DebugFightTools(this, session);
     }

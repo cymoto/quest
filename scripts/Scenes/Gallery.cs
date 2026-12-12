@@ -58,7 +58,7 @@ public partial class Gallery : Node2D
 
     private void AddHeader()
     {
-        AddLabel("Sprite gallery (M1)", new Vector2(8, 4), Ui.Large, Ui.Gold);
+        AddLabel("Sprite gallery (M1)", new Vector2(8, 4), Ui.Large, Ui.Accent);
         if (Tuning.Data == null)
             AddLabel("tuning.json FAILED to load (see the Output panel)", new Vector2(8, 22), Ui.Small, Ui.Bad);
         else

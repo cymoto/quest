@@ -32,7 +32,7 @@ public partial class LobbyScreen : Control
         AddChild(Ui.Backdrop());
         var column = new VBoxContainer { Position = new Vector2(24, 16), CustomMinimumSize = new Vector2(300, 0) };
         AddChild(column);
-        column.AddChild(Ui.Label(Session.IsOnline ? "Lobby" : "Solo run", Ui.Title, Ui.Gold));
+        column.AddChild(Ui.Label(Session.IsOnline ? "Lobby" : "Solo run", Ui.Title, Ui.Accent));
         _playerList = new VBoxContainer();
         column.AddChild(_playerList);
         column.AddChild(HostOptions());

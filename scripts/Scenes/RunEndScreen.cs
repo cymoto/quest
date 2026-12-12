@@ -45,7 +45,7 @@ public partial class RunEndScreen : Control
 
     private static void AddHeroTotals(VBoxContainer column)
     {
-        column.AddChild(Ui.Label("Heroes", Ui.Large, Ui.Gold));
+        column.AddChild(Ui.Label("Heroes", Ui.Large, Ui.Accent));
         foreach (var member in Run.Data.Party) column.AddChild(Ui.Label(HeroTotals(member), Ui.Small));
     }
 
@@ -59,7 +59,7 @@ public partial class RunEndScreen : Control
 
     private static void AddVoteLog(VBoxContainer column)
     {
-        column.AddChild(Ui.Label("Votes", Ui.Large, Ui.Gold));
+        column.AddChild(Ui.Label("Votes", Ui.Large, Ui.Accent));
         foreach (var entry in Run.VoteLog) column.AddChild(Wrapped(entry.ToString(), Ui.Small, Ui.Text));
         if (Run.VoteLog.Count == 0) column.AddChild(Ui.Label("No votes were cast.", Ui.Small, Ui.Dim));
     }

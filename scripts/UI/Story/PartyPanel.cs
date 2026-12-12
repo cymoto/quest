@@ -16,9 +16,9 @@ public partial class PartyPanel : VBoxContainer
     public void ShowRun(RunData run, string nextFight)
     {
         foreach (var child in GetChildren()) child.QueueFree();
-        AddChild(Ui.Label("Party", Ui.Normal, Ui.Gold));
+        AddChild(Ui.Label("Party", Ui.Normal, Ui.Accent));
         foreach (var member in run.Party) AddMember(member);
-        AddChild(Ui.Label(nextFight == null ? "No fights left" : $"Next fight: {FightName(nextFight)}", Ui.Normal, Ui.Gold));
+        AddChild(Ui.Label(nextFight == null ? "No fights left" : $"Next fight: {FightName(nextFight)}", Ui.Normal, Ui.AccentBright));
         foreach (var line in FightPreview(run)) AddChild(Wrapped(line, Ui.Text));
     }
 
@@ -29,7 +29,7 @@ public partial class PartyPanel : VBoxContainer
         AddChild(Wrapped(ClassInfo.StatLine(member.Stats, member.BaseStats), Ui.Dim));
     }
 
-    private static string FightName(string key) => key switch { "boss" => "the boss", "fight1" => "fight 1", "fight2" => "fight 2", _ => key };
+    private static string FightName(string key) => Quest.UI.Combat.Hud.HudText.FightTitle(key);
 
     private static System.Collections.Generic.IEnumerable<string> FightPreview(RunData run)
     {

@@ -12,9 +12,6 @@ namespace Quest.UI;
 /// </summary>
 public partial class ClassCard : PanelContainer
 {
-    private static readonly Color Mine = new(0.25f, 0.3f, 0.18f);
-    private static readonly Color Free = new(0.14f, 0.14f, 0.2f);
-    private static readonly Color Taken = new(0.08f, 0.08f, 0.1f);
 
     private Label _status;
     private StyleBoxFlat _style;
@@ -31,11 +28,12 @@ public partial class ClassCard : PanelContainer
 
     private void Build()
     {
-        _style = new StyleBoxFlat { BgColor = Free, ContentMarginLeft = 4, ContentMarginRight = 4, ContentMarginTop = 4 };
+        // Its own copy of the shared box style, so this card's border can light up when it is picked.
+        _style = QuestTheme.Box(Ui.Panel, Ui.AccentDim, padX: 4, padY: 4);
         AddThemeStyleboxOverride("panel", _style);
         var box = new VBoxContainer();
         AddChild(box);
-        box.AddChild(Ui.Label(HeroClasses.DisplayName(ClassKey), Ui.Large, Ui.Gold));
+        box.AddChild(Ui.Label(HeroClasses.DisplayName(ClassKey), Ui.Large, Ui.Accent));
         box.AddChild(SpriteBox());
         box.AddChild(Ui.Label(StatText(), Ui.Small, Ui.Dim));
         foreach (var line in ClassInfo.AbilityLines(ClassKey)) box.AddChild(Wrapped(line));
@@ -82,7 +80,10 @@ public partial class ClassCard : PanelContainer
     public void ShowHolder(LobbyPlayer holder, int localPlayerId)
     {
         bool mine = holder?.PlayerId == localPlayerId;
-        _style.BgColor = holder == null ? Free : mine ? Mine : Taken;
+        _style.BgColor = mine ? Ui.PanelLight : holder == null ? Ui.Panel : Ui.Background;
+        _style.BorderColor = mine ? Ui.AccentBright : Ui.AccentDim;
+        int border = mine ? 2 : 1;
+        _style.BorderWidthLeft = _style.BorderWidthTop = _style.BorderWidthRight = _style.BorderWidthBottom = border;
         // Modulate tints this node and all its children (here: greys out a taken card).
         Modulate = holder != null && !mine ? new Color(0.55f, 0.55f, 0.55f) : Colors.White;
         _status.Text = holder == null ? "Free: click to pick" : $"{holder.Name}{(holder.Locked ? " (locked)" : "")}";

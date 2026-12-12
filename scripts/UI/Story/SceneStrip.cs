@@ -20,7 +20,7 @@ public partial class SceneStrip : Control
         ["forest"] = (new Color(0.2f, 0.4f, 0.25f), new Color(0.15f, 0.28f, 0.12f)),
         ["crypt"] = (new Color(0.2f, 0.15f, 0.25f), new Color(0.18f, 0.16f, 0.2f)),
     };
-    private const float GroundY = 48;
+    private const float GroundY = 36;
     private const float HeroSpacing = 34;
 
     private string _mood = "day";

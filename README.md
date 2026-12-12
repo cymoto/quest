@@ -87,6 +87,8 @@ dotnet test tests/Quest.Tests     # runs the rules tests (no Godot needed)
 To check every screen connects, run a whole solo run by itself with no window:
 `godot --headless --path . -- --smoke-run` (prints `SMOKE OK` at the Run End screen; see `SmokeRun.cs`).
 `-- --fight mixedTest` (or any fight in tuning.json) jumps straight into a quick fight.
+`-- --screenshot shot.png --screenshot-after 5` saves what's on screen after 5 seconds and quits (needs a window,
+not `--headless`); combine it with `--fight` or a scene path to check the look.
 The same driver can test local-network play: `-- --smoke-host 2` in one terminal and `-- --smoke-join` in another.
 
 ### Controls
@@ -131,9 +133,9 @@ Godot code:
 
 | Folder | What's in it |
 |---|---|
-| `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Tuning` (loads tuning.json), `GameSession` (the lobby and who you are), `RunState` (loads the story, runs the campaign and votes, switches screens), `NetSession` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetMessages`, `SmokeRun` (the self-playing check) |
+| `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Look` (puts the shared theme on the root window), `Tuning` (loads tuning.json), `GameSession` (the lobby and who you are), `RunState` (loads the story, runs the campaign and votes, switches screens), `NetSession` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetMessages`, `SmokeRun` (the self-playing check), `Screenshot` (`--screenshot`) |
 | `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `RunEndScreen`, `Gallery` |
-| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui`, `ClassInfo`, `ClassCard`), `Story/` (progress track, scene strip, choices, outcomes, party panel) and `Combat/` views: grid, heroes, enemies, shots, HUD, prompts |
+| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `ClassInfo`, `ClassCard`), `Story/` (progress track, scene strip, choices, outcomes, party panel) and `Combat/` views: grid, heroes, enemies, shots, prompts, and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: party frames, player panel, ability bar, fight info) |
 
 New to Godot? The Godot scripts are commented for programmers new to game development: start with
 `scripts/Scenes/MainMenu.cs` (nodes, scenes, signals, `_Ready`), `scripts/Autoload/Tuning.cs` (autoloads),
@@ -148,6 +150,17 @@ How a fight runs: `CombatScreen` creates a `CombatSim` inside a `LocalCombatSess
 player's keys as `CombatCommand`s, steps the simulation, and hands the resulting `CombatSnapshot` and
 `CombatEvent`s to `CombatPresenter`, which moves the sprites and shows damage numbers. The views never read
 the simulation directly, so an online client can draw the same screen from snapshots sent by the host.
+
+## Changing the look
+
+The game is black and teal. Every UI colour is in the palette at the top of `scripts/UI/Ui.cs`, and
+`scripts/UI/QuestTheme.cs` builds one Godot Theme from it (buttons, labels, text boxes, panels, scroll bars,
+drop-down lists) that the `Look` autoload puts on the root window, so every screen picks it up. The combat HUD
+is drawn in code from the same palette. Change a colour in `Ui.cs` and both follow.
+
+The combat HUD shows each hero's HP, shield, faith or cannon, status and whether skill and ult are ready (top);
+your hero, your three abilities with their keys, names, READY or seconds left (bottom); the fight, wave, next
+wave, enemies left and the boss's HP (bottom right); and a controls hint that follows key remapping.
 
 ## Editing data
 
@@ -178,7 +191,9 @@ the simulation directly, so an online client can draw the same screen from snaps
 Built so far: project setup and sprite import (M1), the rules core with tests (M2), grid combat with skeletons
 and waves (M3), every hero ability (M4), every enemy including the boss and placeholders (M5), story mode and
 the full solo campaign (M6), and the Paladin rework with the four new enemies and the mixed test fight (M6.5).
-The Cleric was reworked to her charged holy arrow and faith heal.
+The Cleric was reworked to her charged holy arrow and faith heal. After the first playtest: shots always hit the
+first enemy they reach, the spearman's reach is 1, melee enemies chase the nearest hero, story runs pick one
+event from each twin pair (49 events), and the UI has the black and teal theme with a fuller combat HUD.
 
 **Deferred:** online co-op. M7 (local network) and M8 (Steam) are on hold while the offline game is finished;
 the M7 groundwork (Host game / Join game, the smoke runs) is in and working but not yet playtested with four

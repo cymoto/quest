@@ -15,12 +15,19 @@ public static class Ui
     public const int Large = 12;
     public const int Title = 20;
 
-    public static readonly Color Background = new(0.07f, 0.07f, 0.1f);
-    public static readonly Color Panel = new(0.12f, 0.12f, 0.17f);
-    public static readonly Color Text = new(0.92f, 0.92f, 0.95f);
-    public static readonly Color Dim = new(0.6f, 0.6f, 0.68f);
+    // ---- the palette: black and teal ----
+    // Every colour the UI uses lives here. QuestTheme turns these into the Godot Theme used by buttons, labels
+    // and text boxes, and the custom-drawn HUD reads them directly, so changing one line here restyles both.
+    public static readonly Color Background = new(0.02f, 0.035f, 0.04f);
+    public static readonly Color Panel = new(0.04f, 0.075f, 0.08f);
+    public static readonly Color PanelLight = new(0.07f, 0.13f, 0.135f);
+    public static readonly Color Accent = new(0.16f, 0.82f, 0.74f);
+    public static readonly Color AccentDim = new(0.09f, 0.4f, 0.38f);
+    public static readonly Color AccentBright = new(0.6f, 1f, 0.94f);
+    public static readonly Color Text = new(0.86f, 0.95f, 0.94f);
+    public static readonly Color Dim = new(0.47f, 0.6f, 0.6f);
     public static readonly Color Gold = new(1f, 0.82f, 0.3f);
-    public static readonly Color Good = new(0.45f, 0.9f, 0.45f);
+    public static readonly Color Good = new(0.4f, 0.88f, 0.5f);
     public static readonly Color Bad = new(0.95f, 0.35f, 0.35f);
     public static readonly Color Shield = new(0.55f, 0.8f, 1f);
 
@@ -45,6 +52,17 @@ public static class Ui
         return b;
     }
 
+    /// <summary>
+    /// A themed Panel placed at a fixed rectangle, used as a framed background behind a group of controls.
+    /// Add it before the controls so they draw on top of it (later children draw over earlier ones).
+    /// </summary>
+    public static Panel Frame(Rect2 rect) => new()
+    {
+        Position = rect.Position,
+        Size = rect.Size,
+        MouseFilter = Control.MouseFilterEnum.Ignore,
+    };
+
     public static ColorRect Backdrop(Color? c = null) => new()
     {
         Color = c ?? Background,
@@ -52,6 +70,28 @@ public static class Ui
         // Ignore: clicks pass through this rectangle to the buttons under it instead of being swallowed.
         MouseFilter = Control.MouseFilterEnum.Ignore,
     };
+
+    /// <summary>
+    /// A dark box with a one-pixel border, the look of every HUD panel. Called from a node's _Draw.
+    /// Rectangles are snapped to whole pixels so the border stays one crisp game pixel wide.
+    /// </summary>
+    public static void DrawPanel(CanvasItem ci, Rect2 rect, Color? border = null, float fillAlpha = 0.92f)
+    {
+        var box = new Rect2(rect.Position.Floor(), rect.Size.Floor());
+        ci.DrawRect(box, new Color(Panel, fillAlpha));
+        ci.DrawRect(box.Grow(-0.5f), border ?? AccentDim, false, 1);
+    }
+
+    /// <summary>
+    /// The first key bound to an input action, as short text ("J", "Space"), for control hints. Reading it
+    /// from the InputMap means the hints follow any remapping.
+    /// </summary>
+    public static string KeyName(string action)
+    {
+        foreach (var ev in InputMap.ActionGetEvents(action))
+            if (ev is InputEventKey key) return OS.GetKeycodeString(key.PhysicalKeycode != Godot.Key.None ? key.PhysicalKeycode : key.Keycode);
+        return "?";
+    }
 
     public static float TextWidth(string text, int size) =>
         Font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
