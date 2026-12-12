@@ -1,0 +1,75 @@
+using System.Linq;
+using Quest.Data;
+using Quest.Story;
+using Xunit;
+
+namespace Quest.Tests;
+
+public class EventLoaderTests
+{
+    [Fact]
+    public void Starter_events_load_all_nineteen_with_no_problems()
+    {
+        var library = TestData.Story();
+        Assert.Empty(library.Problems.All);
+        Assert.Equal(19, library.Events.Count);
+    }
+
+    [Fact]
+    public void Starter_word_lists_and_enemies_load()
+    {
+        var library = TestData.Story();
+        Assert.Equal(7, library.Places.Count);
+        Assert.Equal(6, library.Villains.Count);
+        Assert.Equal(4, library.Quests.Count);
+        Assert.Contains("bone_hound", library.Enemies.Keys);
+    }
+
+    private const string BrokenFile = """
+    {
+      "events": [
+        { "id": "good", "title": "Fine", "text": "All is well.",
+          "choices": [ { "label": "Go on", "chosen": [ "You go on." ] } ] },
+        { "id": "broken", "title": "Bad", "text": "Oops.",
+          "choices": [ { "label": "Try", "chosen": [ { "explode": 5 } ] } ] },
+        { "id": "too_many", "title": "Many", "text": "Pick.",
+          "choices": [ {"label":"a"}, {"label":"b"}, {"label":"c"}, {"label":"d"}, {"label":"e"} ] },
+        { "id": "no_label", "title": "Hm", "text": "Hm.", "choices": [ { "chosen": [] } ] }
+      ]
+    }
+    """;
+
+    [Fact]
+    public void A_broken_event_is_reported_by_id_and_skipped()
+    {
+        var library = new StoryLibrary();
+        new EventLoader(StoryRules.CreateDefault(), library).LoadFile(BrokenFile, "broken.json");
+
+        Assert.Equal(new[] { "good" }, library.Events.Select(e => e.Id));
+        Assert.Contains(library.Problems.Errors, p => p.EventId == "broken" && p.Message.Contains("unknown effect"));
+        Assert.Contains(library.Problems.Errors, p => p.EventId == "too_many" && p.Message.Contains("5 choices"));
+        Assert.Contains(library.Problems.Errors, p => p.EventId == "no_label" && p.Message.Contains("label"));
+    }
+
+    [Fact]
+    public void Invalid_json_is_reported_not_thrown()
+    {
+        var library = new StoryLibrary();
+        new EventLoader(StoryRules.CreateDefault(), library).LoadFile("{ not json", "bad.json");
+        Assert.Single(library.Problems.Errors);
+        Assert.Empty(library.Events);
+    }
+
+    [Fact]
+    public void An_unknown_enemy_name_loads_with_a_warning()
+    {
+        const string file = """
+        [ { "id": "wyrm", "title": "Wyrm", "text": "A wyrm.",
+            "choices": [ { "label": "Fight", "chosen": [ { "spawn": "wyrm", "count": 1 } ] } ] } ]
+        """;
+        var library = new StoryLibrary();
+        new EventLoader(StoryRules.CreateDefault(), library).LoadFile(file, "wyrm.json");
+        Assert.Single(library.Events);
+        Assert.Contains(library.Problems.Warnings, p => p.EventId == "wyrm" && p.Message.Contains("wyrm"));
+    }
+}

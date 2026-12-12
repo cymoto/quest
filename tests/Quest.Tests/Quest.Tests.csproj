@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rules tests. Compiles the pure rules code (no Godot types) straight from scripts/ and runs with `dotnet test`. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Quest.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../scripts/Core/**/*.cs" Link="Rules/Core/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../scripts/Data/**/*.cs" Link="Rules/Data/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../scripts/Story/**/*.cs" Link="Rules/Story/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../scripts/Campaign/**/*.cs" Link="Rules/Campaign/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../scripts/Combat/**/*.cs" Link="Rules/Combat/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>

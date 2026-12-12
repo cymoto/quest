@@ -1,0 +1,27 @@
+using System.Collections.Generic;
+using System.Text.Json.Nodes;
+
+namespace Quest.Story;
+
+/// <summary>One story event as loaded from JSON (format in data/story/EVENT_FORMAT.md).</summary>
+public sealed class StoryEvent
+{
+    public string Id;
+    public string Title;
+    public string Text;
+    public string Mood;
+    /// <summary>Condition the party must meet for the event to appear in a run, or null.</summary>
+    public JsonNode Requires;
+    public List<StoryChoice> Choices = new();
+}
+
+/// <summary>One choice of an event. Effect lists stay as JSON so new effect kinds need no new model.</summary>
+public sealed class StoryChoice
+{
+    public string Label;
+    public List<string> Tags = new();
+    /// <summary>Condition for the choice to be shown, or null.</summary>
+    public JsonNode Requires;
+    public JsonArray Chosen = new();
+    public JsonArray Outvoted = new();
+}
