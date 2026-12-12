@@ -76,7 +76,8 @@ public static class SheetLoader
     {
         sf.AddAnimation(name);
         sf.SetAnimationSpeed(name, 1000);
-        sf.SetAnimationLoop(name, anim["loop"]?.GetValue<bool>() ?? false);
+        bool loops = anim["loop"]?.GetValue<bool>() ?? false;
+        sf.SetAnimationLoopMode(name, loops ? SpriteFrames.LoopMode.Linear : SpriteFrames.LoopMode.None);
         var indices = anim["frames"]!.AsArray();
         for (int i = 0; i < indices.Count; i++)
             sf.AddFrame(name, frames[indices[i]!.GetValue<int>()], FrameMs(anim["ms_per_frame"], i));

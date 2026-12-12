@@ -4,11 +4,11 @@ namespace Quest.Combat;
 public enum CombatEventKind
 {
     HeroMoved, HeroAbility, HeroDamaged, HeroHealed, HeroDown, HeroRevived, HeroShielded,
-    EnemySpawned, EnemyMoved, EnemyTurned, EnemyWindup, EnemyStruck, EnemyDamaged, EnemyShieldBroken, EnemyDied,
+    EnemySpawned, EnemyMoved, EnemyTurned, EnemyStruck, EnemyDamaged, EnemyShieldBroken, EnemyDied,
     EnemyAiming, EnemyShot, EnemyCast, EnemyCarried,
     ProjectileSpawned, ProjectileHit, ProjectileEnded, ProjectileStuck,
     FireStarted, FireEnded, ChargeStarted, ChargeReleased, FaithChanged, ReloadStarted, ReloadDone,
-    HolyLance, HolyWaveStarted, PromptStarted, PromptProgress, PromptPassed, PromptFailed, ParryCountered,
+    HolyLance, HolyWaveStarted, PromptStarted, PromptProgress, PromptPassed, PromptFailed,
     WaveStarted, FightWon, FightLost,
 }
 

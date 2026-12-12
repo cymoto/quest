@@ -3,7 +3,7 @@ using Quest.Combat.Units;
 namespace Quest.Combat.Enemies;
 
 /// <summary>
-/// Shield spearman: the shared melee step with a 2-square reach. His big shield soaks all damage first,
+/// Shield spearman: the shared melee step, with its reach from tuning (`enemies.spearman.reach`). His big shield soaks all damage first,
 /// from any side; when it breaks he swaps to the broken sheet.
 /// </summary>
 public sealed class SpearmanType : MeleeType
