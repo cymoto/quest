@@ -111,6 +111,7 @@ data/                game data, loaded at runtime (edit these to tune the game)
 assets/sprites/      sprite sheets with a JSON file each (frames, animations, anchor points); side views plus
                      _down_sheet (front) and _up_sheet (back) views for facing up and down
 assets/story/scenes/ one small pixel art picture per story event, shown above the event's text, drawn at the event's time of day
+assets/story/road/   the road the party walks along on the story screen, a back and a front layer per mood and time of day
 assets/fight/backgrounds/ the ground under each fight, one picture per mood and time of day (e.g. forest_night.png)
 assets/fonts/        the pixel font (Micro 5, SIL Open Font License; OFL.txt must ship with it)
 assets/shaders/      small shaders, such as the white hit flash

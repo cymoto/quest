@@ -5,38 +5,46 @@ using Quest.Core;
 namespace Quest.UI.Story;
 
 /// <summary>
-/// The scene strip: the party walking a side-scrolling road over a placeholder background for the event's mood,
-/// a small crown on the host's hero, and each player's vote bubble above their hero.
-/// The heroes are AnimatedSprite2D child nodes; the sky, road, crown and bubbles are drawn in _Draw.
+/// The scene strip: the party walking a side-scrolling road for the event's mood and time of day, a small
+/// crown on the host's hero, and each player's vote bubble above their hero.
+/// The road is two pictures (tools/art/story_scenes/make_road_strips.py): a back layer of sky and far hills and a
+/// front layer of near hills and road. Scrolling the back one slower than the front one is "parallax": far
+/// things seem to pass slowly and near things quickly, which reads as depth.
+/// The heroes are AnimatedSprite2D child nodes; the road, crown and bubbles are drawn in _Draw.
 /// ClipContents (set by the Story screen) hides anything drawn outside the strip's rectangle.
 /// </summary>
 public partial class SceneStrip : Control
 {
-    private static readonly Dictionary<string, (Color Sky, Color Ground)> Moods = new()
-    {
-        ["day"] = (new Color(0.45f, 0.65f, 0.9f), new Color(0.35f, 0.5f, 0.25f)),
-        ["dusk"] = (new Color(0.75f, 0.45f, 0.4f), new Color(0.3f, 0.25f, 0.25f)),
-        ["night"] = (new Color(0.08f, 0.1f, 0.25f), new Color(0.12f, 0.14f, 0.18f)),
-        ["forest"] = (new Color(0.2f, 0.4f, 0.25f), new Color(0.15f, 0.28f, 0.12f)),
-        ["crypt"] = (new Color(0.2f, 0.15f, 0.25f), new Color(0.18f, 0.16f, 0.2f)),
-    };
+    private const string RoadFolder = "res://assets/story/road/";
     private const float GroundY = 36;
     private const float HeroSpacing = 34;
+    // Scroll speeds in pixels per second: the far hills crawl, the road moves at walking pace.
+    private const float BackSpeed = 6;
+    private const float FrontSpeed = 25;
 
-    private string _mood = "day";
+    private Texture2D _back;
+    private Texture2D _front;
     private readonly List<(int PlayerId, AnimatedSprite2D Sprite)> _heroes = new();
     private Dictionary<int, string> _bubbles = new();
     private int _hostId;
 
-    public void ShowParty(IEnumerable<PartyMember> party, int hostId, string mood)
+    public void ShowParty(IEnumerable<PartyMember> party, int hostId, Scenery scenery)
     {
-        _mood = Moods.ContainsKey(mood ?? "") ? mood : "day";
+        _back = LoadRoad(scenery, "back") ?? LoadRoad(Scenery.Default, "back");
+        _front = LoadRoad(scenery, "front") ?? LoadRoad(Scenery.Default, "front");
         _hostId = hostId;
         foreach (var (_, sprite) in _heroes) sprite.QueueFree();
         _heroes.Clear();
         int i = 0;
         foreach (var member in party) AddHero(member, i++);
         QueueRedraw();
+    }
+
+    // ResourceLoader.Exists checks for the file without logging an error, so a missing picture just falls back.
+    private static Texture2D LoadRoad(Scenery scenery, string layer)
+    {
+        var path = $"{RoadFolder}{scenery.Mood}_{scenery.TimeOfDay}_{layer}.png";
+        return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
     }
 
     private void AddHero(PartyMember member, int index)
@@ -66,18 +74,23 @@ public partial class SceneStrip : Control
 
     public override void _Draw()
     {
-        var (sky, ground) = Moods[_mood];
-        DrawRect(new Rect2(Vector2.Zero, new Vector2(Size.X, GroundY)), sky);
-        DrawRect(new Rect2(0, GroundY, Size.X, Size.Y - GroundY), ground);
-        DrawRoadMarks();
+        float seconds = Time.GetTicksMsec() / 1000f;
+        DrawScrolling(_back, seconds * BackSpeed);
+        DrawScrolling(_front, seconds * FrontSpeed);
         foreach (var (playerId, sprite) in _heroes) DrawHeroExtras(playerId, sprite.Position);
     }
 
-    /// <summary>Dashes on the road scroll left so the party seems to walk.</summary>
-    private void DrawRoadMarks()
+    /// <summary>
+    /// Draws a repeating picture across the strip, moved left by `distance` so it seems to scroll. The picture's
+    /// left and right edges match, so copies placed side by side show no seam. Rounding the offset to whole
+    /// pixels keeps the pixel art sharp.
+    /// </summary>
+    private void DrawScrolling(Texture2D texture, float distance)
     {
-        float offset = (float)(Time.GetTicksMsec() / 40.0 % 24);
-        for (float x = -offset; x < Size.X; x += 24) DrawLine(new Vector2(x, GroundY + 4), new Vector2(x + 10, GroundY + 4), new Color(1, 1, 1, 0.2f), 1);
+        if (texture == null) return;
+        float width = texture.GetWidth();
+        float start = -Mathf.Floor(distance % width);
+        for (float x = start; x < Size.X; x += width) DrawTexture(texture, new Vector2(x, 0));
     }
 
     private void DrawHeroExtras(int playerId, Vector2 feet)

@@ -160,7 +160,7 @@ public partial class StoryScreen : Control
         _choices.ShowChoices(_visibleChoices);
         KeepChoicesInView();
         _track.Show(Run.Nodes, Run.Position);
-        _strip.ShowParty(Run.Data.Party, Run.Data.HostPlayerId, node.Event.Mood);
+        _strip.ShowParty(Run.Data.Party, Run.Data.HostPlayerId, node.Event.Scenery);
         _party.ShowRun(Run.Data, NextFightKind());
     }
 
