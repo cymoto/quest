@@ -1,0 +1,89 @@
+{
+  "name": "powder_keg",
+  "files": {
+    "1x": "powder_keg_sheet_1x.png",
+    "3x": "powder_keg_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 5,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "left",
+  "kind": "enemy",
+  "frames": [
+    {
+      "index": 0,
+      "name": "walk_1"
+    },
+    {
+      "index": 1,
+      "name": "walk_2"
+    },
+    {
+      "index": 2,
+      "name": "fuse_1"
+    },
+    {
+      "index": 3,
+      "name": "fuse_2"
+    },
+    {
+      "index": 4,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true
+    },
+    "fuse": {
+      "frames": [
+        2,
+        3
+      ],
+      "loop": true,
+      "ms_per_frame": [
+        90,
+        90
+      ],
+      "note": "while the fuse burns; then play effects/explosion"
+    },
+    "windup": {
+      "frames": [
+        2,
+        3
+      ],
+      "loop": true,
+      "ms_per_frame": [
+        90,
+        90
+      ],
+      "note": "same as fuse, for screens that hold windup"
+    },
+    "death": {
+      "frames": [
+        4
+      ],
+      "loop": false
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame at the feet line, same as the skeleton"
+  },
+  "notes": "Powder keg skeleton: carries a lit keg toward the heroes and explodes (PLAN 6.2).",
+  "anchors": {
+    "fuse": {
+      "frame": "fuse_1",
+      "x": 13,
+      "y": 12,
+      "note": "fuse tip, for spark particles (about where the keg sits in frames 2 and 3)"
+    }
+  }
+}

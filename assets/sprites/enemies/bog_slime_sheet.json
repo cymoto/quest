@@ -1,0 +1,82 @@
+{
+  "name": "bog_slime",
+  "files": {
+    "1x": "bog_slime_sheet_1x.png",
+    "3x": "bog_slime_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 5,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "left",
+  "kind": "enemy",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle_1"
+    },
+    {
+      "index": 1,
+      "name": "idle_2"
+    },
+    {
+      "index": 2,
+      "name": "attack_windup"
+    },
+    {
+      "index": 3,
+      "name": "attack_strike"
+    },
+    {
+      "index": 4,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true,
+      "ms_per_frame": [
+        260,
+        260
+      ],
+      "note": "oozing along"
+    },
+    "windup": {
+      "frames": [
+        2
+      ],
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "loop": false,
+      "ms_per_frame": [
+        150,
+        150,
+        120
+      ]
+    },
+    "death": {
+      "frames": [
+        4
+      ],
+      "loop": false,
+      "note": "hold, then the two slimelings pop out"
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame at the feet line, same as the skeleton"
+  },
+  "notes": "Bog slime: a big green slime with a skull floating inside. Splits into two slimelings when it dies (PLAN 6.2)."
+}

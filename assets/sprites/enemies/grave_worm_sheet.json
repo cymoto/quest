@@ -1,0 +1,101 @@
+{
+  "name": "grave_worm",
+  "files": {
+    "1x": "grave_worm_sheet_1x.png",
+    "3x": "grave_worm_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 7,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "left",
+  "kind": "enemy",
+  "frames": [
+    {
+      "index": 0,
+      "name": "burrow_1"
+    },
+    {
+      "index": 1,
+      "name": "burrow_2"
+    },
+    {
+      "index": 2,
+      "name": "erupt"
+    },
+    {
+      "index": 3,
+      "name": "idle"
+    },
+    {
+      "index": 4,
+      "name": "bite_windup"
+    },
+    {
+      "index": 5,
+      "name": "bite"
+    },
+    {
+      "index": 6,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true,
+      "ms_per_frame": [
+        160,
+        160
+      ],
+      "note": "burrowed, moving underground: only the dirt mound shows"
+    },
+    "erupt": {
+      "frames": [
+        2,
+        3
+      ],
+      "loop": false,
+      "ms_per_frame": [
+        250,
+        150
+      ],
+      "note": "bursting out in front of a hero"
+    },
+    "idle": {
+      "frames": [
+        3
+      ],
+      "loop": true
+    },
+    "attack": {
+      "frames": [
+        4,
+        5,
+        3
+      ],
+      "loop": false,
+      "ms_per_frame": [
+        200,
+        150,
+        120
+      ]
+    },
+    "death": {
+      "frames": [
+        6
+      ],
+      "loop": false
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame at the feet line, same as the skeleton"
+  },
+  "notes": "Grave worm: a pale burrowing worm. Travels underground as a mound, then erupts in front of a hero (PLAN 6.2)."
+}

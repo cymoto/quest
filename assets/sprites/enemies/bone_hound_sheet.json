@@ -1,0 +1,80 @@
+{
+  "name": "bone_hound",
+  "files": {
+    "1x": "bone_hound_sheet_1x.png",
+    "3x": "bone_hound_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 5,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "left",
+  "kind": "enemy",
+  "frames": [
+    {
+      "index": 0,
+      "name": "run_1"
+    },
+    {
+      "index": 1,
+      "name": "run_2"
+    },
+    {
+      "index": 2,
+      "name": "leap"
+    },
+    {
+      "index": 3,
+      "name": "bite"
+    },
+    {
+      "index": 4,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true,
+      "ms_per_frame": [
+        90,
+        90
+      ],
+      "note": "running"
+    },
+    "leap": {
+      "frames": [
+        2
+      ],
+      "loop": false,
+      "note": "held while it jumps over a hero"
+    },
+    "attack": {
+      "frames": [
+        3,
+        0
+      ],
+      "loop": false,
+      "ms_per_frame": [
+        160,
+        100
+      ]
+    },
+    "death": {
+      "frames": [
+        4
+      ],
+      "loop": false
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame at the feet line, same as the skeleton"
+  },
+  "notes": "Bone hound: a skeletal dog with green eyes. Runs fast and leaps over the first hero in its way (PLAN 6.2)."
+}

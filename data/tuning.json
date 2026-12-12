@@ -164,18 +164,21 @@
       "reach": 1
     },
     "armored_skeleton": {
-      "hp": 80,
-      "dmg": 10,
+      "hp": 90,
+      "dmg": 12,
       "speed": 0.6,
       "reach": 1,
-      "_guess": "No art or rules yet: a grey-tinted skeleton. Notes say slow, takes reduced damage (not modelled)."
+      "armor": 8,
+      "minDamage": 1,
+      "_guess": "PLAN 6.2: plate armour takes armor off every hit (never below minDamage). Holy damage (holy lance, holy arrow) ignores it."
     },
     "bone_hound": {
       "hp": 25,
       "dmg": 6,
       "speed": 2,
       "reach": 1,
-      "_guess": "No art or rules yet: a grey-tinted skeleton. Notes say fast, 2 squares a second."
+      "leapsPerLife": 1,
+      "_guess": "PLAN 6.2: once per life, leaps over the standing hero in front if the square behind that hero is free, lands facing back and bites from behind."
     },
     "rock_troll": {
       "hp": 140,
@@ -209,6 +212,140 @@
       "dmgMult": 1.5,
       "speedMult": 1.3,
       "_guess": "From the combat demo: never moves from his spawn square and has no attack (dmg 0); each act (every 1 / speed s) is a visible buff pulse. Other enemies in his row hit dmgMult harder and act speedMult faster. Doesn't stack."
+    },
+    "powder_keg": {
+      "hp": 20,
+      "dmg": 35,
+      "speed": 0.7,
+      "reach": 1,
+      "fuseTime": 1.5,
+      "blastRadius": 1,
+      "deathBlastDelay": 0.2,
+      "deathBlastMult": 1,
+      "_guess": "PLAN 6.2: next to a hero it lights the fuse; after fuseTime it explodes in the 3x3 around it (blastRadius 1) for dmg to heroes AND enemies. Killed early, it blows up after deathBlastDelay for dmg x deathBlastMult. Not parryable."
+    },
+    "wraith": {
+      "hp": 35,
+      "dmg": 10,
+      "speed": 0.8,
+      "reach": 1,
+      "solidTime": 2.5,
+      "fadedTime": 2,
+      "faithDrain": 15,
+      "_guess": "PLAN 6.2: walks through heroes. Alternates solid (solidTime) and faded (fadedTime); while faded only holy damage hits it and projectiles fly through. Its hit also drains faithDrain from the Cleric's meter."
+    },
+    "bog_slime": {
+      "hp": 80,
+      "dmg": 10,
+      "speed": 0.5,
+      "reach": 1,
+      "splitInto": "slimeling",
+      "splitCount": 2,
+      "_guess": "PLAN 6.2: when it dies it splits into splitCount slimelings, one in the row above and one below (same square if off the grid)."
+    },
+    "slimeling": {
+      "hp": 20,
+      "dmg": 5,
+      "speed": 1.5,
+      "reach": 1,
+      "_guess": "PLAN 6.2: what a bog slime splits into. Doesn't split again."
+    },
+    "grave_worm": {
+      "hp": 70,
+      "dmg": 12,
+      "speed": 1.5,
+      "reach": 1,
+      "eruptDmg": 15,
+      "eruptWarn": 0.8,
+      "biteEvery": 1.5,
+      "_guess": "PLAN 6.2: spawns burrowed (can't be hit or blocked) and moves at speed toward the nearest hero row; then surfaces in the free square in front of the front hero in that row after eruptWarn s of shaking ground, hitting that hero for eruptDmg. Then stays put and bites (dmg) every biteEvery s."
+    },
+    "soul_crystal": {
+      "hp": 60,
+      "dmg": 0,
+      "speed": 0.25,
+      "_guess": "PLAN 6.8: Lady Marrow's crystal. Never moves or attacks."
+    },
+    "troll_king": {
+      "hp": 900,
+      "dmg": 30,
+      "speed": 0.3,
+      "reach": 1,
+      "drawScale": 2,
+      "slamEvery": 8,
+      "slamWarn": 1.2,
+      "slamDmg": 25,
+      "boulderEvery": 6,
+      "boulderWarn": 1.5,
+      "boulderDmg": 20,
+      "boulderTargets": 2,
+      "rubbleTime": 8,
+      "phase2At": 0.5,
+      "phase2SlamEvery": 5,
+      "phase2SpeedMult": 1.5,
+      "phase2Calls": [
+        "club_troll",
+        "rock_troll"
+      ],
+      "_guess": "PLAN 6.7. Slam: the 3x3 squares in front of him, not parryable. Boulders: aimed at the squares of boulderTargets heroes, leave rubble that blocks walking (not shots) for rubbleTime. phase2At is a share of max HP. A hero on a boulder's square is hit and pushed to a free square next to it (left first)."
+    },
+    "bone_lich": {
+      "hp": 700,
+      "dmg": 0,
+      "speed": 0.5,
+      "drawScale": 2,
+      "column": 9,
+      "crystals": 3,
+      "crystalColumns": [
+        6,
+        7,
+        8
+      ],
+      "regrowAt": 0.5,
+      "regrowCount": 2,
+      "lanceEvery": 5,
+      "lanceWarn": 1.5,
+      "lanceDmg": 18,
+      "lanceSlowMult": 0.6,
+      "lanceSlowTime": 3,
+      "raiseEvery": 12,
+      "raiseCount": 2,
+      "raiseType": "skeleton",
+      "teleportEvery": 6,
+      "_guess": "PLAN 6.8. Can't be hurt while any soul crystal lives. Frost lance: warns a hero's whole row, then hits every hero in it and slows them. Once all crystals break she teleports between rows; at regrowAt of max HP regrowCount crystals come back once.",
+      "regrowColumns": [
+        7,
+        8
+      ]
+    },
+    "grave_admiral": {
+      "hp": 800,
+      "dmg": 15,
+      "speed": 0.5,
+      "reach": 1,
+      "drawScale": 2,
+      "holdColumn": 8,
+      "hookEvery": 9,
+      "hookWarn": 0.8,
+      "hookDmg": 10,
+      "hookPull": 3,
+      "hookSpeed": 8,
+      "broadsideEvery": 10,
+      "broadsideWarn": 1.5,
+      "broadsideDmg": 25,
+      "broadsideColumns": 2,
+      "broadsideMaxColumn": 5,
+      "fadeAfterBroadside": 2,
+      "phase2At": 0.5,
+      "tideEvery": 8,
+      "tidePush": 1,
+      "tideSpeed": 10,
+      "kegEvery": 7,
+      "phase2Adds": [
+        "wraith",
+        "powder_keg"
+      ],
+      "_guess": "PLAN 6.9. Anchor hook: at the hero furthest back, parryable, pulls them hookPull squares toward him and cancels a Cleric's charge. Broadside: warns broadsideColumns random columns between 0 and broadsideMaxColumn, then hits every hero in them. He fades (only holy hits) for fadeAfterBroadside s after each broadside."
     }
   },
   "fights": {
@@ -227,7 +364,11 @@
       ],
       "archerChance": 0,
       "spearmanChance": 0.15,
-      "maxArchers": 0
+      "maxArchers": 0,
+      "enemyChances": {
+        "bone_hound": 0.1,
+        "armored_skeleton": 0.08
+      }
     },
     "fight2": {
       "waves": [
@@ -239,7 +380,19 @@
       ],
       "archerChance": 0.2,
       "spearmanChance": 0.25,
-      "maxArchers": 3
+      "maxArchers": 3,
+      "enemyChances": {
+        "bone_hound": 0.08,
+        "armored_skeleton": 0.08,
+        "powder_keg": 0.06,
+        "wraith": 0.05,
+        "bog_slime": 0.05,
+        "grave_worm": 0.04
+      },
+      "maxAlive": {
+        "powder_keg": 2,
+        "grave_worm": 2
+      }
     },
     "boss": {
       "waves": [
@@ -249,7 +402,16 @@
       "archerChance": 0.2,
       "spearmanChance": 0.25,
       "maxArchers": 2,
-      "bossArrivesWithWave": 1
+      "bossArrivesWithWave": 1,
+      "enemyChances": {
+        "armored_skeleton": 0.1,
+        "powder_keg": 0.05,
+        "wraith": 0.05
+      },
+      "maxAlive": {
+        "powder_keg": 2
+      },
+      "_note_boss": "Used for villains not in campaign.villainBoss: the crowned skeleton boss (enemies.boss)."
     },
     "test": {
       "_note": "Quick fight from the main menu: all four heroes and a mixed test wave. Change freely.",
@@ -273,6 +435,84 @@
         "ice_wizard": 1,
         "necromancer": 1
       }
+    },
+    "_note_enemyChances": "Every fight may have enemyChances (type id -> chance per spawn, checked before archerChance and spearmanChance) and maxAlive (type id -> cap). PLAN 6.3, guess.",
+    "boss_troll": {
+      "_note": "PLAN 6.7: Mountain King fight. The troll king arrives with wave 1.",
+      "waves": [
+        5,
+        8
+      ],
+      "archerChance": 0,
+      "spearmanChance": 0.2,
+      "maxArchers": 0,
+      "enemyChances": {
+        "club_troll": 0.1,
+        "armored_skeleton": 0.15
+      },
+      "maxAlive": {
+        "club_troll": 1
+      },
+      "bossArrivesWithWave": 1,
+      "bossType": "troll_king"
+    },
+    "boss_lich": {
+      "_note": "PLAN 6.8: bone lich fight. Crystals and the lich arrive with wave 1.",
+      "waves": [
+        6,
+        8
+      ],
+      "archerChance": 0.15,
+      "spearmanChance": 0.15,
+      "maxArchers": 2,
+      "enemyChances": {
+        "ice_wizard": 0.06,
+        "wraith": 0.1
+      },
+      "maxAlive": {
+        "ice_wizard": 1
+      },
+      "bossArrivesWithWave": 1,
+      "bossType": "bone_lich"
+    },
+    "boss_admiral": {
+      "_note": "PLAN 6.9: Grave Admiral fight. The admiral arrives with wave 1.",
+      "waves": [
+        6,
+        10
+      ],
+      "archerChance": 0.15,
+      "spearmanChance": 0.15,
+      "maxArchers": 2,
+      "enemyChances": {
+        "wraith": 0.12,
+        "powder_keg": 0.08
+      },
+      "maxAlive": {
+        "powder_keg": 2
+      },
+      "bossArrivesWithWave": 1,
+      "bossType": "grave_admiral"
+    },
+    "mixedTest2": {
+      "_note": "Third quick fight (guess): one wave with exactly these enemies in a random order, not scaled by party size. Tests the PLAN 6.2 enemies added for M6.7.",
+      "spawnEvery": 1.2,
+      "enemies": {
+        "armored_skeleton": 2,
+        "bone_hound": 2,
+        "powder_keg": 2,
+        "wraith": 2,
+        "bog_slime": 1,
+        "grave_worm": 1
+      }
+    },
+    "bossTest": {
+      "_note": "Boss test from the main menu (guess): pick troll_king, bone_lich or grave_admiral to fight that boss's fight right away.",
+      "fights": [
+        "boss_troll",
+        "boss_lich",
+        "boss_admiral"
+      ]
     }
   },
   "story": {
@@ -307,6 +547,13 @@
       "story",
       "boss"
     ],
-    "downedGetUpHp": 20
+    "downedGetUpHp": 20,
+    "villainBoss": {
+      "_note": "PLAN 6.4: which boss fight the final 'boss' node opens, by the run's villain. Villains not listed use fights.boss. Guess.",
+      "King Ossian the Hollow": "boss_troll",
+      "Lady Marrow": "boss_lich",
+      "Mother Ossuary": "boss_lich",
+      "the Grave Admiral": "boss_admiral"
+    }
   }
 }

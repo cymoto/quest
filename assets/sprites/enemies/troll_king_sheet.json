@@ -1,0 +1,114 @@
+{
+  "name": "troll_king",
+  "files": {
+    "1x": "troll_king_sheet_1x.png",
+    "3x": "troll_king_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 7,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "left",
+  "kind": "enemy",
+  "frames": [
+    {
+      "index": 0,
+      "name": "walk_1"
+    },
+    {
+      "index": 1,
+      "name": "walk_2"
+    },
+    {
+      "index": 2,
+      "name": "slam_windup"
+    },
+    {
+      "index": 3,
+      "name": "slam"
+    },
+    {
+      "index": 4,
+      "name": "throw"
+    },
+    {
+      "index": 5,
+      "name": "roar"
+    },
+    {
+      "index": 6,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true,
+      "ms_per_frame": [
+        300,
+        300
+      ]
+    },
+    "slam": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "loop": false,
+      "ms_per_frame": [
+        500,
+        300,
+        200
+      ]
+    },
+    "attack": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "loop": false,
+      "ms_per_frame": [
+        300,
+        150,
+        150
+      ],
+      "note": "hammer swing at the square in front"
+    },
+    "throw": {
+      "frames": [
+        4,
+        0
+      ],
+      "loop": false,
+      "ms_per_frame": [
+        400,
+        200
+      ]
+    },
+    "roar": {
+      "frames": [
+        5
+      ],
+      "loop": false,
+      "note": "phase change: shake the screen"
+    },
+    "death": {
+      "frames": [
+        6
+      ],
+      "loop": false
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame at the feet line, same as the skeleton"
+  },
+  "notes": "The Mountain King, the troll boss: a huge crowned troll with a fur cape and a stone hammer (PLAN 6.7). Named after the run's villain like every boss. Drawn at 2x like skeleton_boss while still using one square for the rules."
+}

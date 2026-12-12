@@ -1,0 +1,104 @@
+{
+  "name": "grave_admiral",
+  "files": {
+    "1x": "grave_admiral_sheet_1x.png",
+    "3x": "grave_admiral_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 6,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "left",
+  "kind": "enemy",
+  "frames": [
+    {
+      "index": 0,
+      "name": "walk_1"
+    },
+    {
+      "index": 1,
+      "name": "walk_2"
+    },
+    {
+      "index": 2,
+      "name": "throw_windup"
+    },
+    {
+      "index": 3,
+      "name": "throw"
+    },
+    {
+      "index": 4,
+      "name": "signal"
+    },
+    {
+      "index": 5,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true
+    },
+    "throw": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "loop": false,
+      "ms_per_frame": [
+        400,
+        250,
+        150
+      ],
+      "note": "anchor throw"
+    },
+    "attack": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "loop": false,
+      "ms_per_frame": [
+        300,
+        150,
+        100
+      ],
+      "note": "cutlass swing"
+    },
+    "signal": {
+      "frames": [
+        4
+      ],
+      "loop": false,
+      "note": "raises his cutlass to call the broadside"
+    },
+    "death": {
+      "frames": [
+        5
+      ],
+      "loop": false
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame at the feet line, same as the skeleton"
+  },
+  "notes": "The Grave Admiral: a drowned ghost captain with a tricorn hat, a cutlass and a chained anchor (PLAN 6.9). Drawn at 2x like skeleton_boss while still using one square for the rules.",
+  "anchors": {
+    "anchor_hand": {
+      "frame": "throw",
+      "x": 6,
+      "y": 20,
+      "note": "where the anchor leaves his hand; the chain runs from here"
+    }
+  }
+}

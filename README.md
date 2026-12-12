@@ -112,7 +112,7 @@ tests/Quest.Tests/   rules tests (xUnit), compiled against the pure rules code i
 PLAN.md              the full design: every rule, the milestones, and the open guesses
 NOTES.md             working notes: decisions made while building, and the guesses taken
 CLAUDE.md            instructions for Claude Code
-tools/art/           Python (Pillow) scripts that draw the up and down sprite sheets
+tools/art/           Python (Pillow) scripts that draw the up and down sprite sheets and the M6.7 enemies, bosses and effects
 ```
 
 ### Scripts

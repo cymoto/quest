@@ -889,10 +889,14 @@
             "cautious"
           ],
           "chosen": [
-            "The merchant only grins. His teeth are all he has left. You back away and the cart rolls after you, right out of the mud.",
+            "The merchant only grins. His teeth are all he has left. You back away and the cart rolls after you, right out of the mud. Some of the mud comes with it.",
             {
               "spawn": "skeleton",
-              "count": 2
+              "count": 1
+            },
+            {
+              "spawn": "bog_slime",
+              "count": 1
             }
           ],
           "outvoted": [
@@ -1750,7 +1754,7 @@
           "chosen": [
             "You walk on. Behind you the knocking goes on, and then something else climbs out.",
             {
-              "spawn": "skeleton",
+              "spawn": "grave_worm",
               "count": 1
             }
           ],
@@ -2863,14 +2867,18 @@
             "bold"
           ],
           "chosen": [
-            "Powder, rope and a chest of rusty coins. The dead crew wake up as you leave and follow you inland.",
+            "Powder, rope and a chest of rusty coins. The ghostly crew wake up as you leave and follow you inland, and one of them is carrying a keg of that powder.",
             {
               "ready": "ult",
               "to": "party"
             },
             {
-              "spawn": "skeleton",
-              "count": 3
+              "spawn": "wraith",
+              "count": 2
+            },
+            {
+              "spawn": "powder_keg",
+              "count": 1
             }
           ],
           "outvoted": [
@@ -4136,13 +4144,13 @@
     },
     "armored_skeleton": {
       "name": "Armored skeleton",
-      "sheet": null,
-      "note": "planned: slow, takes reduced damage; no art or combat rules yet"
+      "sheet": "armored_skeleton",
+      "note": "slow skeleton in plate armor; every hit does 8 less, but holy damage goes straight through"
     },
     "bone_hound": {
       "name": "Bone hound",
-      "sheet": null,
-      "note": "planned: fast, 2 squares a second; no art or combat rules yet"
+      "sheet": "bone_hound",
+      "note": "fast skeletal dog that leaps over the front hero to bite the ones behind"
     },
     "rock_troll": {
       "name": "Rock troll",
@@ -4163,6 +4171,26 @@
       "name": "Necromancer",
       "sheet": "necromancer",
       "note": "skeleton mage that stays on the back column and makes other enemies in his row hit harder and move faster"
+    },
+    "powder_keg": {
+      "name": "Powder keg skeleton",
+      "sheet": "powder_keg",
+      "note": "carries a lit keg up to a hero and explodes, hurting heroes and enemies around it"
+    },
+    "wraith": {
+      "name": "Wraith",
+      "sheet": "wraith",
+      "note": "ghost that walks through heroes and fades in and out; only holy damage hits it while faded"
+    },
+    "bog_slime": {
+      "name": "Bog slime",
+      "sheet": "bog_slime",
+      "note": "big slime that splits into two fast slimelings when it dies"
+    },
+    "grave_worm": {
+      "name": "Grave worm",
+      "sheet": "grave_worm",
+      "note": "burrows underground and bursts up in front of a hero"
     }
   }
 }

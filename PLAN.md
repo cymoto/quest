@@ -149,7 +149,16 @@ Shared melee step (skeleton and spearman). (Section 6.6 would have replaced it w
 | club_troll | club_troll | 200 | 30 | 0.35 | **guess**. Melee step, reach 1. Slow and tough, one huge hit (shake the screen). No knockback or stun. |
 | ice_wizard | ice_wizard | 45 | 5 | 0.8 | **guess**. Melee step, reach 1, except he stops walking forward once he reaches column 5 and holds there (he still changes rows and pokes a hero right in front). **While he is alive, every hero in his row moves and recharges cooldowns at ×0.6** (the Pirate's reload and other busy timers aren't slowed). Two wizards in one row don't stack. |
 | necromancer | necromancer | 60 | none | 0.5 (one pulse every 2 s) | **guess**. Never moves or turns from the square he spawns on (column 9). No attack. **While he is alive, every other enemy in his row deals ×1.5 damage and steps ×1.3 faster.** Each step is a visible buff pulse (`cast`) when another enemy shares his row. Two necromancers in one row don't stack. |
+| armored_skeleton | armored_skeleton | 90 | 12 | 0.6 | **guess** (M6.7). Melee step, reach 1. **Plate armor:** every hit loses 8 damage, never below 1. Holy damage (holy lance, holy arrow, holy wave) ignores the armor. |
+| bone_hound | bone_hound | 25 | 6 | 2 | **guess** (M6.7). Melee step, reach 1. **Leap, once per life:** when a standing hero is in the square ahead and the square behind that hero is free, it jumps over the hero, lands facing back, and bites on its next step. |
+| powder_keg | powder_keg | 20 | 35 (blast) | 0.7 | **guess** (M6.7). Walks like the melee step. When a standing hero is in reach it stops and lights its fuse; 1.5 s later it explodes, hitting every hero **and every enemy** in the 3 by 3 squares around it, and dies. Killed before that, it explodes 0.2 s later where it fell. The blast can't be parried. |
+| wraith | wraith | 35 | 10 | 0.8 | **guess** (M6.7). Melee step, reach 1, but heroes don't block it: it walks through them. It is solid for 2.5 s, then faded for 2 s, over and over. While faded, only holy damage hits it and shots fly through it. Its hit also takes 15 faith from the Cleric's meter. |
+| bog_slime | bog_slime | 80 | 10 | 0.5 | **guess** (M6.7). Melee step, reach 1. When it dies it splits into 2 slimelings, one in the row above and one in the row below (on its own square where a row is off the grid). |
+| slimeling | slimeling | 20 | 5 | 1.5 | **guess** (M6.7). Melee step, reach 1. Doesn't split. Only appears from a bog slime. |
+| grave_worm | grave_worm | 70 | 12 bite, 15 burst | 1.5 underground | **guess** (M6.7). Spawns burrowed (the `walk` animation, a dirt mound): it can't be hit and nothing blocks it, and it moves toward the nearest hero row. In that row, it shakes the ground for 0.8 s in the free square in front of the frontmost standing hero, then bursts out there, hitting that hero for 15. From then on it never moves and bites at reach 1 every 1.5 s. |
+| soul_crystal | soul_crystal | 60 | none | none | **guess** (M6.7). Only in the bone lich's fight (6.8). Never moves or attacks. |
 | boss | skeleton_boss | see 6.4 | | | **guess**, see 6.4 |
+| troll_king, bone_lich, grave_admiral | troll_king, bone_lich, grave_admiral | see 6.7 to 6.9 | | | **guess**, bosses with their own fights |
 
 Notes on the four new types (added 2026-12-12 from the combat demo; every rule and number is a **guess**, see section 17):
 
@@ -158,7 +167,15 @@ Notes on the four new types (added 2026-12-12 from the combat demo; every rule a
 - The necromancer's buff multiplies the damage of every attack a buffed enemy starts, including arrows and rocks, and divides its step time.
 - Add a shared ranged step for the archer and the rock troll (hold column 9, seek a hero row, wind up, shoot down the row), and an optional hold column for the melee step, so the new types reuse the existing helpers.
 
-Story events may also name `armored_skeleton` and `bone_hound`, which have no art or rules yet (**guess**: until they're designed, spawn them as skeletons tinted grey and given the HP and speed from their notes in events.json, and show their names). Any unknown enemy name in an event must load without crashing and be reported in the debug log.
+Notes on the six new types (added 2026-12-12 for M6.7; every rule and number is a **guess**, see section 17). Each one is meant to push a different hero's kit:
+
+- **Armored skeleton** rewards the Pirate's cannon and the Paladin's holy attacks, and shrugs off the Elf's basic arrows and the censer. It replaces the grey-tinted placeholder; story events already name it.
+- **Bone hound** goes for the back line (often the Cleric and the Elf). It also replaces its placeholder. A hound in mid-leap is in the air for 0.25 s and can't be hit; it can't leap onto a square that holds an enemy, off the grid, or over two heroes.
+- **Powder keg** is best shot from range: the Pirate or the Elf can pop it while it walks among other enemies, and its blast hurts them too (chain blasts set off other kegs). Show its 3 by 3 blast area with `danger_tile` while the fuse burns. The holy wave carries it like any enemy and its fuse keeps burning.
+- **Wraith** is the holy damage check: the Cleric's holy arrow and the Paladin's holy lance hit it while it fades. Draw it at about 35% opacity while faded. It ignores the parry queue only while faded (a faded wraith can't attack).
+- **Bog slime** punishes piercing attacks a little less than it looks: the slimelings land in the rows above and below, so a hero who was safe one row over gets company.
+- **Grave worm** can't be stopped by blocking a row; the burrow is the warning to move. While burrowed, the holy wave doesn't carry it and its bite doesn't use the parry queue until it has surfaced (its burst does; a parried burst still lets it surface).
+- **Spawn without code yet:** until an enemy's own act step is written, the registry spawns it as a placeholder with its own sheet, HP, damage and speed from tuning.json, using the shared melee step. Any unknown enemy name in an event must load without crashing and be reported in the debug log.
 
 ### 6.3 Waves and fights
 
@@ -167,7 +184,9 @@ Story events may also name `armored_skeleton` and `bone_hound`, which have no ar
 - Each spawn picks its type by chance: archer chance (only while fewer than the archer cap are alive), spearman chance, otherwise skeleton.
 - Wave sizes are multiplied by 0.5 + 0.125 × number of heroes, rounded, never below 1 (confirmed by the designer; the demo always used full-size waves). There are no bot companions, so in solo one hero fights the 5/8-size waves alone; expect to tune the solo factor once fights are playable.
 - The fight is won when all waves are cleared, and lost when every hero is down.
-- The four new enemy types aren't in fight 1, fight 2 or the boss fight yet (**guess**: the designer will say how often each should appear). Story events can still spawn them by type id.
+- **Any type by chance (M6.7, guess):** a fight may list `enemyChances` (type id to chance per spawn) and `maxAlive` (type id to the most that can be alive at once) in tuning.json. Each spawn first rolls these in order, then the archer and spearman chances, otherwise skeleton. Fight 1 now has a few bone hounds and armored skeletons; fight 2 and the boss fights mix in the M6.7 types. The rock troll, club troll, ice wizard and necromancer still only come from story events and the boss fights that list them.
+- **Second mixed test fight** (`fights.mixedTest2`, guess): one wave of exactly 2 armored skeletons, 2 bone hounds, 2 powder kegs, 2 wraiths, a bog slime and a grave worm, offered from the main menu like the mixed test fight.
+- **Boss test** (`fights.bossTest`, guess): a main menu option that opens any one of the boss fights (6.7 to 6.9) straight away with all four heroes, for testing.
 - **Mixed test fight** (`fights.mixedTest`, from the demo): one wave with exactly 4 skeletons, 2 spearmen, 1 archer, 1 rock troll, 2 club trolls, 1 ice wizard and 1 necromancer in random order, one every 1.2 s, not scaled by party size. Offer it from the main menu next to the quick fight (**guess**). The demo's AI party of four won it in about 25 s.
 - Fight 2 uses the demo's tested fight: 5 waves of 8, 12, 16, 20 and 24, with 20% archers (at most 3 alive) and 25% spearmen. With all four heroes run by the demo's simple AI, the party won every time in about 140 to 150 s; one hero alone lost in wave 1 or 2. Fight 1 is lighter (confirmed by the designer): 3 waves of 8, 12, 16 with no archers and 15% spearmen.
 
@@ -179,6 +198,22 @@ No boss was prototyped. The designer confirmed this design; all numbers are in t
 - 600 HP, 20 damage, speed 0.5, melee reach 1, using the shared melee step. Every 10 s it calls in 2 skeletons at column 9.
 - The boss fight has 2 waves of adds (6 and 10, same type chances as fight 2, at most 2 archers); the boss arrives with wave 1. The fight is won when the boss and every add are dead.
 - Story events can raise or lower the boss's HP by a percent.
+
+**Which boss (added 2026-12-12 for M6.7, guess).** The campaign's final `boss` node opens the fight that `campaign.villainBoss` in tuning.json names for the run's villain; villains not listed get the fight above (`fights.boss`). Every boss is still named after the villain.
+
+| Villain | Fight | Boss | Section |
+|---|---|---|---|
+| King Ossian the Hollow | boss_troll | troll_king (the Mountain King) | 6.7 |
+| Lady Marrow, Mother Ossuary | boss_lich | bone_lich | 6.8 |
+| the Grave Admiral | boss_admiral | grave_admiral | 6.9 |
+| the Bone Abbot, the Rattling Bishop | boss | the crowned skeleton above | 6.4 |
+
+**What the new bosses share (guess).** All in the rules core, all numbers in `enemies.<boss>` in tuning.json:
+
+- **Drawn big, one square for the rules,** like the crowned skeleton (`drawScale` 2). Each has its own fight in `fights` with `bossType` naming it, and `bossArrivesWithWave` as before. The fight is won when the boss and every add are dead.
+- **Telegraphed attacks.** A boss attack aimed at squares first marks them with `danger_tile` for its warning time, then hits whoever is standing there when it lands. A hero can step out. The marked squares are part of the snapshot so online clients draw them. These attacks don't use the parry queue unless the section says so.
+- **Phases.** A boss changes phase the first time its HP drops to a share of max HP (`phase2At`), with a short roar or cast (0.8 s, during which it doesn't act) and a screen shake. The phase is in the snapshot.
+- **Boss HP changes from story events** scale the new bosses the same way.
 
 ### 6.5 What a fight receives from the story, and returns
 
@@ -251,6 +286,40 @@ Other enemy rules:
 - Shots and beams going up or down: `effects/arrow_vertical`, `effects/holy_arrow_vertical`, `effects/holy_lance_vertical` (96 px, three squares of 32), all drawn pointing up; flip them vertically when they go down. Cannonballs and rocks are round and work any way. The Cleric's wings facing up or down use `effects/angel_wings_front`: behind her when she faces down, in front of her when she faces up (her back is toward us).
 - Squares are 40 wide and 32 tall, so a shot moving N squares a second covers 40N px a second sideways but 32N px a second up or down. The simulation works in squares; only the drawing converts.
 - `assets/sprites/vertical_sprites_preview.png` shows every side, down and up sheet together. `tools/art/make_vertical_sprites.py` rebuilds them.
+
+### 6.7 The Mountain King (troll king boss, added 2026-12-12)
+
+A huge troll in a crown and fur cape with a stone hammer (`troll_king` sheet). Used for King Ossian the Hollow. Built in M6.7; every number is a **guess** in `enemies.troll_king`.
+
+- **900 HP, speed 0.3,** melee step with reach 1 for 30 damage (this hammer swing uses the parry queue).
+- **Ground slam, every 8 s:** a 1.2 s wind-up (`slam` frames 0 to 1) marks the 3 by 3 squares in front of him, then hits every hero there for 25. Not parryable: the answer is to step back. Shake the screen.
+- **Boulder toss, every 6 s:** marks the squares of 2 random standing heroes (1.5 s warning), then drops a boulder on each for 20. Each boulder leaves `rubble` on its square for 8 s. Rubble blocks walking for heroes and enemies, but not shots. A hero standing on the square when it lands is hit and pushed to a free square next to it (left first).
+- **Phase 2 at half HP:** roars (`roar`), calls in 1 club troll and 1 rock troll at column 9, then slams every 5 s and moves 1.5 times as fast.
+- **The fight** (`fights.boss_troll`): 2 waves of 5 and 8, with armored skeletons and at most one club troll alive from the waves; he arrives with wave 1.
+- **How it plays:** the Paladin holds him at the front and parries the hammer; everyone else watches the floor. The holy wave carries him back to column 9 like any enemy, which buys time between slams; the cannon and the holy arrow are the damage.
+
+### 6.8 The bone lich (added 2026-12-12)
+
+A floating skeletal queen with a bone crown and a frost staff (`bone_lich` sheet). Used for Lady Marrow and Mother Ossuary. Built in M6.7; every number is a **guess** in `enemies.bone_lich`.
+
+- **700 HP. She never walks;** she stays on column 9 and has no melee attack.
+- **Soul crystals:** when she arrives, 3 `soul_crystal` enemies appear on columns 6, 7 and 8, each in a different row. **While any crystal is alive she can't be hurt** (hits show "immune"). Draw a thin violet line from each crystal to her.
+- **Frost lance, every 5 s:** picks the row of a random standing hero, marks the whole row for 1.5 s, then fires `frost_beam` along it: every hero in the row takes 18 and moves and recharges at ×0.6 for 3 s (like the ice wizard's slow, not stacking with it). Not parryable.
+- **Raise the dead, every 12 s:** 2 skeletons appear at column 9.
+- **Phase 2, when the last crystal breaks:** she can be hurt, and every 6 s she teleports to a random row of column 9 (`teleport`, 0.4 s). At half HP, 2 crystals grow back once, on columns 7 and 8.
+- **The fight** (`fights.boss_lich`): 2 waves of 6 and 8, with archers, wraiths and at most one ice wizard alive; she arrives with wave 1.
+- **How it plays:** a race to break the crystals spread across rows (the Elf's volley and pierce shine), while staying out of the marked row. The Cleric's heal matters after each frost lance.
+
+### 6.9 The Grave Admiral (added 2026-12-12)
+
+A drowned ghost captain with a tricorn hat, a cutlass and an anchor on a chain (`grave_admiral` sheet). Built in M6.7; every number is a **guess** in `enemies.grave_admiral`.
+
+- **800 HP, speed 0.5.** He walks in like the melee step but holds at column 8, striking at reach 1 for 15 (parryable).
+- **Anchor hook, every 9 s:** after a 0.8 s wind-up (`throw`) he throws the anchor along the row of the standing hero who is furthest back (lowest column), at 8 squares a second. It hits the first standing hero in that row for 10 and drags them up to 3 squares toward him (stopping before any occupied square), and it cancels a Cleric's charge. It uses the parry queue like a rock: a parried anchor drops and does nothing.
+- **Broadside, every 10 s:** he raises his cutlass (`signal`) and marks 2 random columns between 0 and 5 for 1.5 s, then cannon fire hits every hero in them for 25 (`explosion` on each marked square). Not parryable. For 2 s after each broadside he fades like a wraith (only holy damage hits him).
+- **Phase 2 at half HP:** every 8 s a `tide_wave` sweeps the grid from right to left and pushes every standing hero 1 square left (not off the grid, not into an occupied square); it doesn't hurt. Every 7 s he calls a powder keg or a wraith at column 9.
+- **The fight** (`fights.boss_admiral`): 2 waves of 6 and 10, with archers, wraiths and at most 2 powder kegs alive; he arrives with wave 1.
+- **How it plays:** the back line is the target, so heroes keep moving and the Paladin stands in the hooked row to parry. The tide pushes everyone toward the left edge, where the broadside can pin them; the holy wave pushes his adds back.
 
 ## 7. Controls
 
@@ -343,6 +412,10 @@ Every sheet is one horizontal row of 40 by 30 pixel frames at 1x and at 3x, with
 - **enemies/rock_troll**, **enemies/club_troll** (60 by 42 frames, feet anchor x 30, y 41): walk_1, walk_2, attack_windup, attack_strike, dead. Stone-grey troll carrying a boulder; mossy green troll with a studded club.
 - **enemies/ice_wizard**, **enemies/necromancer** (40 by 30): walk_1, walk_2, cast_windup, cast, dead, with a staff gem anchor for aura particles. Blue hat, robe and ice staff; purple hood, robe and green soul-gem staff.
 - **effects:** arrow (13 by 1; tint red for enemy arrows and gold for a parried arrow), cannonball, smoke puff (4 frames), holy arrow (11 sizes by charge), angel wings (2 frames, drawn behind the Cleric when she fires), rock (spun in code), holy lance (3 frames, a beam 3 squares long), holy wave (3 shimmer frames, exactly as tall as the grid).
+- **enemies/armored_skeleton**, **enemies/bog_slime**, **enemies/slimeling**, **enemies/wraith** (added for M6.7, 40 by 30): walk, windup, attack, death. Steel-plated skeleton with a red plume; big green slime with a skull inside, and its small version; hooded teal ghost (draw at about 35% opacity while faded).
+- **enemies/bone_hound:** walk (running), leap, attack (bite), death. **enemies/powder_keg:** walk, fuse (also as windup), death; anchor at the fuse. **enemies/grave_worm:** walk (burrowed mound), erupt, idle (surfaced), attack (bite), death. **enemies/soul_crystal:** walk (its resting glow; it never moves), hurt (cracked), death.
+- **enemies/troll_king**, **enemies/bone_lich**, **enemies/grave_admiral** (40 by 30, drawn at 2x like skeleton_boss): the troll king has walk, attack, slam, throw, roar, death; the lich has walk (hovering), cast, windup, teleport, death, with a staff gem anchor; the admiral has walk, attack, throw (anchor), signal (broadside), death, with an anchor-hand anchor.
+- **effects (M6.7):** danger_tile (a warning square, 2 frames), explosion (5 frames), anchor and chain_link, frost_beam (a 40 px tile repeated along the row, 3 frames), tide_wave (as tall as the grid, front on the left, 3 frames), rubble. These new sheets are side view only; the designer dropped up and down facing.
 - **all_sprites_preview.png:** every frame at 4x with labels (made before the trolls, wizards, necromancer and holy effects were added).
 
 **Missing art** (use simple placeholders with clear names so they're easy to swap): grid tiles and story backgrounds for the five moods, the fire ult, the Cleric's charge glow and faith meter, the ice wizard's frost ring and the necromancer's buff motes, shield glows, downed poses, arrow prompt icons and timer ring, a reload bar, portraits (crop from the 3x sheets), UI frames, the host crown, vote bubbles, and all sound and music. Sounds and music go through one audio service so they can be dropped in later.
@@ -411,6 +484,23 @@ networking stays behind `ICombatSession` and `NetSession`. M9 (polish) and M10 (
   - the snapshot reports each unit's facing, and the holy wave leaves every carried enemy facing left.
 - In Godot (F5): the gallery shows every side, down and up sheet; in a quick fight, walking up and down shows the back and front views, Shift turns in place, and enemies visibly turn and strike up and down.
 
+**M6.7 – New enemies and boss fights** (added 2026-12-12; test-first)
+- The six new enemy types and the slimeling (section 6.2) as registry entries with their own act steps, replacing the armored skeleton and bone hound placeholders; `enemyChances` and `maxAlive` in fights (6.3); boss choice by villain and the shared boss parts (6.4); the troll king, bone lich and Grave Admiral fights (6.7 to 6.9); `danger_tile`, rubble, the frost beam, the anchor and chain, the tide and explosions in the Combat scene; the second mixed test fight and the boss test in the main menu; the new sheets and effects in the gallery.
+- Write each rule test before its code. Acceptance: rules tests that
+  - armor takes 8 off a basic hit, never below 1, and takes nothing off holy lance or holy arrow damage;
+  - a bone hound leaps over the hero in front only when the square behind is free, only once, and lands facing back;
+  - a powder keg's blast hits heroes and enemies in its 3 by 3 and nothing outside it; killing it early still blows it up after 0.2 s; one blast sets off a keg next to it;
+  - a wraith walks through a hero; while faded a cannonball and an Elf arrow fly through it and the holy arrow hits it; its hit drains 15 faith;
+  - a bog slime's death makes 2 slimelings in the rows above and below (its own square at the top or bottom edge), and slimelings don't split;
+  - a burrowed worm can't be hit or blocked, surfaces in front of the frontmost hero in its row after the warning, and then never moves;
+  - `enemyChances` and `maxAlive` are respected over many seeded spawns;
+  - each villain gets the boss fight in `campaign.villainBoss`, and an unlisted villain gets the crowned skeleton;
+  - a telegraphed attack hits a hero who stays on a marked square and misses one who stepped off before it landed;
+  - the lich takes no damage while a crystal lives, takes damage once all are broken, and regrows 2 crystals once at half HP;
+  - the troll king's rubble blocks walking but not an arrow, and goes after 8 s; his phase 2 starts once at half HP and calls a club troll and a rock troll;
+  - the anchor drags the hooked hero up to 3 squares, stops before an occupied square, cancels a charge, and does nothing when parried; the tide pushes every standing hero 1 square left and never off the grid.
+- In Godot (F5): the gallery shows every new sheet; the second mixed test fight and each boss test play to a win or a loss, with the warnings visible before every boss attack.
+
 **M7 – Multiplayer over local network**
 - NetSession with offline and ENet transports, Lobby, Class Select with unique picks, synced voting, synced combat, prompts for each player's own hero, and disconnect handling.
 - Acceptance: four game windows on one PC can host and join, pick four different classes, vote with the timer, and finish a run; each player answers only their own prompts; closing a client mid-fight removes their hero (section 12); closing the host returns everyone to the menu.
@@ -443,7 +533,7 @@ Items marked confirmed or decided are settled. The rest are still guesses to con
 10. **Melee:** the Paladin's lance and the Cleric's censer hit every enemy in the square in front.
 11. **Parried arrows** fly back down the row and hit the first enemy, not the archer who shot them.
 12. **The spearman's shield** blocks hits from every side, and his spear reaches 2 squares.
-13. **Armored skeleton and bone hound** stand in as tinted skeletons until they're designed.
+13. **Armored skeleton and bone hound** stood in as tinted skeletons until they were designed; replaced by guess 33 (2026-12-12).
 14. **Prompts online:** each player's own game runs their prompt and reports pass or fail; no answer in time counts as a fail.
 15. **Disconnects (decided 2026-12-12):** a leaving player's hero is removed, with no bot taking over; the host leaving ends the run.
 16. **Controller buttons:** left stick or d-pad, A basic, X skill, Y ult.
@@ -463,3 +553,11 @@ Items marked confirmed or decided are settled. The rest are still guesses to con
 30. **Dropped with 6.6.** **Enemies changing row (guess):** they face up or down while stepping between rows, then turn toward the hero once in that row (one more step). With nobody standing, a vertical-facing enemy turns left and wanders as before.
 31. **Dropped with 6.6.** **Ranged enemies shoot along column 9 (guess):** an archer or rock troll with no hero in its row but one in column 9 above or below turns and shoots up or down the column.
 32. **Dropped with 6.6.** **Unchanged by facing (guess):** the ice wizard's slow and the necromancer's buff still cover a row, the necromancer never turns, and the Paladin parries attacks from every side.
+33. **New enemy types (guess, M6.7):** armored skeleton 90 HP with 8 armor (holy ignores it); bone hound 25 HP, speed 2, one leap per life; powder keg 20 HP, 1.5 s fuse, 35 damage in a 3 by 3 to heroes and enemies, not parryable; wraith 35 HP, solid 2.5 s and faded 2 s, drains 15 faith; bog slime 80 HP splitting into 2 slimelings of 20 HP; grave worm 70 HP, 0.8 s warning, 15 burst then a 12 bite every 1.5 s, never moves once up.
+34. **Where the new types appear (guess):** fight 1 gets 10% bone hounds and 8% armored skeletons; fight 2 adds kegs, wraiths, slimes and worms at 4 to 8% each, with at most 2 kegs and 2 worms alive; story events changed: the collapsed mine now sends a grave worm, the ghost ship 2 wraiths and a powder keg, the stuck cart trap a skeleton and a bog slime.
+35. **Boss by villain (guess):** King Ossian the Hollow fights as the Mountain King (troll), Lady Marrow and Mother Ossuary as the bone lich, the Grave Admiral as himself; the Bone Abbot and the Rattling Bishop keep the crowned skeleton. A sixth villain made for the troll would need the villain-count test changed.
+36. **Telegraphs (guess):** a marked square hits whoever stands on it when the attack lands; 1.2 to 1.5 s warnings; boss slams, boulders, frost lance, broadside and keg blasts can't be parried, but hammer swings and the anchor can.
+37. **Mountain King (guess):** 900 HP, speed 0.3, 30 hammer; slam every 8 s (25 in the 3 by 3 in front); 2 boulders every 6 s (20 each) leaving rubble for 8 s; phase 2 at half HP calls a club troll and a rock troll, slams every 5 s and moves 1.5 times as fast.
+38. **Bone lich (guess):** 700 HP, never walks; immune while any of 3 soul crystals (60 HP) lives; frost lance every 5 s on a hero's row (18 and ×0.6 for 3 s); 2 skeletons every 12 s; teleports every 6 s once the crystals are gone; 2 crystals regrow once at half HP.
+39. **Grave Admiral (guess):** 800 HP, holds at column 8, 15 cutlass; anchor every 9 s at the hero furthest back (10 damage, pulls up to 3 squares, parryable, cancels a charge); broadside every 10 s on 2 columns from 0 to 5 (25), then faded for 2 s; phase 2 at half HP: a tide every 8 s pushes heroes 1 square left, and a keg or wraith every 7 s.
+40. **Test menu (guess):** the second mixed test fight and a boss test that picks any of the three new boss fights are main menu options next to the quick fight.

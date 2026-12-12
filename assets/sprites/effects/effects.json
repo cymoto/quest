@@ -187,5 +187,102 @@
     },
     "note": "The Cleric's wings when she faces up or down. Put feet_anchor on her feet. Facing down (front view) draw them behind her; facing up (back view) her back is toward us, so draw them in front of her. Same timing as angel_wings."
   },
-  "_vertical_note": "Effects with \"_vertical\" in the name are for shots and beams that travel up or down a column. cannonball and rock are round and work in every direction; holy_wave always sweeps left to right."
+  "_vertical_note": "Effects with \"_vertical\" in the name are for shots and beams that travel up or down a column. cannonball and rock are round and work in every direction; holy_wave always sweeps left to right.",
+  "danger_tile": {
+    "files": [
+      "danger_tile_1x.png",
+      "danger_tile_3x.png"
+    ],
+    "frame_size_1x": [
+      40,
+      32
+    ],
+    "frame_count": 2,
+    "note": "Warning square for a telegraphed attack (boss slams, boulders, frost lance, broadside, powder keg blast). Exactly one grid square. Alternate the two frames every 0.15 s and blink faster in the last 0.3 s before the hit (PLAN 6.7 to 6.9)."
+  },
+  "explosion": {
+    "files": [
+      "explosion_1x.png",
+      "explosion_3x.png"
+    ],
+    "frame_size_1x": [
+      32,
+      32
+    ],
+    "frame_count": 5,
+    "centre": {
+      "x": 16,
+      "y": 17
+    },
+    "note": "Powder keg blast and the Grave Admiral's broadside: flash, fireball, smoke. Play over 0.4 s centred on each square hit; shake the screen."
+  },
+  "anchor": {
+    "files": [
+      "anchor_1x.png",
+      "anchor_3x.png"
+    ],
+    "size_1x": [
+      11,
+      13
+    ],
+    "rope_end": {
+      "x": 5,
+      "y": 0
+    },
+    "note": "The Grave Admiral's thrown anchor (PLAN 6.9). Flies flat along the row; draw a line of chain_link from his anchor_hand anchor to rope_end. A parried anchor drops to the floor and fades."
+  },
+  "chain_link": {
+    "files": [
+      "chain_link_1x.png",
+      "chain_link_3x.png"
+    ],
+    "size_1x": [
+      5,
+      3
+    ],
+    "note": "Repeat every 4 px along the line from the Grave Admiral's hand to the anchor."
+  },
+  "frost_beam": {
+    "files": [
+      "frost_beam_1x.png",
+      "frost_beam_3x.png"
+    ],
+    "frame_size_1x": [
+      40,
+      12
+    ],
+    "frame_count": 3,
+    "note": "The bone lich's frost lance (PLAN 6.8): one 40 px tile per grid square, repeated across the whole row at the height of a unit's chest (about 18 px above the feet). Cycle the frames every 80 ms for 0.4 s."
+  },
+  "tide_wave": {
+    "files": [
+      "tide_wave_1x.png",
+      "tide_wave_3x.png"
+    ],
+    "frame_size_1x": [
+      24,
+      192
+    ],
+    "frame_count": 3,
+    "front": {
+      "x": 3,
+      "note": "the white left edge is the wave front"
+    },
+    "note": "The Grave Admiral's phase 2 tide (PLAN 6.9): a wall of sea water exactly as tall as the 6 grid rows, moving right to left. Put its top on the grid's top edge; cycle the frames every 100 ms."
+  },
+  "rubble": {
+    "files": [
+      "rubble_1x.png",
+      "rubble_3x.png"
+    ],
+    "size_1x": [
+      32,
+      22
+    ],
+    "feet": {
+      "x": 16,
+      "y": 21
+    },
+    "note": "A boulder pile left by the Mountain King's thrown boulders (PLAN 6.7). Fills one square and blocks walking (not shots) while it lasts; fade out over the last second."
+  }
 }

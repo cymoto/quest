@@ -1,0 +1,65 @@
+{
+  "name": "soul_crystal",
+  "files": {
+    "1x": "soul_crystal_sheet_1x.png",
+    "3x": "soul_crystal_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 4,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "left",
+  "kind": "enemy",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle_1"
+    },
+    {
+      "index": 1,
+      "name": "idle_2"
+    },
+    {
+      "index": 2,
+      "name": "cracked"
+    },
+    {
+      "index": 3,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true,
+      "ms_per_frame": [
+        400,
+        400
+      ],
+      "note": "resting glow (named walk because the combat screen rests on walk; it never moves)"
+    },
+    "hurt": {
+      "frames": [
+        2
+      ],
+      "loop": false,
+      "note": "show below half HP"
+    },
+    "death": {
+      "frames": [
+        3
+      ],
+      "loop": false
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame at the feet line, same as the skeleton"
+  },
+  "notes": "Soul crystal: the bone lich's shield anchor, a violet crystal on a bone plinth. Never moves (PLAN 6.8)."
+}
