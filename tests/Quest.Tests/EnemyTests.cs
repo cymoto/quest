@@ -25,11 +25,22 @@ public class SpearmanTests
     }
 
     [Fact]
-    public void Spear_reaches_two_squares()
+    public void The_shield_spearman_does_not_strike_from_two_squares_away()
     {
         var sim = CombatTestKit.Solo("elf", 2, 3);
         var elf = sim.OnlyHero();
-        sim.Spawn("spearman", 2, 5);
+        var spearman = sim.Spawn("spearman", 2, 5);
+        sim.Run(1 / 0.6 + 0.01);
+        Assert.Equal(elf.MaxHp, elf.Hp, 6);
+        Assert.Equal(new GridPos(2, 4), spearman.Pos); // it steps in instead
+    }
+
+    [Fact]
+    public void The_shield_spearman_strikes_from_the_next_square()
+    {
+        var sim = CombatTestKit.Solo("elf", 2, 3);
+        var elf = sim.OnlyHero();
+        sim.Spawn("spearman", 2, 4);
         sim.Run(1 / 0.6 + 0.01);
         Assert.True(elf.Hp < elf.MaxHp);
     }

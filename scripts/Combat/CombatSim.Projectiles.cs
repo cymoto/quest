@@ -99,6 +99,38 @@ public sealed partial class CombatSim
         }
     }
 
+    // ---- units stepping into shots ----
+    // A shot checks a square as it passes the square's centre. A unit that steps toward a shot can swap sides
+    // with it between two frames, so every step also checks the shots the unit walked into or past.
+
+    /// <summary>A hero shot an enemy just stepped into (or through) hits it now.</summary>
+    private void CheckShotsMetByEnemy(EnemyUnit enemy, GridPos from)
+    {
+        foreach (var shot in ShotsInRow(enemy.Pos.Row, hitsHeroes: false))
+            if (!shot.AlreadyHit.Contains(enemy.Id) && Meets(shot, from, enemy.Pos)) HitEnemiesAt(shot, enemy.Pos);
+    }
+
+    /// <summary>An enemy shot a hero just stepped into (or through) hits them now.</summary>
+    private void CheckShotsMetByHero(HeroUnit hero, GridPos from)
+    {
+        foreach (var shot in ShotsInRow(hero.Pos.Row, hitsHeroes: true))
+            if (hero.IsStanding && Meets(shot, from, hero.Pos)) HitHeroAt(shot, hero.Pos);
+    }
+
+    private System.Collections.Generic.List<Projectile> ShotsInRow(int row, bool hitsHeroes) =>
+        Projectiles.Where(p => p.IsFlying && p.Row == row && p.HitsHeroes == hitsHeroes).ToList();
+
+    /// <summary>
+    /// True when a unit stepping from 'from' to 'to' meets the shot: the shot is inside the new square
+    /// (squares run half a column either side of their centre), or the unit walked past it along the row.
+    /// </summary>
+    public static bool Meets(Projectile shot, GridPos from, GridPos to)
+    {
+        if (Math.Abs(shot.X - to.Col) <= 0.5) return true;
+        if (from.Row != to.Row) return false;
+        return shot.X > Math.Min(from.Col, to.Col) && shot.X < Math.Max(from.Col, to.Col);
+    }
+
     public void EndProjectile(Projectile shot)
     {
         if (shot.Ended) return;

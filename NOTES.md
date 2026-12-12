@@ -70,6 +70,10 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | The holy wave stops a carried enemy left of the first *standing* hero in its row (downed heroes don't block) | `HolyWave.Destination` |
 | The club troll's screen shake waits for M9's shake setting | M9 |
 | A fight listing exact enemies (`fights.<key>.enemies`) has one unscaled wave; story removals can't take it below its list | `FightPlan.FixedWave` |
+| Melee enemies chase the nearest standing hero (rows plus columns; ties to the nearer row, then the lower id), change row first, sidestep when a hero blocks the row change, turn to face a hero behind them | `EnemyMoves.MeleeStep`, `CombatGrid.NearestStandingHero` |
+| A unit stepping onto or past a flying shot is hit at once (a shot only checks squares as it crosses their centre) | `CombatSim.Meets` |
+| Spearman reach 1 (was 2, from playtesting) | `enemies.spearman.reach` |
+| A run keeps the first event of each twin group in the shuffled pool | `CampaignGenerator.OnePerTwinGroup` |
 | Spawn roll: one roll picks archer, then spearman, else skeleton; an archer over the cap becomes a skeleton | `WaveDirector.PickRandomType` |
 
 ## Solo balance run (milestone 5)

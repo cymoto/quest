@@ -200,6 +200,32 @@ public class CampaignTests
     }
 
     [Fact]
+    public void A_run_uses_at_most_one_event_from_each_twin_group()
+    {
+        var library = TestData.Story();
+        for (int i = 0; i < 60; i++)
+        {
+            var run = Generate($"twins-{i}", "paladin", "cleric", "elf", "pirate");
+            var groups = run.Nodes.Where(n => n.IsStory).Select(n => TwinGroup(library, n.Event.Id)).ToList();
+            Assert.Equal(groups.Count, groups.Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public void Each_twin_can_be_the_one_picked()
+    {
+        var picked = new HashSet<string>();
+        for (int i = 0; i < 200; i++)
+            foreach (var node in Generate($"twin-pick-{i}", "elf").Nodes.Where(n => n.IsStory)) picked.Add(node.Event.Id);
+        Assert.Contains("beggar", picked);
+        Assert.Contains("beggar_thief", picked);
+        Assert.Contains("shrine", picked);
+        Assert.Contains("shrine_dark", picked);
+    }
+
+    private static string TwinGroup(Quest.Data.StoryLibrary library, string id) => library.Event(id).Twin ?? id;
+
+    [Fact]
     public void The_same_seed_and_choices_give_the_same_run()
     {
         Assert.Equal(PlayThrough("same"), PlayThrough("same"));

@@ -51,6 +51,17 @@ public sealed class CombatGrid
         return rows.OrderBy(r => Math.Abs(r - fromRow)).ThenBy(r => r).First();
     }
 
+    /// <summary>
+    /// The standing hero an enemy at 'from' goes after: the fewest squares away (rows plus columns),
+    /// ties to the hero in the nearer row, then the lower id. Null when nobody is standing.
+    /// </summary>
+    public HeroUnit NearestStandingHero(GridPos from) => _heroes
+        .Where(h => h.IsStanding)
+        .OrderBy(h => Math.Abs(h.Pos.Row - from.Row) + Math.Abs(h.Pos.Col - from.Col))
+        .ThenBy(h => Math.Abs(h.Pos.Row - from.Row))
+        .ThenBy(h => h.Id)
+        .FirstOrDefault();
+
     /// <summary>Rows whose square in this column holds no hero, standing or down.</summary>
     public List<int> RowsWithNoHeroAt(int col) =>
         Enumerable.Range(0, Rows).Where(r => HeroAt(new GridPos(r, col)) == null).ToList();

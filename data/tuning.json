@@ -132,7 +132,7 @@
       "shieldHp": 150,
       "dmg": 12,
       "speed": 0.6,
-      "reach": 2
+      "reach": 1
     },
     "skeleton_archer": {
       "hp": 30,

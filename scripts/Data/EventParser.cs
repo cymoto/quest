@@ -25,6 +25,7 @@ public sealed class EventParser
             Text = RequiredText(obj, "text"),
             Mood = ReadMood(obj),
             Image = JsonRead.String(obj, "image"),
+            Twin = JsonRead.String(obj, "twin"),
             Requires = obj["requires"]?.DeepClone(),
         };
         if (ev.Requires != null) _check.Condition(ev.Requires, "requires");

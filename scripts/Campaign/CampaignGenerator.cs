@@ -57,10 +57,17 @@ public sealed class CampaignGenerator
         }).ToList();
     }
 
+    /// <summary>
+    /// Keeps only the first event of each twin group in an already shuffled list, so each twin is equally likely
+    /// and a run never shows the same scene twice. Events without a twin are their own group.
+    /// </summary>
+    private static List<StoryEvent> OnePerTwinGroup(List<StoryEvent> shuffled) =>
+        shuffled.GroupBy(e => e.Twin ?? e.Id).Select(g => g.First()).ToList();
+
     /// <summary>Different events the party can meet; if the pool runs short, events repeat (and it is logged).</summary>
     private List<StoryEvent> PickEvents(RunData data, EventResolver resolver, SeededRandom picker, int needed)
     {
-        var pool = picker.Shuffled(_library.Events.Where(e => resolver.IsAvailable(e, data)));
+        var pool = OnePerTwinGroup(picker.Shuffled(_library.Events.Where(e => resolver.IsAvailable(e, data))));
         if (pool.Count == 0) throw new System.InvalidOperationException("No story events are available for this party.");
         if (pool.Count < needed) Log.Warn($"Campaign: only {pool.Count} events fit this party; some will repeat.");
         return Enumerable.Range(0, needed).Select(i => pool[i % pool.Count]).ToList();

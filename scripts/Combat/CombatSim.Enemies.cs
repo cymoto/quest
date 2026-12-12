@@ -80,8 +80,10 @@ public sealed partial class CombatSim
 
     public void MoveEnemy(EnemyUnit enemy, GridPos to)
     {
+        var from = enemy.Pos;
         enemy.Pos = to;
         Emit(new CombatEvent(CombatEventKind.EnemyMoved, enemy.Id, Pos: to, Amount: enemy.Facing));
+        CheckShotsMetByEnemy(enemy, from);
     }
 
     public void TurnEnemy(EnemyUnit enemy)

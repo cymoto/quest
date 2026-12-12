@@ -143,7 +143,7 @@ Shared melee step (skeleton and spearman):
 | Type id | Sheet | HP | Damage | Speed | Behaviour |
 |---|---|---|---|---|---|
 | skeleton | skeleton | 40 | 8 | 1 | Melee step, reach 1 |
-| spearman | spearman, then spearman_broken | 50, plus a 150 HP shield | 12 | 0.6 | Melee step, reach 2. The shield soaks all damage first, from any side; leftover damage from the breaking hit goes to HP. Swap to the broken sheet when it breaks. |
+| spearman | spearman, then spearman_broken | 50, plus a 150 HP shield | 12 | 0.6 | Melee step, reach 1 (was 2; changed by the designer 2026-12-12 after playtesting). The shield soaks all damage first, from any side; leftover damage from the breaking hit goes to HP. Swap to the broken sheet when it breaks. |
 | skeleton_archer | archer | 30 | 6 per arrow | 1 | Never walks forward. Stays on the back column, steps up or down one row at a time toward the nearest row with a standing hero, and once in such a row aims for 0.4 s then shoots left down the row every 2.5 s. Arrows fly at 6 squares a second and hit the first standing hero they reach. |
 | rock_troll | rock_troll | 140 | 20 per rock | 0.4 | **guess**, see below. Ranged like the archer: holds the back column and steps up or down one row at a time toward the nearest row with a standing hero. In such a row it lifts a boulder for 0.8 s (`attack_windup`) and throws it left down the row every 4 s (`attack_strike`). Rocks (`effects/rock`) fly at 5 squares a second and hit the first standing hero. Rocks join the parry queue like arrows; a parried rock flies back gold. |
 | club_troll | club_troll | 200 | 30 | 0.35 | **guess**. Melee step, reach 1. Slow and tough, one huge hit (shake the screen). No knockback or stun. |
@@ -324,7 +324,7 @@ networking stays behind `ICombatSession` and `NetSession`. M9 (polish) and M10 (
 - Acceptance: rules tests for every ability in sections 5.2 to 5.5, including: melee hits every enemy in the square in front; basic arrows and cannonballs stop at the first enemy; pierce hits all enemies ahead in the row; the volley fires in all six rows; the Pirate can't fire unloaded or move while reloading or burning; the holy arrow's damage and faith follow the charge curve and it hits every enemy ahead in her row; the heal scales with faith, empties the meter, revives a downed hero and keeps the meter with nobody in front; a missed heal prompt still empties the meter; a wrong arrow resets a prompt; a missed parry lands every queued attack at once; a queued attacker dying drops only its attack.
 
 **M5 – All enemies**
-- The spearman (shield, broken sheet, reach 2), the skeleton archer (back column, row seeking, aim, arrows into the parry queue, parried arrows flying back), placeholder armored skeleton and bone hound, the spawn chances and archer cap, fight 1 and fight 2 from tuning.json.
+- The spearman (shield, broken sheet, reach 1), the skeleton archer (back column, row seeking, aim, arrows into the parry queue, parried arrows flying back), placeholder armored skeleton and bone hound, the spawn chances and archer cap, fight 1 and fight 2 from tuning.json.
 - Acceptance: the spearman's shield absorbs damage until broken and the leftover goes to HP; archers never leave column 9 and only shoot rows with a standing hero; fight 1 and fight 2 play through to a win or a loss with one hero at solo wave size, and the designer gets a note of how far the hero got and how long it took, for tuning.
 
 **M6 – Story mode and the full campaign, solo**

@@ -12,6 +12,8 @@ public sealed class StoryEvent
     public string Mood;
     /// <summary>Name of its scene picture in assets/story/scenes (without .png), or null for none.</summary>
     public string Image;
+    /// <summary>Look-alike group: a run uses at most one event per twin group. Null when it has no twins.</summary>
+    public string Twin;
     /// <summary>Condition the party must meet for the event to appear in a run, or null.</summary>
     public JsonNode Requires;
     public List<StoryChoice> Choices = new();

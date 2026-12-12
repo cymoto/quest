@@ -16,6 +16,14 @@ public class EventLoaderTests
     }
 
     [Fact]
+    public void Twin_groups_are_read_from_the_twin_field()
+    {
+        var library = TestData.Story();
+        Assert.Equal("beggar", library.Event("beggar_thief").Twin);
+        Assert.Equal(9, library.Events.Where(e => e.Twin != null).Select(e => e.Twin).Distinct().Count());
+    }
+
+    [Fact]
     public void Every_starter_event_names_a_scene_picture_that_exists()
     {
         var root = TestData.ProjectDir;

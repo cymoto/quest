@@ -80,9 +80,11 @@ public sealed partial class CombatSim
         if (dCol != 0) hero.Facing = Math.Sign(dCol);
         var target = hero.Pos.Step(dRow, dCol);
         if (!Grid.IsFreeForHero(target)) return false;
+        var from = hero.Pos;
         hero.Pos = target;
         hero.MoveCooldownLeft = Tuning.Num("general.moveCooldown");
         Emit(new CombatEvent(CombatEventKind.HeroMoved, hero.Id, Pos: target, Amount: hero.Facing));
+        CheckShotsMetByHero(hero, from);
         return true;
     }
 
