@@ -199,5 +199,5 @@ event from each twin pair (49 events), and the UI has the black and teal theme w
 
 **Deferred:** online co-op. M7 (local network) and M8 (Steam) are on hold while the offline game is finished;
 the M7 groundwork (Host game / Join game, the smoke runs) is in and working but not yet playtested with four
-windows. The art and plan for facing up and down (M6.6) are in; the code for it is next. Then offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
+windows. Facing up and down (M6.6) was dropped; its unused sprites stay in the assets. Next offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
 See PLAN.md section 16.

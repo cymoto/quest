@@ -113,7 +113,7 @@ Redesigned 2026-12-12, after M4 was built; `ClericKit` was reworked to the rules
 ### 5.6 Shared ability rules
 
 - An ability can't be used while it's cooling down or while its hero is busy (reloading, breathing fire).
-- "The square in front" is the square next to the hero in the direction they face. "Down the row" means from the hero toward the grid edge they face. Since 6.6, heroes can face up or down too, and both mean the same thing along their column.
+- "The square in front" is the square next to the hero in the direction they face. "Down the row" means from the hero toward the grid edge they face. (Section 6.6, facing up and down, was dropped.)
 - Shields absorb damage after DEF. A new shield keeps the larger of the old and new amounts and the longer time.
 - No friendly fire.
 - A hero at 0 HP is down: they lie in their square, can't act and can't be hit. Only the Cleric's ult revives during a fight. After a fight, downed heroes get up with 20 HP (**guess**, from the story demo). If every hero is down at once, the fight is lost and the run ends.
@@ -123,7 +123,7 @@ Redesigned 2026-12-12, after M4 was built; `ClericKit` was reworked to the rules
 ### 6.1 Grid and movement
 
 - 6 rows by 10 columns. Column 0 is the left edge, column 9 the right edge.
-- Heroes move freely one square at a time in any direction, with a 0.15 s move delay, and face the way they last moved left or right (they start facing right). Sprites face right; flip them to face left. **Section 6.6 extends this to four directions** (up and down too, a Turn key, and up/down sprite sheets).
+- Heroes move freely one square at a time in any direction, with a 0.15 s move delay, and face the way they last moved left or right (they start facing right). Sprites face right; flip them to face left. (Section 6.6 would have extended this to four directions; it was dropped.)
 - A hero can't enter a square that holds another hero (standing or down) or any enemy.
 - Starting squares (row, column, counting from 0 at the top left): Paladin (2, 3), Cleric (2, 2), Elf (1, 1), Pirate (4, 1).
 - **Enemies can share a square with each other.** Nothing blocks an enemy except a standing hero and the grid edge. Enemies walk over downed heroes. Enemies in a shared square are drawn fanned out slightly so each stays visible.
@@ -133,7 +133,7 @@ Redesigned 2026-12-12, after M4 was built; `ClericKit` was reworked to the rules
 
 Enemy types live in a registry keyed by type id. Each entry gives its sprite sheet, its stats from tuning.json, an optional setup step when it spawns, and an **act** step the simulation calls once per enemy step (every 1 / speed seconds, slowed by the fight-start slow). New enemy types are added as new entries with their own act step; the combat system never checks for a type by name. The designer plans to write custom behaviours, so keep the shared helpers (move toward a hero row, melee strike, shoot along a row) easy to reuse.
 
-Shared melee step (skeleton and spearman). **Replaced by the four-direction step in section 6.6**, which also adds vertical attacks to the ranged step:
+Shared melee step (skeleton and spearman). (Section 6.6 would have replaced it with a four-direction step; it was dropped.)
 
 1. If its row has no standing hero, it moves one row toward the nearest row that has one, unless a standing hero is in that square. That uses up the step.
 2. Otherwise, it looks up to its reach ahead and strikes the first standing hero there (against a player-controlled Paladin the strike joins the parry queue instead).
@@ -193,7 +193,9 @@ A fight node opens the grid combat and passes in:
 
 It returns: won or lost, each hero's HP and down state after the fight, and a summary for the end screen (damage dealt, healing done, times downed, parries). The story map then clears the next-fight changes, gets downed heroes up with 20 HP (confirmed by the designer), and moves on.
 
-### 6.6 Facing up, down, left and right (added 2026-12-12)
+### 6.6 Facing up, down, left and right (added 2026-12-12, dropped 2026-12-12)
+
+**Dropped:** the designer decided not to do up and down facing. Nothing in this section is built or planned; units keep facing left or right. The up and down sprite sheets stay in the assets, unused. The rest of this section is kept only as a record.
 
 The designer asked for heroes and enemies to attack up and down as well as sideways. Every unit now faces one of four directions, and every rule that says "the square in front", "ahead", "down the row" or "in her row" works along the line the unit faces. Built in milestone M6.6. Numbers are in `facing` in tuning.json; every rule marked **guess** is also in section 17.
 
@@ -253,7 +255,7 @@ Other enemy rules:
 ## 7. Controls
 
 - Move: WASD or the arrow keys. Basic: J, Space, or hold the left mouse button (holding repeats it). Skill: K or the right mouse button. Ult: L or Q.
-- Turn in place: hold Shift and press a direction (section 6.6; **guess**). Pressing a direction toward a square you can't enter also turns you without moving.
+- (Dropped with section 6.6.) Turn in place: hold Shift and press a direction (section 6.6; **guess**). Pressing a direction toward a square you can't enter also turns you without moving.
 - Arrow prompts (parry, heal) are answered with WASD or the arrow keys. While a player's own prompt is up, those keys answer the prompt and don't move them.
 - Controller (**guess**, not prototyped): left stick or d-pad to move and answer prompts, A basic, X skill, Y ult, hold left shoulder to turn in place.
 - Every input is remappable in Settings.
@@ -330,7 +332,7 @@ Boot → Main Menu (Play solo, Host game, Join, Settings, Quit) → Lobby → Cl
 
 Every sheet is one horizontal row of 40 by 30 pixel frames at 1x and at 3x, with a JSON file giving frame names, suggested animations, anchor points and notes. Heroes face right; enemies face left.
 
-**Up and down sheets (added 2026-12-12):** every hero and enemy below also has a `_down_sheet` (front view) and an `_up_sheet` (back view) with the same frames, in 40 by 48 frames (trolls 60 by 60). See section 6.6 for how to use them, plus the vertical effects `arrow_vertical`, `holy_arrow_vertical`, `holy_lance_vertical` and `angel_wings_front`.
+**Up and down sheets (added 2026-12-12):** every hero and enemy below also has a `_down_sheet` (front view) and an `_up_sheet` (back view) with the same frames, in 40 by 48 frames (trolls 60 by 60). Section 6.6 was dropped, so these sheets are unused for now. It describes them, plus the vertical effects `arrow_vertical`, `holy_arrow_vertical`, `holy_lance_vertical` and `angel_wings_front`.
 
 - **heroes/paladin** (white and red): idle, walk_step, attack_windup, attack_thrust, shield. Anchors: lance tip, shield centre, prompt position.
 - **heroes/cleric** (redesigned 2026-12-12): idle, swing, crouch, pray, shoot. Animations: idle, attack, kneel, pray (loops while charging), shoot, recover. Anchors: censer vent in each pose, swing pivot, charge glow centre, prayer hands, arrow start, prompt position.
@@ -395,7 +397,7 @@ networking stays behind `ICombatSession` and `NetSession`. M9 (polish) and M10 (
 - Rework `PaladinKit` to the holy lance and holy wave (section 5.2) and remove the old shield keys from tuning.json; add the rock troll, club troll, ice wizard and necromancer to the enemy registry with their auras (section 6.2); the mixed test fight in the main menu (section 6.3); the new sheets and effects in the gallery.
 - Acceptance: rules tests that the holy lance hits enemies 1 to 3 squares ahead (all stacked ones) and not 4; the holy wave carries every enemy to column 9 (or the farthest free square before a hero), moves no hero and drops their queued parry attacks; rocks join the parry queue; the ice wizard stops at column 5 and slows only heroes in his row, and only while alive; a necromancer never moves and buffs only other enemies in his row; two of either in a row don't stack. The mixed test fight plays through to a win or a loss.
 
-**M6.6 – Facing up and down** (added 2026-12-12, after M6.5; test-first)
+**M6.6 – Facing up and down** (added 2026-12-12, after M6.5; test-first) **Dropped 2026-12-12: not to be built.**
 - Four-way facing for heroes and enemies (section 6.6): the `Dir` type, the line ahead, vertical shots, the Turn input action, every hero ability along a column, the new melee step with vertical strikes, the ranged step's column shot, facing in snapshots and events, and the up and down sprite sheets and vertical effects in the Combat scene and the gallery.
 - Write each rule test before its code. Acceptance: rules tests that
   - a direction key moves and faces that way in all four directions; pressing toward an edge, a hero or an enemy only turns; Turn plus a direction only turns; a charging Cleric, a reloading or burning Pirate and a downed hero can't turn;
@@ -454,10 +456,10 @@ Items marked confirmed or decided are settled. The rest are still guesses to con
 23. **Ice wizard (guess):** 45 HP, 5 damage poke, speed 0.8, holds at column 5; heroes in his row move and recharge at ×0.6 (not the reload); doesn't stack.
 24. **Necromancer (guess):** 60 HP, no attack, never moves from column 9; other enemies in his row deal ×1.5 damage and act ×1.3 faster, including projectiles; doesn't stack.
 25. **Where the new enemies appear (guess):** not in fight 1, fight 2 or the boss fight until the designer sets how often; the mixed test fight is a main menu option next to the quick fight.
-26. **Turning (guess):** pressing toward a square you can't enter turns you; holding Turn (Shift, controller left shoulder) plus a direction turns in place; turning waits on the move delay (0.15 s); a hero who can't move can't turn.
-27. **Holy wave and facing (guess):** the holy wave still always sweeps left to right whatever way the Paladin faces, and every enemy it carries lands facing left.
-28. **Elf volley facing up or down (guess):** one arrow in every column (10 arrows) instead of every row (6).
-29. **Enemies turning (guess):** an enemy turning to face a hero in reach, or turning along its row, uses up its step, so the hit comes a step later; with two heroes in reach it faces the nearest, preferring its own row, then the one above.
-30. **Enemies changing row (guess):** they face up or down while stepping between rows, then turn toward the hero once in that row (one more step). With nobody standing, a vertical-facing enemy turns left and wanders as before.
-31. **Ranged enemies shoot along column 9 (guess):** an archer or rock troll with no hero in its row but one in column 9 above or below turns and shoots up or down the column.
-32. **Unchanged by facing (guess):** the ice wizard's slow and the necromancer's buff still cover a row, the necromancer never turns, and the Paladin parries attacks from every side.
+26. **Dropped with 6.6.** **Turning (guess):** pressing toward a square you can't enter turns you; holding Turn (Shift, controller left shoulder) plus a direction turns in place; turning waits on the move delay (0.15 s); a hero who can't move can't turn.
+27. **Dropped with 6.6.** **Holy wave and facing (guess):** the holy wave still always sweeps left to right whatever way the Paladin faces, and every enemy it carries lands facing left.
+28. **Dropped with 6.6.** **Elf volley facing up or down (guess):** one arrow in every column (10 arrows) instead of every row (6).
+29. **Dropped with 6.6.** **Enemies turning (guess):** an enemy turning to face a hero in reach, or turning along its row, uses up its step, so the hit comes a step later; with two heroes in reach it faces the nearest, preferring its own row, then the one above.
+30. **Dropped with 6.6.** **Enemies changing row (guess):** they face up or down while stepping between rows, then turn toward the hero once in that row (one more step). With nobody standing, a vertical-facing enemy turns left and wanders as before.
+31. **Dropped with 6.6.** **Ranged enemies shoot along column 9 (guess):** an archer or rock troll with no hero in its row but one in column 9 above or below turns and shoots up or down the column.
+32. **Dropped with 6.6.** **Unchanged by facing (guess):** the ice wizard's slow and the necromancer's buff still cover a row, the necromancer never turns, and the Paladin parries attacks from every side.
