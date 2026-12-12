@@ -36,14 +36,15 @@ public static class EnemyMoves
     }
 
     /// <summary>
-    /// Moves one row toward the target's row. If a standing hero fills that square, it steps one square along
+    /// Moves one row toward the target's row. If a standing hero or rubble fills that square, it steps one square along
     /// its row instead (toward the target's column, or forward), so it can come around the hero.
     /// </summary>
     public static bool MoveTowardRowOf(EnemyUnit enemy, HeroUnit target, CombatSim sim, bool passesHeroes = false)
     {
         if (enemy.Pos.Row == target.Pos.Row) return false;
         var next = enemy.Pos.Step(target.Pos.Row > enemy.Pos.Row ? 1 : -1, 0);
-        if (passesHeroes || sim.Grid.StandingHeroAt(next) == null) { sim.MoveEnemy(enemy, next); return true; }
+        bool open = sim.Grid.IsWalkableForEnemy(next) && (passesHeroes || sim.Grid.StandingHeroAt(next) == null);
+        if (open) { sim.MoveEnemy(enemy, next); return true; }
         SidestepAround(enemy, sim);
         return true;
     }
@@ -53,7 +54,7 @@ public static class EnemyMoves
         foreach (int dir in new[] { enemy.Facing, -enemy.Facing })
         {
             var side = enemy.Pos.Step(0, dir);
-            if (!sim.Grid.Contains(side) || sim.Grid.StandingHeroAt(side) != null) continue;
+            if (!sim.Grid.IsWalkableForEnemy(side) || sim.Grid.StandingHeroAt(side) != null) continue;
             if (dir != enemy.Facing) sim.TurnEnemy(enemy);
             sim.MoveEnemy(enemy, side);
             return;
@@ -122,5 +123,9 @@ public static class EnemyMoves
         return true;
     }
 
-    public static void WalkForward(EnemyUnit enemy, CombatSim sim) => sim.MoveEnemy(enemy, enemy.Ahead());
+    /// <summary>Walks one square ahead, unless rubble is in the way (then it waits).</summary>
+    public static void WalkForward(EnemyUnit enemy, CombatSim sim)
+    {
+        if (!sim.Grid.HasRubble(enemy.Ahead())) sim.MoveEnemy(enemy, enemy.Ahead());
+    }
 }

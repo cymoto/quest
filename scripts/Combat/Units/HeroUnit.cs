@@ -45,6 +45,20 @@ public sealed class HeroUnit : CombatUnit
     /// <summary>How fast it moves and recharges: 1 normally, lower in an ice wizard's row. Set every frame.</summary>
     public double AuraRate { get; set; } = 1;
 
+    /// <summary>A slow that wears off (the lich's frost lance): its rate while it lasts, else 1.</summary>
+    public double TimedSlowRate => _timedSlowLeft > 0 ? _timedSlowRate : 1;
+    private double _timedSlowLeft;
+    private double _timedSlowRate = 1;
+
+    /// <summary>Slows the hero to 'rate' for 'seconds'. A new slow replaces the old one.</summary>
+    public void ApplyTimedSlow(double rate, double seconds)
+    {
+        _timedSlowRate = rate;
+        _timedSlowLeft = seconds;
+    }
+
+    public void TickTimedSlow(double dt) => _timedSlowLeft = Math.Max(0, _timedSlowLeft - dt);
+
     public HeroKit Kit { get; set; }
     public HeroTotals Totals { get; } = new();
 

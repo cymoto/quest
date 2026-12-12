@@ -33,12 +33,12 @@ public sealed partial class CombatSim
         return enemy;
     }
 
-    /// <summary>The boss arrives with its wave, named after the run's villain, HP changed by story events.</summary>
+    /// <summary>The fight's boss type arrives with its wave, named after the run's villain, HP changed by story events.</summary>
     public EnemyUnit SpawnBoss()
     {
         var rows = Grid.RowsWithNoHeroAt(SpawnColumn);
         if (rows.Count == 0) rows = Enumerable.Range(0, Grid.Rows).ToList();
-        var boss = SpawnEnemyAt(Registry.Get(StarterEnemies.Boss), new GridPos(Rng.Pick(rows), SpawnColumn), Setup.BossHpPercent);
+        var boss = SpawnEnemyAt(Registry.Get(Plan.BossType), new GridPos(Rng.Pick(rows), SpawnColumn), Setup.BossHpPercent);
         boss.IsBoss = true;
         boss.DisplayName = Setup.BossName;
         return boss;
@@ -47,12 +47,19 @@ public sealed partial class CombatSim
     /// <summary>The row auras of this frame (ice wizard slow, necromancer buff).</summary>
     public RowAuras Auras { get; private set; } = new();
 
-    /// <summary>Works out this frame's auras and applies them to every hero and enemy.</summary>
-    private void UpdateAuras()
+    /// <summary>
+    /// Works out this frame's auras and applies them to every hero and enemy. A hero slowed by both a row aura and
+    /// a timed slow (the lich's frost lance) gets the stronger of the two, not both.
+    /// </summary>
+    private void UpdateAuras(double dt)
     {
         Auras = new RowAuras();
         foreach (var enemy in Enemies.Where(e => !e.IsDead)) enemy.Type.AddAuras(enemy, Auras, this);
-        foreach (var hero in Heroes) hero.AuraRate = Auras.HeroRate(hero.Pos.Row);
+        foreach (var hero in Heroes)
+        {
+            hero.TickTimedSlow(dt);
+            hero.AuraRate = Math.Min(Auras.HeroRate(hero.Pos.Row), hero.TimedSlowRate);
+        }
     }
 
     /// <summary>Enemies act at full speed, slower during the fight-start slow, faster when buffed.</summary>
@@ -63,7 +70,7 @@ public sealed partial class CombatSim
         {
             var (damage, speed) = Auras.BuffFor(enemy);
             enemy.DamageMult = damage;
-            enemy.SpeedFactor = startSlow * speed;
+            enemy.SpeedFactor = startSlow * speed * enemy.Type.SpeedMult(enemy);
         }
     }
 

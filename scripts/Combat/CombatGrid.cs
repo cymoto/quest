@@ -47,10 +47,21 @@ public sealed class CombatGrid
     }
 
     /// <summary>
-    /// A hero can enter a square on the grid that holds no hero (standing or down) and no enemy that blocks it
-    /// (a burrowed grave worm doesn't).
+    /// A hero can enter a square on the grid that holds no hero (standing or down), no enemy that blocks it
+    /// (a burrowed grave worm doesn't) and no rubble.
     /// </summary>
-    public bool IsFreeForHero(GridPos p) => Contains(p) && HeroAt(p) == null && !BlockingEnemiesAt(p).Any();
+    public bool IsFreeForHero(GridPos p) => Contains(p) && HeroAt(p) == null && !BlockingEnemiesAt(p).Any() && !HasRubble(p);
+
+    /// <summary>
+    /// Rubble from the Mountain King's boulders: square to seconds left. It blocks walking for heroes and enemies
+    /// but shots fly over it.
+    /// </summary>
+    public Dictionary<GridPos, double> Rubble { get; } = new();
+
+    public bool HasRubble(GridPos p) => Rubble.ContainsKey(p);
+
+    /// <summary>An enemy can walk onto a square on the grid with no rubble (heroes are checked by the step itself).</summary>
+    public bool IsWalkableForEnemy(GridPos p) => Contains(p) && !HasRubble(p);
 
     /// <summary>Living enemies on the square that take up room (not a burrowed worm).</summary>
     public IEnumerable<EnemyUnit> BlockingEnemiesAt(GridPos p) => EnemiesAt(p).Where(e => e.Type.BlocksSquare(e));

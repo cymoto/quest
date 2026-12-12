@@ -54,7 +54,7 @@ public sealed class CampaignRun
     /// <summary>What the current fight node passes to the Combat screen (PLAN.md section 6.5).</summary>
     public FightSetup FightSetup() => new()
     {
-        FightKey = Current.Kind,
+        FightKey = FightKeyFor(Current),
         Seed = $"{Data.Seed}/node{Position}",
         Heroes = Data.Party.Select(HeroSetup.FromMember).ToList(),
         Changes = Data.NextFight,
@@ -66,6 +66,18 @@ public sealed class CampaignRun
     /// <summary>The scenery of the last story event before the current stop, or the default if there was none.</summary>
     private Scenery SceneryBeforeHere() =>
         Nodes.Take(Position).LastOrDefault(n => n.IsStory)?.Event.Scenery ?? Scenery.Default;
+
+    /// <summary>
+    /// Ordinary fight nodes open the fight they name. The boss node opens the fight that campaign.villainBoss lists
+    /// for the run's villain, or the crowned skeleton's fight ("boss") for a villain not listed (PLAN.md 6.4).
+    /// </summary>
+    private string FightKeyFor(CampaignNode node) => node.IsBoss ? BossFightFor(Data.Villain) : node.Kind;
+
+    private string BossFightFor(string villain)
+    {
+        var path = $"campaign.villainBoss.{villain}";
+        return !villain.Contains('.') && _tuning.Has(path) ? _tuning.Str(path) : CampaignNode.BossKind;
+    }
 
     /// <summary>Carries HP forward, gets downed heroes up, clears next-fight changes. A loss ends the run.</summary>
     public void ApplyFightResult(FightResult result)

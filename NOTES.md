@@ -53,7 +53,7 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | Stats never go below zero | `StatBlock` |
 | The story target `you` means every player's hero (the whole party), since there are no bots | `StarterTargets` |
 | `{voters}` with nobody voting reads "The party" | `TextPlaceholders` |
-| Armored skeleton: 80 HP, 10 damage, speed 0.6; bone hound: 25 HP, 6 damage, speed 2 | `enemies.armored_skeleton`, `enemies.bone_hound` |
+| Armored skeleton: 90 HP, 12 damage, speed 0.6, armor 8; bone hound: 25 HP, 6 damage, speed 2 (both now have their own rules, PLAN.md 6.2) | `enemies.armored_skeleton`, `enemies.bone_hound` |
 | Cleric: holding the skill past 5 s keeps the full charge; the scripted test player lets go at about 3 s | `ClericKit`, `AutoPlayer` |
 | Only melee attacks leave the parry queue when their attacker dies; a stuck arrow stays queued | `ParryQueue.DropAttacksFrom` |
 | A parried arrow flies back the opposite way it came | `ParryQueue.ReturnShot` |
@@ -77,11 +77,22 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | Spearman reach 1 (was 2, from playtesting) | `enemies.spearman.reach` |
 | A run keeps the first event of each twin group in the shuffled pool | `CampaignGenerator.OnePerTwinGroup` |
 | The Story screen's walking strip is 44 px tall (was 62) to make room for the 2x scene picture; long events scroll so the choices stay in view | `StoryScreen.BuildLayout` |
-| Spawn roll: one roll picks archer, then spearman, else skeleton; an archer over the cap becomes a skeleton | `WaveDirector.PickRandomType` |
+| Spawn roll: one roll checks `enemyChances` in file order, then archer, then spearman, else skeleton; a type at its `maxAlive` cap (the archer cap included) becomes a skeleton | `FightPlan.PickType` |
 | The Cleric's heal can't be cast again while its arrow prompt is still waiting (the first heal would be lost) | `ClericKit.UseUlt` |
 | A player who leaves mid-fight lets go of their hero's held attacks, the same as going down | `HeroKit.OnLeave` |
 | Archers and rock trolls shoot only the way they face. With a standing hero ahead in their row they keep shooting; with one only behind them in their row they turn around; otherwise they step toward the nearest row with any standing hero (the designer asked that enemies turn to track heroes) | `RangedType`, `EnemyMoves.SeekRowToShoot` |
 | A hold column (ice wizard) only stops walking further left; he still turns and walks right to chase a hero behind him | `EnemyMoves.IsHolding` |
+| A bone hound is in the air for 0.25 s during its leap and can't be hit then | `enemies.bone_hound.airTime` |
+| A burrowed grave worm surfaces on the square right of (in front of) the frontmost standing hero in its row; if someone steps onto that square first it waits and tries again | `GraveWormType` |
+| A boss telegraph whose boss died during the warning doesn't land | `BigBossType.Warn` |
+| Bosses roar (phase change) for 0.8 s and don't step or attack meanwhile; their attack timers start full, so nothing fires the moment they arrive | `enemies.<boss>.roarTime`, `BigBossType.Every` |
+| The troll king's boulders are aimed at the heroes' squares when he throws; a hero knocked off goes left, then up, down, right; with no free square they stay on the rubble | `TrollKingType.DropBoulder` |
+| Rubble also stops enemies walking into it (they wait or go round); shots fly over it | `CombatGrid.IsWalkableForEnemy` |
+| A timed slow (frost lance) and the ice wizard's aura don't stack: the hero gets the stronger one | `CombatSim.UpdateAuras` |
+| The lich's crystals and the lich herself aren't carried by the holy wave; she teleports only to a row of her column with no hero; the crystal regrowth also stops her for roarTime | `BoneLichType` |
+| The anchor flies down the row of the standing hero furthest back (lowest column, ties to the lower id) and hits the first standing hero in that row, who is dragged toward him; being hooked cancels a charge with no cooldown | `GraveAdmiralType.ThrowAnchor`, `ClericKit.Interrupt` |
+| The admiral's phase 2 adds alternate at random between a wraith and a powder keg | `enemies.grave_admiral.phase2Adds` |
+| The tide moves the leftmost heroes first, so a hero behind another still moves | `GraveAdmiralType.Tide` |
 
 ## Solo balance run (milestone 5)
 

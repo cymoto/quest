@@ -20,6 +20,7 @@ public static class SnapshotBuilder
         Shots = sim.Projectiles.Where(p => !p.Ended).Select(Shot).ToList(),
         Fires = sim.Fires.Select(f => new FireState { Row = f.Row, FromCol = f.FromCol, ToCol = f.ToCol, TimeLeft = f.TimeLeft }).ToList(),
         HolyWaves = sim.HolyWaves.Select(w => w.ToState()).ToList(),
+        Rubble = sim.Grid.Rubble.Keys.Select(p => new DangerTileState { Row = p.Row, Col = p.Col, Kind = "rubble" }).ToList(),
         DangerTiles = sim.DangerSquares().Select(d => new DangerTileState { Row = d.Square.Row, Col = d.Square.Col, Kind = d.Kind }).ToList(),
         SlowedRows = Enumerable.Range(0, sim.Grid.Rows).Where(sim.Auras.SlowsRow).ToList(),
         BuffedRows = Enumerable.Range(0, sim.Grid.Rows).Where(sim.Auras.BuffsRow).ToList(),
@@ -50,6 +51,7 @@ public static class SnapshotBuilder
         Hp = e.Hp, MaxHp = e.MaxHp, Shield = e.Shield, MaxShield = e.MaxShield, Frozen = e.Frozen,
         Slowed = e.SpeedFactor < 1, Aiming = e.Timer(EnemyTimers.Aim) > 0, Buffed = e.Buffed, Carried = e.Carried,
         Pose = e.Type.Pose(e),
+        Phase = BigBossType.PhaseOf(e),
     };
 
     private static ShotState Shot(Projectile p) => new()

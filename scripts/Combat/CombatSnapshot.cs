@@ -22,6 +22,8 @@ public sealed class CombatSnapshot
     public List<HolyWaveState> HolyWaves { get; set; } = new();
     /// <summary>Squares marked with a warning (danger_tile): an attack lands there soon.</summary>
     public List<DangerTileState> DangerTiles { get; set; } = new();
+    /// <summary>Squares covered in rubble (they block walking, not shots).</summary>
+    public List<DangerTileState> Rubble { get; set; } = new();
     /// <summary>Rows an ice wizard slows (heroes there move and recharge slower).</summary>
     public List<int> SlowedRows { get; set; } = new();
     /// <summary>Rows a necromancer buffs (other enemies there hit harder and act faster).</summary>
@@ -98,6 +100,8 @@ public sealed class EnemyState
     public bool Carried { get; set; }
     /// <summary>A special look from its type ("leap", "faded", "burrowed", "fuse"), or null.</summary>
     public string Pose { get; set; }
+    /// <summary>A boss's phase (1, then 2 after its phase change); 1 for everyone else.</summary>
+    public int Phase { get; set; } = 1;
 }
 
 public sealed class ShotState

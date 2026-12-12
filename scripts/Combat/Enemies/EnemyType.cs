@@ -45,6 +45,9 @@ public abstract class EnemyType
     /// </summary>
     public virtual string Pose(EnemyUnit enemy) => null;
 
+    /// <summary>How much faster than its speed it steps right now (a boss in phase 2); 1 normally.</summary>
+    public virtual double SpeedMult(EnemyUnit enemy) => 1;
+
     /// <summary>The numbers this type spawns with.</summary>
     public abstract EnemyStats Stats(CombatSim sim);
 

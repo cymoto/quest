@@ -14,5 +14,7 @@ public sealed class CampaignNode
 
     public bool IsStory => Kind == StoryKind;
     public bool IsFight => !IsStory;
-    public bool IsBoss => Kind == "boss";
+    public const string BossKind = "boss";
+
+    public bool IsBoss => Kind == BossKind;
 }

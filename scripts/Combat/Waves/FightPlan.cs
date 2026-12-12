@@ -30,6 +30,8 @@ public sealed class FightPlan
     public Dictionary<string, int> MaxAlive = new();
     /// <summary>The wave (counting from 1) the boss arrives with, or 0 for no boss.</summary>
     public int BossWave;
+    /// <summary>The boss's enemy type: fights.X.bossType, or the crowned skeleton when the fight doesn't name one.</summary>
+    public string BossType = StarterEnemies.Boss;
 
     /// <summary>Seconds between spawns when this fight sets its own (the mixed test fight), else null.</summary>
     public double? SpawnEvery;
@@ -47,6 +49,7 @@ public sealed class FightPlan
             MaxArchers = tuning.Int($"{key}.maxArchers"),
             BossWave = tuning.Has($"{key}.bossArrivesWithWave") ? tuning.Int($"{key}.bossArrivesWithWave") : 0,
         };
+        if (tuning.Has($"{key}.bossType")) plan.BossType = tuning.Str($"{key}.bossType");
         if (tuning.Has($"{key}.enemyChances")) plan.EnemyChances = tuning.NumsByKey($"{key}.enemyChances");
         if (tuning.Has($"{key}.maxAlive"))
             foreach (var (type, count) in tuning.Counts($"{key}.maxAlive")) plan.MaxAlive[type] = count;

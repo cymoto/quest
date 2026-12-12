@@ -175,6 +175,14 @@ public sealed class ClericKit : HeroKit
         if (_healPrompt.IsExpired) FailHeal();
     }
 
+    /// <summary>Being hooked cancels a charge with no cooldown and no arrow.</summary>
+    public override void Interrupt()
+    {
+        if (!IsCharging) return;
+        _chargeSeconds = NotCharging;
+        Sim.Emit(new CombatEvent(CombatEventKind.ChargeReleased, Hero.Id, Amount: 0, Pos: Hero.Pos, Text: "interrupted"));
+    }
+
     /// <summary>Going down cancels a charge with no cooldown, and any heal prompt.</summary>
     public override void OnDown()
     {

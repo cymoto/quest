@@ -84,7 +84,7 @@ public sealed class ParryQueue
         else Fail();
     }
 
-    /// <summary>The first attack is blocked and answered: melee damages the attacker, a shot flies back.</summary>
+    /// <summary>The first attack is blocked and answered: melee damages the attacker, a shot flies back (an anchor just drops).</summary>
     private void Pass()
     {
         var attack = _attacks[0];
@@ -99,7 +99,7 @@ public sealed class ParryQueue
     private void CounterAttack(IncomingAttack attack)
     {
         if (attack.IsMelee) _sim.DamageEnemy(attack.Attacker, Num("parryDmg"), _hero);
-        else ReturnShot(attack.Projectile);
+        else if (!attack.Projectile.DropsWhenParried) ReturnShot(attack.Projectile);
     }
 
     /// <summary>A parried shot flies back down his row the way it came and hits the first enemy in the way.</summary>

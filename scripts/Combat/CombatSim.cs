@@ -90,7 +90,7 @@ public sealed partial class CombatSim
     {
         Time += dt;
         StartSlowLeft = Math.Max(0, StartSlowLeft - dt);
-        UpdateAuras();
+        UpdateAuras(dt);
         UpdateHeroes(dt);
         Waves.Update(dt);
         UpdateEnemySpeeds();

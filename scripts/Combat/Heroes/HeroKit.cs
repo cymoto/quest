@@ -62,6 +62,8 @@ public abstract class HeroKit
     public virtual void OnEnemyRemoved(EnemyUnit enemy) { }
     /// <summary>Something drains faith (a wraith's hit). Only the Cleric has faith; for everyone else it does nothing.</summary>
     public virtual void LoseFaith(double amount) { }
+    /// <summary>Something knocked the hero about (the Grave Admiral's anchor): a charge in progress is lost.</summary>
+    public virtual void Interrupt() { }
     /// <summary>A holy wave picked this enemy up: forget any attack it had waiting.</summary>
     public virtual void OnEnemyCarried(EnemyUnit enemy) { }
 

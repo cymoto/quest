@@ -6,6 +6,7 @@ public enum CombatEventKind
     HeroMoved, HeroAbility, HeroDamaged, HeroHealed, HeroDown, HeroRevived, HeroShielded,
     EnemySpawned, EnemyMoved, EnemyTurned, EnemyStruck, EnemyDamaged, EnemyShieldBroken, EnemyDied,
     EnemyAiming, EnemyShot, EnemyCast, EnemyCarried, EnemyLeapt, EnemyFuseLit, Explosion, EnemySurfaced,
+    EnemyImmune, BossPhaseChanged, ScreenShake, BoulderLanded, FrostBeam, TideWave, HeroPushed,
     ProjectileSpawned, ProjectileHit, ProjectileEnded, ProjectileStuck,
     FireStarted, FireEnded, ChargeStarted, ChargeReleased, FaithChanged, ReloadStarted, ReloadDone,
     HolyLance, HolyWaveStarted, PromptStarted, PromptProgress, PromptPassed, PromptFailed,

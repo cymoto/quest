@@ -118,11 +118,15 @@ public sealed partial class CombatSim
         LandAttack(hero, attack);
     }
 
-    /// <summary>An attack that wasn't parried hits the hero, then its attacker's on-hit effect happens (a wraith drains faith).</summary>
+    /// <summary>
+    /// An attack that wasn't parried hits the hero, then its on-hit effect happens: the shot's own (an anchor drags)
+    /// or else its attacker's (a wraith drains faith).
+    /// </summary>
     public void LandAttack(HeroUnit hero, IncomingAttack attack)
     {
         DamageHero(hero, attack.Damage, attack.SourceId);
-        attack.Attacker?.Type.OnHitHero(attack.Attacker, hero, this);
+        if (attack.Projectile?.OnHitHero != null) attack.Projectile.OnHitHero(hero);
+        else attack.Attacker?.Type.OnHitHero(attack.Attacker, hero, this);
     }
 
     /// <summary>DEF reduces the damage, then the shield absorbs what it can, then HP takes the rest.</summary>

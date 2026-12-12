@@ -31,5 +31,9 @@ public static class StarterEnemies
         registry.Register(new BogSlimeType());
         registry.Register(new GraveWormType());
         registry.Register(new MeleeType("slimeling", "slimeling"));
+        registry.Register(new TrollKingType(tuning));
+        registry.Register(new BoneLichType(tuning));
+        registry.Register(new SoulCrystalType());
+        registry.Register(new GraveAdmiralType(tuning));
     }
 }

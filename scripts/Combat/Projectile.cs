@@ -3,7 +3,7 @@ using Quest.Combat.Units;
 
 namespace Quest.Combat;
 
-public enum ProjectileKind { Arrow, PierceArrow, Cannonball, EnemyArrow, ParriedArrow, HolyArrow, Rock, ParriedRock }
+public enum ProjectileKind { Arrow, PierceArrow, Cannonball, EnemyArrow, ParriedArrow, HolyArrow, Rock, ParriedRock, Anchor }
 
 /// <summary>
 /// A shot flying along a row. X is its position in columns (a fraction while between squares).
@@ -31,6 +31,10 @@ public sealed class Projectile
     public int SizeStep;
     /// <summary>Called for every enemy it hits, after the damage (the holy arrow fills faith).</summary>
     public System.Action<EnemyUnit> OnHitEnemy;
+    /// <summary>Called when an enemy shot lands on a hero (not when parried), after the damage (the anchor drags).</summary>
+    public System.Action<HeroUnit> OnHitHero;
+    /// <summary>A parried shot of this kind just drops instead of flying back (the anchor).</summary>
+    public bool DropsWhenParried => Kind == ProjectileKind.Anchor;
 
     /// <summary>The holy arrow does holy damage; every other shot does normal damage.</summary>
     public DamageKind DamageKind => Kind == ProjectileKind.HolyArrow ? DamageKind.Holy : DamageKind.Normal;

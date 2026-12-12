@@ -48,6 +48,14 @@ public sealed class EnemyUnit : CombatUnit
     public bool IsDead => Hp <= 0;
     public double StepInterval => 1 / Speed;
 
+    /// <summary>
+    /// The animation of the action it is busy with (a boss's "slam", "roar" or "cast"), shown while ActionLeft
+    /// is above 0. While busy a boss doesn't step.
+    /// </summary>
+    public string ActionPose { get; set; }
+    public double ActionLeft { get; set; }
+    public bool IsBusy => ActionLeft > 0;
+
     public Dictionary<string, double> Timers { get; } = new();
 
     public double Timer(string name) => Timers.GetValueOrDefault(name);
