@@ -40,12 +40,13 @@ public sealed class DebugFightTools
     };
 
     /// <summary>
-    /// The main menu's Quick fight: all four heroes against the "test" fight from tuning.json.
-    /// You play the Paladin; the others stand idle (there are no bots) until you switch to them with F2.
+    /// The main menu's Quick fight: all four heroes against the "test" fight from tuning.json (or another fight,
+    /// such as "mixedTest"). You play the Paladin; the others stand idle (there are no bots) until you switch
+    /// to them with F2.
     /// </summary>
-    public static FightSetup QuickSetup()
+    public static FightSetup QuickSetup(string fightKey = "test")
     {
-        var setup = new FightSetup { FightKey = "test", Seed = $"quick-{Time.GetTicksMsec()}" };
+        var setup = new FightSetup { FightKey = fightKey, Seed = $"quick-{Time.GetTicksMsec()}" };
         int player = 1;
         foreach (var classKey in HeroClasses.All)
         {

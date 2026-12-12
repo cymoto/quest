@@ -25,7 +25,7 @@
     "hp": 100,
     "basicDmg": 14,
     "basicCd": 0.8,
-    "_note": "Holy lance skill and holy wave ult (PLAN 5.2, redesigned 2026-12-12). skillShield, skillDuration, ultShield and ultDuration belong to the old shield skill and ult: they stay only until PaladinKit is reworked, then remove them.",
+    "_note": "Holy lance skill and holy wave ult (PLAN 5.2, redesigned 2026-12-12).",
     "holyLance": {
       "_note": "Skill: strikes every enemy in the next `reach` squares of his row. Guesses from the combat demo.",
       "dmg": 22,
@@ -38,11 +38,7 @@
       "dmg": 0,
       "pushedPause": 0.4
     },
-    "skillShield": 40,
-    "skillDuration": 5,
     "skillCd": 7,
-    "ultShield": 30,
-    "ultDuration": 6,
     "ultCd": 25,
     "parryArrows": 4,
     "parryWindow": 2,

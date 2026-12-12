@@ -109,8 +109,11 @@ public partial class Gallery : Node2D
         AddEffect(EffectSprites.Arrow, new Vector2(x + 70, y), EffectSprites.ParriedArrowTint);
         AddEffect(EffectSprites.Cannonball, new Vector2(x + 100, y));
         for (int i = 0; i < 4; i++) AddEffect(EffectSprites.SmokeFrame(i), new Vector2(x + 125 + i * 10, y));
-        AddLabel("effects: arrow, enemy arrow (red), parried arrow (gold), cannonball, smoke puff 1-4",
-                 new Vector2(x, y + 5), Ui.Small, Ui.Dim);
+        AddEffect(EffectSprites.Rock, new Vector2(x + 175, y));
+        AddEffect(EffectSprites.HolyLanceFrame(2), new Vector2(x + 250, y));
+        AddEffect(EffectSprites.HolyArrowFrame(10), new Vector2(x + 350, y));
+        AddLabel("effects: arrow, enemy arrow, parried arrow, cannonball, smoke 1-4, rock, holy lance, holy arrow",
+                 new Vector2(x, y + 8), Ui.Small, Ui.Dim);
     }
 
     // Sprite2D shows one image (a texture). Modulate multiplies its colours: a tint. FlipH mirrors it.

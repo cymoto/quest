@@ -23,6 +23,14 @@ public sealed class EnemyUnit : CombatUnit
     public string Sheet { get; set; }
     public string DisplayName { get; set; }
     public double Damage { get; }
+    /// <summary>Damage of the next attack it starts: its damage times any buff (a necromancer in its row).</summary>
+    public double AttackDamage => Damage * DamageMult;
+    /// <summary>1 normally; set every frame from the auras of its row (see RowAuras).</summary>
+    public double DamageMult { get; set; } = 1;
+    /// <summary>True while another enemy's aura buffs it (for the screen).</summary>
+    public bool Buffed => DamageMult > 1;
+    /// <summary>True while a holy wave carries it: it doesn't act until set down.</summary>
+    public bool Carried { get; set; }
     public double Speed { get; }
     public int Reach { get; }
     public bool IsBoss { get; set; }
@@ -32,7 +40,7 @@ public sealed class EnemyUnit : CombatUnit
 
     /// <summary>Time since the last step, in the enemy's own (slowed) time.</summary>
     public double StepTimer { get; set; }
-    /// <summary>1 normally; lower during the fight-start slow. Recomputed every frame.</summary>
+    /// <summary>1 normally; lower during the fight-start slow, higher when buffed. Recomputed every frame.</summary>
     public double SpeedFactor { get; set; } = 1;
     /// <summary>True while its attack waits in a Paladin's parry queue: it holds its wind-up and doesn't act.</summary>
     public bool Frozen { get; set; }

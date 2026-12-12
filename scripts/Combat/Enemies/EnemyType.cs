@@ -35,6 +35,9 @@ public abstract class EnemyType
     /// <summary>Called every frame with the enemy's own (slowed) time, for timers between steps.</summary>
     public virtual void Update(EnemyUnit enemy, double localDt, CombatSim sim) { }
 
+    /// <summary>Called every frame for each living enemy: add any aura it spreads over its row.</summary>
+    public virtual void AddAuras(EnemyUnit enemy, RowAuras auras, CombatSim sim) { }
+
     /// <summary>One step of behaviour.</summary>
     public abstract void Act(EnemyUnit enemy, CombatSim sim);
 }

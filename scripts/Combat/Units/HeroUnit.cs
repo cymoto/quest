@@ -42,6 +42,8 @@ public sealed class HeroUnit : CombatUnit
     public bool PlayerControlled { get; set; }
     /// <summary>Debug: HP never drops below 1.</summary>
     public bool Invulnerable { get; set; }
+    /// <summary>How fast it moves and recharges: 1 normally, lower in an ice wizard's row. Set every frame.</summary>
+    public double AuraRate { get; set; } = 1;
 
     public HeroKit Kit { get; set; }
     public HeroTotals Totals { get; } = new();

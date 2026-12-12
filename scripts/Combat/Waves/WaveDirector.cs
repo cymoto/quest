@@ -36,7 +36,7 @@ public sealed class WaveDirector
     public double SecondsUntilNextWave => _phase == Phase.Pause ? _timer : 0;
     public int SpawnsLeftInWave => _pending.Count;
 
-    private double SpawnEvery => _sim.Tuning.Num("fights.spawnEvery");
+    private double SpawnEvery => _plan.SpawnEvery ?? _sim.Tuning.Num("fights.spawnEvery");
     private double PauseBetween => _sim.Tuning.Num("fights.pauseBetween");
     private bool IsLastWave => _waveIndex >= _plan.Waves.Count - 1;
 
@@ -60,7 +60,8 @@ public sealed class WaveDirector
     {
         _waveIndex++;
         var wave = _plan.Waves[_waveIndex];
-        foreach (var type in wave.ExtraSpawns) _pending.Enqueue(type);
+        var listed = _plan.ShuffleSpawns ? _sim.Rng.Shuffled(wave.ExtraSpawns) : wave.ExtraSpawns;
+        foreach (var type in listed) _pending.Enqueue(type);
         for (int i = 0; i < wave.RandomSpawns; i++) _pending.Enqueue(RandomType);
         _sim.Emit(new CombatEvent(CombatEventKind.WaveStarted, Amount: WaveNumber, Text: $"Wave {WaveNumber} of {WaveCount}"));
         if (_plan.BossWave == WaveNumber) _sim.SpawnBoss();

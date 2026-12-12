@@ -3,7 +3,7 @@ using Quest.Combat.Units;
 
 namespace Quest.Combat;
 
-public enum ProjectileKind { Arrow, PierceArrow, Cannonball, EnemyArrow, ParriedArrow, HolyArrow }
+public enum ProjectileKind { Arrow, PierceArrow, Cannonball, EnemyArrow, ParriedArrow, HolyArrow, Rock, ParriedRock }
 
 /// <summary>
 /// A shot flying along a row. X is its position in columns (a fraction while between squares).

@@ -13,6 +13,8 @@ public partial class ShotView : Sprite2D
     /// <summary>Longest a shot keeps flying on its own when no new snapshot arrives (a lost packet or two).</summary>
     private const double MaxCoastSeconds = 0.15;
 
+    private const double RockSpinRadiansPerSecond = 3 * Mathf.Pi;
+
     private Vector2 _target;
     private Vector2 _velocity;
     private double _sinceSync;
@@ -30,6 +32,7 @@ public partial class ShotView : Sprite2D
     private static Texture2D TextureFor(ShotState state) => state.Kind switch
     {
         nameof(ProjectileKind.Cannonball) => EffectSprites.Cannonball,
+        nameof(ProjectileKind.Rock) or nameof(ProjectileKind.ParriedRock) => EffectSprites.Rock,
         nameof(ProjectileKind.HolyArrow) => EffectSprites.HolyArrowFrame(state.SizeStep),
         _ => EffectSprites.Arrow,
     };
@@ -37,7 +40,7 @@ public partial class ShotView : Sprite2D
     private static Color TintFor(string kind) => kind switch
     {
         nameof(ProjectileKind.EnemyArrow) => EffectSprites.EnemyArrowTint,
-        nameof(ProjectileKind.ParriedArrow) => EffectSprites.ParriedArrowTint,
+        nameof(ProjectileKind.ParriedArrow) or nameof(ProjectileKind.ParriedRock) => EffectSprites.ParriedArrowTint,
         nameof(ProjectileKind.PierceArrow) => new Color(0.7f, 1f, 0.7f),
         _ => Colors.White,
     };
@@ -63,6 +66,8 @@ public partial class ShotView : Sprite2D
     public override void _Process(double delta)
     {
         _sinceSync += delta;
+        // Rocks tumble as they fly: Rotation is in radians, so about 3 turns every 2 seconds.
+        if (Texture == EffectSprites.Rock) Rotation += (float)(RockSpinRadiansPerSecond * delta);
         if (_sinceSync <= MaxCoastSeconds) Position = _target + _velocity * (float)_sinceSync;
     }
 }

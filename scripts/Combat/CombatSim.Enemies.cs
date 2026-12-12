@@ -41,18 +41,34 @@ public sealed partial class CombatSim
         return boss;
     }
 
-    /// <summary>Enemies move at full speed, or slower during the fight-start slow.</summary>
+    /// <summary>The row auras of this frame (ice wizard slow, necromancer buff).</summary>
+    public RowAuras Auras { get; private set; } = new();
+
+    /// <summary>Works out this frame's auras and applies them to every hero and enemy.</summary>
+    private void UpdateAuras()
+    {
+        Auras = new RowAuras();
+        foreach (var enemy in Enemies.Where(e => !e.IsDead)) enemy.Type.AddAuras(enemy, Auras, this);
+        foreach (var hero in Heroes) hero.AuraRate = Auras.HeroRate(hero.Pos.Row);
+    }
+
+    /// <summary>Enemies act at full speed, slower during the fight-start slow, faster when buffed.</summary>
     private void UpdateEnemySpeeds()
     {
-        double factor = StartSlowLeft > 0 ? Tuning.Num("story.fightStart.slowMult") : 1;
-        foreach (var enemy in Enemies) enemy.SpeedFactor = factor;
+        double startSlow = StartSlowLeft > 0 ? Tuning.Num("story.fightStart.slowMult") : 1;
+        foreach (var enemy in Enemies)
+        {
+            var (damage, speed) = Auras.BuffFor(enemy);
+            enemy.DamageMult = damage;
+            enemy.SpeedFactor = startSlow * speed;
+        }
     }
 
     private void UpdateEnemies(double dt)
     {
         foreach (var enemy in Enemies.ToList())
         {
-            if (enemy.IsDead || enemy.Frozen) continue;
+            if (enemy.IsDead || enemy.Frozen || enemy.Carried) continue;
             double localDt = dt * enemy.SpeedFactor;
             enemy.Type.Update(enemy, localDt, this);
             enemy.StepTimer += localDt;
@@ -76,8 +92,9 @@ public sealed partial class CombatSim
 
     public void EnemyStrikes(EnemyUnit enemy, HeroUnit hero)
     {
-        Emit(new CombatEvent(CombatEventKind.EnemyStruck, enemy.Id, hero.Id, enemy.Damage, enemy.Pos));
-        AttackHero(hero, new IncomingAttack(enemy, null, enemy.Damage));
+        double damage = enemy.AttackDamage;
+        Emit(new CombatEvent(CombatEventKind.EnemyStruck, enemy.Id, hero.Id, damage, enemy.Pos));
+        AttackHero(hero, new IncomingAttack(enemy, null, damage));
     }
 
     /// <summary>

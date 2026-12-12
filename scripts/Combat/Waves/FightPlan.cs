@@ -26,9 +26,15 @@ public sealed class FightPlan
     /// <summary>The wave (counting from 1) the boss arrives with, or 0 for no boss.</summary>
     public int BossWave;
 
+    /// <summary>Seconds between spawns when this fight sets its own (the mixed test fight), else null.</summary>
+    public double? SpawnEvery;
+    /// <summary>True when each wave's listed enemies come in a random order.</summary>
+    public bool ShuffleSpawns;
+
     public static FightPlan Build(TuningData tuning, string fightKey, int heroCount, NextFightChanges changes)
     {
         var key = $"fights.{fightKey}";
+        if (tuning.Has($"{key}.enemies")) return FixedWave(tuning, key, changes);
         var plan = new FightPlan
         {
             ArcherChance = tuning.Num($"{key}.archerChance"),
@@ -39,6 +45,20 @@ public sealed class FightPlan
         double scale = PartyScale(tuning, heroCount);
         foreach (var size in tuning.Ints($"{key}.waves"))
             plan.Waves.Add(new WavePlan { RandomSpawns = ScaledSize(size, scale) });
+        plan.ApplyStoryChanges(changes);
+        return plan;
+    }
+
+    /// <summary>
+    /// A fight that lists exactly which enemies come (the mixed test fight): one wave with each listed enemy,
+    /// in a random order, not scaled by party size.
+    /// </summary>
+    private static FightPlan FixedWave(TuningData tuning, string key, NextFightChanges changes)
+    {
+        var wave = new WavePlan();
+        foreach (var (type, count) in tuning.Counts($"{key}.enemies")) wave.ExtraSpawns.AddRange(Enumerable.Repeat(type, count));
+        var plan = new FightPlan { SpawnEvery = tuning.Num($"{key}.spawnEvery"), ShuffleSpawns = true };
+        plan.Waves.Add(wave);
         plan.ApplyStoryChanges(changes);
         return plan;
     }
@@ -57,6 +77,6 @@ public sealed class FightPlan
         var first = Waves[0];
         foreach (var (type, count) in changes.Spawns)
             first.ExtraSpawns.AddRange(Enumerable.Repeat(type, count));
-        first.RandomSpawns = Math.Max(1, first.RandomSpawns - changes.TotalRemoved);
+        if (first.RandomSpawns > 0) first.RandomSpawns = Math.Max(1, first.RandomSpawns - changes.TotalRemoved);
     }
 }

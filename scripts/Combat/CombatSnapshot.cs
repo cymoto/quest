@@ -19,6 +19,17 @@ public sealed class CombatSnapshot
     public List<ShotState> Shots { get; set; } = new();
     public List<FireState> Fires { get; set; } = new();
     public List<PromptState> Prompts { get; set; } = new();
+    public List<HolyWaveState> HolyWaves { get; set; } = new();
+    /// <summary>Rows an ice wizard slows (heroes there move and recharge slower).</summary>
+    public List<int> SlowedRows { get; set; } = new();
+    /// <summary>Rows a necromancer buffs (other enemies there hit harder and act faster).</summary>
+    public List<int> BuffedRows { get; set; } = new();
+}
+
+public sealed class HolyWaveState
+{
+    /// <summary>The wave front in columns; -0.5 is the grid's left edge.</summary>
+    public double Front { get; set; }
 }
 
 public sealed class HeroState
@@ -35,6 +46,8 @@ public sealed class HeroState
     public bool Down { get; set; }
     public bool PlayerControlled { get; set; }
     public bool Invulnerable { get; set; }
+    /// <summary>True while an ice wizard's aura slows this hero.</summary>
+    public bool Slowed { get; set; }
     /// <summary>Seconds left and full length for basic, skill and ult, in that order.</summary>
     public double[] CooldownLeft { get; set; } = new double[3];
     public double[] CooldownLength { get; set; } = new double[3];
@@ -70,6 +83,9 @@ public sealed class EnemyState
     public bool Frozen { get; set; }
     public bool Slowed { get; set; }
     public bool Aiming { get; set; }
+    /// <summary>True while a necromancer's aura buffs this enemy.</summary>
+    public bool Buffed { get; set; }
+    public bool Carried { get; set; }
 }
 
 public sealed class ShotState

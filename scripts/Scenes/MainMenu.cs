@@ -15,6 +15,7 @@ namespace Quest.Scenes;
 /// For testing several windows on one PC, the command line can skip the menu:
 ///   -- --host          host a game and open the lobby
 ///   -- --join [ip]     join a game (127.0.0.1 when no address is given)
+///   -- --fight KEY     straight into a quick fight from tuning.json "fights" (test, mixedTest, fight2...)
 /// In the editor, Debug > Customize Run Instances can start several windows with different arguments.
 /// </summary>
 public partial class MainMenu : Control
@@ -53,7 +54,8 @@ public partial class MainMenu : Control
         AddButton("Play solo", PlaySolo);
         AddButton("Host game", HostGame);
         AddJoinRow();
-        AddButton("Quick fight", StartQuickFight);
+        AddButton("Quick fight", () => StartQuickFight("test"));
+        AddButton("Mixed test fight", () => StartQuickFight("mixedTest"));
         AddButton("Sprite gallery", () => Go(Screens.Gallery));
         AddButton("Quit", () => GetTree().Quit());
     }
@@ -108,10 +110,13 @@ public partial class MainMenu : Control
         _message.Text = Session.JoinGame(address) ? $"Joining {address}..." : $"Could not join {address}.";
     }
 
-    /// <summary>Straight into combat with all four heroes and a test wave: no lobby, no story.</summary>
-    private void StartQuickFight()
+    /// <summary>
+    /// Straight into combat with all four heroes and a test fight from tuning.json: no lobby, no story.
+    /// "mixedTest" sends one of every enemy kind (PLAN.md section 6.3).
+    /// </summary>
+    private void StartQuickFight(string fightKey)
     {
-        FightLauncher.Prepare(DebugFightTools.QuickSetup(), null);
+        FightLauncher.Prepare(DebugFightTools.QuickSetup(fightKey), null);
         Go(Screens.Combat);
     }
 
@@ -123,7 +128,9 @@ public partial class MainMenu : Control
         // OS.GetCmdlineUserArgs returns the arguments after "--" on the command line.
         var args = OS.GetCmdlineUserArgs();
         int join = Array.IndexOf(args, "--join");
-        if (Array.IndexOf(args, "--host") >= 0) CallDeferred(MethodName.HostGame);
+        int fight = Array.IndexOf(args, "--fight");
+        if (fight >= 0 && fight + 1 < args.Length) Callable.From(() => StartQuickFight(args[fight + 1])).CallDeferred();
+        else if (Array.IndexOf(args, "--host") >= 0) CallDeferred(MethodName.HostGame);
         else if (join >= 0) JoinGame(join + 1 < args.Length && !args[join + 1].StartsWith("--") ? args[join + 1] : DefaultAddress);
     }
 

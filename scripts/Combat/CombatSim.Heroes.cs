@@ -62,10 +62,10 @@ public sealed partial class CombatSim
     {
         foreach (var hero in Heroes)
         {
-            hero.MoveCooldownLeft = Math.Max(0, hero.MoveCooldownLeft - dt);
+            hero.MoveCooldownLeft = Math.Max(0, hero.MoveCooldownLeft - dt * hero.AuraRate);
             hero.TickShield(dt);
             if (hero.IsDown) continue;
-            hero.TickCooldowns(dt, CooldownRate(hero));
+            hero.TickCooldowns(dt, CooldownRate(hero) * hero.AuraRate);
             hero.Kit.Update(dt);
         }
     }

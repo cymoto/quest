@@ -16,8 +16,8 @@ public static class ClassInfo
         [HeroClasses.Paladin] = new[]
         {
             "Lance: hits the square in front",
-            "Shield: a shield on himself",
-            "Shield all: a shield on every hero",
+            "Holy lance: hits every enemy 1-3 squares ahead",
+            "Holy wave: sweeps every enemy to the far right",
             "Parry: enter 4 arrows to block a hit",
         },
         [HeroClasses.Cleric] = new[]

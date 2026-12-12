@@ -10,14 +10,24 @@ public static class EnemyMoves
 {
     /// <summary>
     /// The shared melee step: seek a row with a standing hero, else strike within reach,
-    /// else turn at the grid edge, else walk one square forward.
+    /// else turn at the grid edge, else walk one square forward. With a hold column it stops walking
+    /// forward once it reaches that column (the ice wizard).
     /// </summary>
-    public static void MeleeStep(EnemyUnit enemy, CombatSim sim)
+    public static void MeleeStep(EnemyUnit enemy, CombatSim sim, int? holdColumn = null)
     {
         if (MoveTowardHeroRow(enemy, sim)) return;
         if (StrikeWithinReach(enemy, sim)) return;
+        if (IsHolding(enemy, holdColumn)) return;
         if (TurnAtEdge(enemy, sim)) return;
         WalkForward(enemy, sim);
+    }
+
+    /// <summary>True when walking forward would take it past its hold column.</summary>
+    public static bool IsHolding(EnemyUnit enemy, int? holdColumn)
+    {
+        if (holdColumn == null) return false;
+        int next = enemy.Ahead().Col;
+        return enemy.Facing < 0 ? next < holdColumn : next > holdColumn;
     }
 
     /// <summary>If its row has no standing hero, moves one row toward the nearest row that has one.</summary>

@@ -107,7 +107,7 @@ public sealed class ParryQueue
     {
         _sim.Launch(new Projectile
         {
-            Kind = ProjectileKind.ParriedArrow, Row = _hero.Pos.Row, Dir = -shot.Dir, X = _hero.Pos.Col,
+            Kind = shot.Kind == ProjectileKind.Rock ? ProjectileKind.ParriedRock : ProjectileKind.ParriedArrow, Row = _hero.Pos.Row, Dir = -shot.Dir, X = _hero.Pos.Col,
             Speed = _sim.Tuning.Num("general.parriedArrowSpeed"), BaseDamage = Num("parryDmg"), Owner = _hero,
         });
     }
@@ -126,11 +126,15 @@ public sealed class ParryQueue
         }
     }
 
-    /// <summary>A queued melee attacker died: its attack leaves the queue with no penalty.</summary>
+    /// <summary>
+    /// A queued melee attacker died or was carried off by a holy wave: its attack leaves the queue with no
+    /// penalty and the attacker is free to act again.
+    /// </summary>
     public void DropAttacksFrom(EnemyUnit enemy)
     {
         int index = _attacks.FindIndex(a => a.IsMelee && a.Attacker == enemy);
         if (index < 0) return;
+        ReleaseAttack(_attacks[index]);
         _attacks.RemoveAt(index);
         if (index == 0) StartNextPrompt();
     }

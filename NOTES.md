@@ -66,6 +66,10 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | LAN: port 7777, players named "Player N" in join order, joins refused once a run starts | `NetSession`, `GameSession.OnHello` |
 | A client checks its own prompt presses locally and sends only the pass; the host times it out | `RemoteCombatSession`, `PromptAnswer` |
 | Between snapshots a client's shots keep their last speed for up to 0.15 s | `ShotView` |
+| A holy lance still on its way is cancelled if the Paladin goes down | `PaladinKit.OnDown` |
+| The holy wave stops a carried enemy left of the first *standing* hero in its row (downed heroes don't block) | `HolyWave.Destination` |
+| The club troll's screen shake waits for M9's shake setting | M9 |
+| A fight listing exact enemies (`fights.<key>.enemies`) has one unscaled wave; story removals can't take it below its list | `FightPlan.FixedWave` |
 | Spawn roll: one roll picks archer, then spearman, else skeleton; an archer over the cap becomes a skeleton | `WaveDirector.PickRandomType` |
 
 ## Solo balance run (milestone 5)

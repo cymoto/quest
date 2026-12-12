@@ -57,6 +57,29 @@ public static class EffectSprites
     /// <summary>Offset for a centred Sprite2D so the wings' feet anchor sits on the node's position.</summary>
     public static Vector2 WingsFeetOffset => WingsFrameSize / 2 - WingsFeet;
 
+    // ---- the rock troll's rock, the Paladin's holy lance and holy wave ----
+
+    public static Texture2D Rock => Load("rock_1x.png");
+
+    private static readonly Vector2 LanceFrameSize = new(120, 12);
+    /// <summary>The beam's start point (on his lance tip) within a frame.</summary>
+    public static readonly Vector2 LanceStart = new(0, 5);
+    public const int LanceFrames = 3;
+
+    public static AtlasTexture HolyLanceFrame(int index) => Frame("holy_lance_1x.png", LanceFrameSize, index, LanceFrames);
+
+    public static readonly Vector2 WaveFrameSize = new(24, 192);
+    public const int WaveFrames = 3;
+
+    public static AtlasTexture HolyWaveFrame(int index) => Frame("holy_wave_1x.png", WaveFrameSize, index, WaveFrames);
+
+    /// <summary>One frame of a sheet whose frames sit side by side.</summary>
+    private static AtlasTexture Frame(string file, Vector2 size, int index, int count) => new()
+    {
+        Atlas = Load(file),
+        Region = new Rect2(Mathf.Clamp(index, 0, count - 1) * size.X, 0, size.X, size.Y),
+    };
+
     private static Texture2D Load(string file)
     {
         if (!Cache.TryGetValue(file, out var texture))

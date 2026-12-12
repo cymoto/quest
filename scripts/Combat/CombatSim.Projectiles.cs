@@ -24,11 +24,11 @@ public sealed partial class CombatSim
         });
     }
 
-    public Projectile ShootFromEnemy(EnemyUnit enemy, double speed, double damage)
+    public Projectile ShootFromEnemy(EnemyUnit enemy, double speed, double damage, ProjectileKind kind = ProjectileKind.EnemyArrow)
     {
         return Launch(new Projectile
         {
-            Kind = ProjectileKind.EnemyArrow, Row = enemy.Pos.Row, Dir = enemy.Facing, Speed = speed,
+            Kind = kind, Row = enemy.Pos.Row, Dir = enemy.Facing, Speed = speed,
             BaseDamage = damage, Shooter = enemy, HitsHeroes = true,
             X = enemy.Pos.Col - enemy.Facing * LaunchOffset,
         });

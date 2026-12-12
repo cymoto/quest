@@ -19,6 +19,9 @@ public static class SnapshotBuilder
         Enemies = sim.Enemies.Where(e => !e.IsDead).Select(Enemy).ToList(),
         Shots = sim.Projectiles.Where(p => !p.Ended).Select(Shot).ToList(),
         Fires = sim.Fires.Select(f => new FireState { Row = f.Row, FromCol = f.FromCol, ToCol = f.ToCol, TimeLeft = f.TimeLeft }).ToList(),
+        HolyWaves = sim.HolyWaves.Select(w => w.ToState()).ToList(),
+        SlowedRows = Enumerable.Range(0, sim.Grid.Rows).Where(sim.Auras.SlowsRow).ToList(),
+        BuffedRows = Enumerable.Range(0, sim.Grid.Rows).Where(sim.Auras.BuffsRow).ToList(),
         Prompts = sim.Heroes.Where(h => h.Kit.ActivePrompt != null).Select(h => h.Kit.ActivePrompt.ToState(h)).ToList(),
     };
 
@@ -28,7 +31,7 @@ public static class SnapshotBuilder
         {
             Id = h.Id, PlayerId = h.PlayerId, ClassKey = h.ClassKey, Row = h.Pos.Row, Col = h.Pos.Col,
             Facing = h.Facing, Hp = h.Hp, MaxHp = h.MaxHp, Shield = h.Shield, Down = h.IsDown,
-            PlayerControlled = h.PlayerControlled, Invulnerable = h.Invulnerable,
+            PlayerControlled = h.PlayerControlled, Invulnerable = h.Invulnerable, Slowed = h.AuraRate < 1,
         };
         foreach (var slot in new[] { AbilitySlot.Basic, AbilitySlot.Skill, AbilitySlot.Ult })
         {
@@ -44,7 +47,7 @@ public static class SnapshotBuilder
         Id = e.Id, TypeId = e.Type.Id, Sheet = e.Sheet, Name = e.DisplayName, Tint = e.Type.Tint,
         DrawScale = e.Type.DrawScale, IsBoss = e.IsBoss, Row = e.Pos.Row, Col = e.Pos.Col, Facing = e.Facing,
         Hp = e.Hp, MaxHp = e.MaxHp, Shield = e.Shield, MaxShield = e.MaxShield, Frozen = e.Frozen,
-        Slowed = e.SpeedFactor < 1, Aiming = e.Timer(EnemyTimers.Aim) > 0,
+        Slowed = e.SpeedFactor < 1, Aiming = e.Timer(EnemyTimers.Aim) > 0, Buffed = e.Buffed, Carried = e.Carried,
     };
 
     private static ShotState Shot(Projectile p) => new()

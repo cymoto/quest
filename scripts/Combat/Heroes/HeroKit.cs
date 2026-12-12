@@ -57,6 +57,8 @@ public abstract class HeroKit
 
     public virtual void OnDown() { }
     public virtual void OnEnemyRemoved(EnemyUnit enemy) { }
+    /// <summary>A holy wave picked this enemy up: forget any attack it had waiting.</summary>
+    public virtual void OnEnemyCarried(EnemyUnit enemy) { }
 
     // ---- arrow prompts ----
 

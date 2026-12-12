@@ -71,7 +71,7 @@ The class key in all data is lower case: `paladin`, `cleric`, `elf`, `pirate`. T
 ### 5.2 Paladin (white armor, red accents)
 
 - **Basic, Lance:** hits the square in front, 14 damage, 0.8 s cooldown. Hits every enemy in that square.
-Redesigned 2026-12-12, after M6 was built and played in the combat demo: the code still has the old Shield skill and Shield all ult, so `PaladinKit` needs reworking to the rules below (milestone M6.5). Every number is in `paladin.holyLance`, `paladin.holyWave`, `skillCd` and `ultCd` in tuning.json; the old `skillShield`, `skillDuration`, `ultShield` and `ultDuration` keys stay only until that rework, then remove them.
+Redesigned 2026-12-12, after M6 was built and played in the combat demo; `PaladinKit` was reworked to the rules below in milestone M6.5 and the old shield keys were removed. Every number is in `paladin.holyLance`, `paladin.holyWave`, `skillCd` and `ultCd` in tuning.json.
 
 - **Skill, Holy lance:** his lance fills with holy light and strikes every enemy in the next 3 squares of his row in the direction he faces, 22 damage each (scaled by STR), 7 s cooldown. It hits every enemy stacked on a square and passes through heroes standing in the way. Damage lands 0.15 s after he uses it, as the beam (`effects/holy_lance`) reaches full length. Sheet: play `attack`.
 - **Ult, Holy wave:** a wall of holy light (`effects/holy_wave`) sweeps the whole grid from the left edge to the right at 14 squares a second. Every enemy it passes is carried along to the far-right column, or to the farthest free square left of a hero standing in that row. It does no damage (`holyWave.dmg` is 0, tunable; if set, it hits each enemy once). Heroes aren't moved. 25 s cooldown.
@@ -291,6 +291,16 @@ Every number in this plan is a placeholder and lives in data/tuning.json, groupe
 ## 16. Milestones (build in this order)
 
 Each milestone ends with a playable or testable build and its acceptance checks passing. **Do one milestone at a time, then stop and explain to the designer how to test it.**
+
+**Deferred (designer's decision, 2026-12-12): online co-op.** The full game is built offline first: one player,
+story mode with votes, grid combat with every hero, enemy, skill and ult, the fights, the boss and the quick
+fights. **M7** (local-network multiplayer) and **M8** (Steam) are put aside for later. Groundwork from M7 is
+already in: `NetSession` (offline and ENet; solo uses the same request/result path), the lobby and votes over
+the network, hosted and remote combat sessions, and disconnect handling, checked with the headless smoke runs.
+What's still to do for M7 is the four-window playtest in the acceptance check; M8 is untouched. Until then,
+keep co-op cheap to finish: rules and state stay separate from input and visuals, players act only through
+command objects (`CombatCommand`, votes, picks), the party is always a list of players even with one, and
+networking stays behind `ICombatSession` and `NetSession`. M9 (polish) and M10 (checklist) go ahead offline.
 
 **M1 – Project basics and art import**
 - Works in the empty Godot .NET project the designer made, right after unzipping into it.

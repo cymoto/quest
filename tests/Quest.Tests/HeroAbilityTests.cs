@@ -226,6 +226,8 @@ public class ClericTests
         sim.ReleaseAbility(cleric.Id, AbilitySlot.Skill);
         Assert.False(Kit(cleric).IsCharging);
         Assert.Equal(4, cleric.CooldownLeft(AbilitySlot.Skill), 6);
+        Assert.False(sim.Move(cleric, 1, 0)); // busy for 0.3 s after firing
+        sim.Run(0.31);
         Assert.True(sim.Move(cleric, 1, 0));
     }
 
@@ -326,39 +328,104 @@ public class ClericTests
 
 public class PaladinTests
 {
+    private static double LanceDamage(CombatSim sim, HeroUnit paladin) => sim.Stats.DamageDealt(22, paladin.Stats.STR);
+
     [Fact]
-    public void Shield_soaks_damage_after_def()
+    public void A_shield_soaks_damage_after_def_and_a_new_one_keeps_the_larger_amount_and_longer_time()
     {
         var sim = CombatTestKit.Solo("paladin", 2, 3);
         var paladin = sim.OnlyHero();
         paladin.PlayerControlled = false; // no parry
-        sim.Use(paladin, AbilitySlot.Skill);
+        sim.GiveShield(paladin, 40, 5);
+        sim.GiveShield(paladin, 30, 6);
         Assert.Equal(40, paladin.Shield, 6);
+        Assert.Equal(6, paladin.ShieldTimeLeft, 6);
         sim.DamageHero(paladin, 30, 0);
         Assert.Equal(40 - 30 * 50.0 / 60, paladin.Shield, 6);
         Assert.Equal(paladin.MaxHp, paladin.Hp, 6);
     }
 
     [Fact]
-    public void A_new_shield_keeps_the_larger_amount_and_the_longer_time()
+    public void Holy_lance_hits_every_enemy_one_to_three_squares_ahead_after_a_short_delay()
     {
-        var sim = CombatTestKit.Solo("paladin", 2, 3);
-        var paladin = sim.OnlyHero();
-        sim.Use(paladin, AbilitySlot.Skill);   // 40 for 5 s
-        sim.Use(paladin, AbilitySlot.Ult);     // 30 for 6 s
-        Assert.Equal(40, paladin.Shield, 6);
-        Assert.Equal(6, paladin.ShieldTimeLeft, 6);
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("paladin", 2, 2), ("elf", 2, 3));
+        var paladin = sim.Heroes[0];
+        var hit = new[] { sim.Spawn("boss", 2, 3), sim.Spawn("boss", 2, 4), sim.Spawn("boss", 2, 5), sim.Spawn("boss", 2, 5) };
+        var missed = new[] { sim.Spawn("boss", 2, 6), sim.Spawn("boss", 2, 1), sim.Spawn("boss", 1, 3) };
+        foreach (var e in hit.Concat(missed)) e.Frozen = true;
+        Assert.True(sim.Use(paladin, AbilitySlot.Skill));
+        sim.Run(0.1);
+        Assert.All(hit, e => Assert.Equal(e.MaxHp, e.Hp, 6)); // not yet: lands after 0.15 s
+        sim.Run(0.1);
+        Assert.All(hit, e => Assert.Equal(e.MaxHp - LanceDamage(sim, paladin), e.Hp, 6));
+        Assert.All(missed, e => Assert.Equal(e.MaxHp, e.Hp, 6));
+        Assert.Equal(sim.Heroes[1].MaxHp, sim.Heroes[1].Hp, 6); // passes through the elf
+        Assert.Equal(7, paladin.Kit.CooldownLength(AbilitySlot.Skill), 6);
     }
 
     [Fact]
-    public void Shield_all_covers_every_standing_hero()
+    public void Holy_lance_follows_his_facing()
     {
-        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("paladin", 2, 3), ("elf", 1, 1), ("pirate", 4, 1));
-        sim.DamageHero(sim.Heroes[2], 10000, 0);
-        sim.Use(sim.Heroes[0], AbilitySlot.Ult);
-        Assert.Equal(30, sim.Heroes[0].Shield, 6);
-        Assert.Equal(30, sim.Heroes[1].Shield, 6);
-        Assert.Equal(0, sim.Heroes[2].Shield, 6);
+        var sim = CombatTestKit.Solo("paladin", 2, 5);
+        var paladin = sim.OnlyHero();
+        paladin.Facing = Facing.Left;
+        var behind = sim.Spawn("boss", 2, 6);
+        var ahead = sim.Spawn("boss", 2, 2);
+        behind.Frozen = ahead.Frozen = true;
+        sim.Use(paladin, AbilitySlot.Skill);
+        sim.Run(0.2);
+        Assert.True(ahead.Hp < ahead.MaxHp);
+        Assert.Equal(behind.MaxHp, behind.Hp, 6);
+    }
+
+    [Fact]
+    public void Holy_wave_carries_every_enemy_to_the_far_column_or_up_to_a_hero_and_moves_no_hero()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("paladin", 0, 0), ("elf", 3, 6));
+        var free = sim.Spawn("skeleton", 1, 2);
+        var stacked = sim.Spawn("skeleton", 1, 2);
+        var blocked = sim.Spawn("skeleton", 3, 2);
+        var behindHero = sim.Spawn("skeleton", 3, 7);
+        var heroSquares = sim.Heroes.Select(h => h.Pos).ToList();
+        Assert.True(sim.Use(sim.Heroes[0], AbilitySlot.Ult));
+        sim.Run(0.75); // the front crosses the grid in under 0.7 s; set-down enemies then wait 0.4 s
+        Assert.Equal(new GridPos(1, 9), free.Pos);
+        Assert.Equal(new GridPos(1, 9), stacked.Pos);
+        Assert.Equal(new GridPos(3, 5), blocked.Pos);
+        Assert.Equal(new GridPos(3, 9), behindHero.Pos);
+        Assert.Equal(heroSquares, sim.Heroes.Select(h => h.Pos).ToList());
+        sim.Run(0.1);
+        Assert.Empty(sim.HolyWaves);
+        Assert.All(new[] { free, stacked, blocked }, e => Assert.Equal(e.MaxHp, e.Hp, 6)); // no damage
+    }
+
+    [Fact]
+    public void A_carried_enemy_waits_before_its_next_step()
+    {
+        var sim = CombatTestKit.Solo("paladin", 0, 0);
+        var skeleton = sim.Spawn("skeleton", 4, 8);
+        sim.Use(sim.OnlyHero(), AbilitySlot.Ult);
+        while (skeleton.Pos.Col < 9 || skeleton.Carried) sim.Run(1.0 / 60);
+        Assert.Equal(new GridPos(4, 9), skeleton.Pos);
+        Assert.Equal(1 - 0.4, skeleton.StepTimer, 6);
+    }
+
+    [Fact]
+    public void Holy_wave_drops_queued_parry_attacks_without_penalty()
+    {
+        var sim = CombatTestKit.Solo("paladin", 2, 3);
+        var paladin = sim.OnlyHero();
+        var skeleton = sim.Spawn("skeleton", 2, 4);
+        sim.Run(1.05); // it strikes; the strike waits in the parry queue
+        Assert.True(skeleton.Frozen);
+        Assert.NotNull(paladin.Kit.ActivePrompt);
+        paladin.Ready();
+        sim.Use(paladin, AbilitySlot.Ult);
+        sim.Run(0.75);
+        Assert.False(skeleton.Frozen);
+        Assert.Null(paladin.Kit.ActivePrompt);
+        Assert.Equal(paladin.MaxHp, paladin.Hp, 6);
+        Assert.Equal(new GridPos(2, 9), skeleton.Pos);
     }
 
     [Fact]

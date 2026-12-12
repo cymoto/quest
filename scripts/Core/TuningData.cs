@@ -55,6 +55,10 @@ public sealed class TuningData
 
     public int[] Ints(string path) => Nums(path).Select(x => (int)Math.Round(x)).ToArray();
 
+    /// <summary>An object of whole numbers, e.g. {"skeleton": 4, "spearman": 2}, in file order. Keys starting with _ are notes.</summary>
+    public List<(string Key, int Count)> Counts(string path) =>
+        Node(path).AsObject().Where(p => !p.Key.StartsWith("_")).Select(p => (p.Key, Int($"{path}.{p.Key}"))).ToList();
+
     public string[] Strs(string path) =>
         Node(path).AsArray().Select(x => x.GetValue<string>()).ToArray();
 

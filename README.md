@@ -15,7 +15,7 @@ Every hero has four stats: **STR** (damage), **DEF** (damage taken), **AGI** (fa
 
 | Hero | Basic | Skill | Ult |
 |---|---|---|---|
-| Paladin | Lance: hits the square in front | Shield on himself | Shield on every hero |
+| Paladin | Lance: hits the square in front | Holy lance: hits every enemy 1 to 3 squares ahead | Holy wave: sweeps every enemy to the far right of the grid |
 | Cleric | Censer: hits the square in front | Holy arrow: charge up to 5 s, fills her faith meter for each enemy hit | No cooldown: empties the faith meter to heal (or revive) the hero in front, after an 8-arrow prompt |
 | Elf | Arrow down her row | Pierce: hits every enemy ahead | Volley: one arrow in every row |
 | Pirate | Cannonball (only when loaded) | Reload (stands still) | Fire on the whole row ahead |
@@ -26,7 +26,8 @@ before the timer runs out and he takes no damage and hits back.
 ### Combat
 
 Fights are real-time on a grid 6 rows tall and 10 columns wide. Waves of skeletons, shielded spearmen and
-skeleton archers come in from the right edge. Enemies step about one square a second. Clear every wave to win;
+skeleton archers come in from the right edge, joined by rock trolls, club trolls, ice wizards (they slow heroes in
+their row) and necromancers (they strengthen other enemies in their row) when story events or test fights send them. Enemies step about one square a second. Clear every wave to win;
 if every hero is down, the run is over.
 
 ### Story mode
@@ -60,7 +61,8 @@ Then:
    campaign of story events, two fights and the boss, ending on the Run End screen with every vote listed.
    **Host game** and **Join game** (with the host's address) play over the local network. This works but is
    early groundwork: online co-op milestones are deferred (see Status).
-6. To try combat straight away, choose **Quick fight**. It skips the lobby and story and drops all four heroes
+6. **Mixed test fight** sends one wave with every kind of enemy, to try the new ones quickly.
+7. To try combat straight away, choose **Quick fight**. It skips the lobby and story and drops all four heroes
    onto the grid against a test wave (`fights.test` in `data/tuning.json`). You play the Paladin; press **F2**
    to take over the next hero. The others stand still, since there are no bots.
 
@@ -84,6 +86,7 @@ dotnet test tests/Quest.Tests     # runs the rules tests (no Godot needed)
 
 To check every screen connects, run a whole solo run by itself with no window:
 `godot --headless --path . -- --smoke-run` (prints `SMOKE OK` at the Run End screen; see `SmokeRun.cs`).
+`-- --fight mixedTest` (or any fight in tuning.json) jumps straight into a quick fight.
 The same driver can test local-network play: `-- --smoke-host 2` in one terminal and `-- --smoke-join` in another.
 
 ### Controls
@@ -172,9 +175,12 @@ the simulation directly, so an online client can draw the same screen from snaps
 
 ## Status
 
-Built so far: project setup and sprite import (milestone 1), the rules core with tests (milestone 2), grid
-combat with skeletons and waves (milestone 3), every hero ability including the Paladin's parry queue and
-the Cleric's heal prompt (milestone 4), and every enemy: shield spearman, skeleton archer, the boss, and
-placeholders for enemies that have no art yet (milestone 5), and story mode with the full solo campaign:
-lobby, class select, story events with voting, fights and the boss, and the Run End screen (milestone 6).
-The Cleric was reworked to her charged holy arrow and faith heal. NOTES.md has a solo balance run of fights 1 and 2. See section 16 of PLAN.md for the full list of milestones.
+Built so far: project setup and sprite import (M1), the rules core with tests (M2), grid combat with skeletons
+and waves (M3), every hero ability (M4), every enemy including the boss and placeholders (M5), story mode and
+the full solo campaign (M6), and the Paladin rework with the four new enemies and the mixed test fight (M6.5).
+The Cleric was reworked to her charged holy arrow and faith heal.
+
+**Deferred:** online co-op. M7 (local network) and M8 (Steam) are on hold while the offline game is finished;
+the M7 groundwork (Host game / Join game, the smoke runs) is in and working but not yet playtested with four
+windows. Next up offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
+See PLAN.md section 16.

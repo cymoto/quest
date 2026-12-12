@@ -15,7 +15,16 @@ public partial class EnemyView : UnitView
     public bool IsDying { get; private set; }
 
     protected override float GlideSquaresPerSecond => 4;
-    protected override string RestingAnimation => _state?.Aiming == true ? "aim" : "walk";
+    /// <summary>Archers aim; trolls lift their boulder ("windup"); everyone else walks.</summary>
+    protected override string RestingAnimation => _state?.Aiming == true ? FirstAnimation("aim", "windup") : "walk";
+
+    /// <summary>The first of these animations the sheet has (sheets name the same idea differently), or the first name.</summary>
+    public string FirstAnimation(params string[] names)
+    {
+        foreach (var name in names)
+            if (Sheet != null && Sheet.HasAnimation(name)) return name;
+        return names[0];
+    }
 
     public static EnemyView Create(EnemyState state)
     {
@@ -50,6 +59,17 @@ public partial class EnemyView : UnitView
         return state.Slowed ? tint * SlowTint : tint;
     }
 
+    /// <summary>Green motes rising from an enemy a necromancer buffs (placeholder art).</summary>
+    private void DrawBuffMotes()
+    {
+        float t = (float)(Time.GetTicksMsec() % 1000) / 1000f;
+        for (int i = 0; i < 3; i++)
+        {
+            float rise = (t + i / 3f) % 1f;
+            DrawCircle(new Vector2(-6 + i * 6, -4 - rise * 26), 1.2f, new Color(0.5f, 1f, 0.5f, 1 - rise));
+        }
+    }
+
     /// <summary>Plays the death frame, fades out and frees itself.</summary>
     public void Die()
     {
@@ -64,9 +84,17 @@ public partial class EnemyView : UnitView
         tween.TweenCallback(Callable.From(QueueFree));
     }
 
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+        // The buff motes move every frame, so ask for a redraw while buffed.
+        if (_state?.Buffed == true) QueueRedraw();
+    }
+
     public override void _Draw()
     {
         if (_state == null || IsDying) return;
+        if (_state.Buffed) DrawBuffMotes();
         float top = -34 * (float)_state.DrawScale;
         if (_state.IsBoss && !string.IsNullOrEmpty(_state.Name))
             Ui.DrawTextCentred(this, new Vector2(0, top - 3), _state.Name, Ui.Small, Ui.Gold);

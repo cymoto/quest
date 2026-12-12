@@ -24,6 +24,9 @@ public partial class CombatPresenter : Node2D
     private readonly Dictionary<int, EnemyView> _enemies = new();
     private readonly Dictionary<int, ShotView> _shots = new();
     private List<FireState> _fires = new();
+    private CombatSnapshot _snapshot;
+    private static readonly Color SlowRowTint = new(0.55f, 0.8f, 1f, 0.12f);
+    private static readonly Color BuffRowTint = new(0.6f, 0.3f, 0.8f, 0.12f);
 
     /// <summary>Raised for big messages such as "Wave 2 of 5".</summary>
     public event Action<string> Banner;
@@ -36,6 +39,7 @@ public partial class CombatPresenter : Node2D
         SyncEnemies(snapshot.Enemies);
         SyncShots(snapshot.Shots);
         _fires = snapshot.Fires;
+        _snapshot = snapshot;
         QueueRedraw();
     }
 
@@ -118,8 +122,10 @@ public partial class CombatPresenter : Node2D
             case CombatEventKind.HeroMoved: Hero(e.UnitId)?.PlayOnce("walk"); break;
             case CombatEventKind.ChargeStarted: Hero(e.UnitId)?.PlayOnce("kneel"); break;
             case CombatEventKind.ChargeReleased: Hero(e.UnitId)?.FireHolyArrow(); break;
-            case CombatEventKind.EnemyStruck: Enemy(e.UnitId)?.PlayOnce("attack"); break;
-            case CombatEventKind.EnemyShot: Enemy(e.UnitId)?.PlayOnce("shoot"); break;
+            case CombatEventKind.EnemyStruck: PlayEnemy(e.UnitId, "attack", "cast"); break;
+            case CombatEventKind.EnemyShot: PlayEnemy(e.UnitId, "shoot", "attack"); break;
+            case CombatEventKind.EnemyCast: PlayEnemy(e.UnitId, "cast"); break;
+            case CombatEventKind.HolyLance: StrikeHolyLance(e.UnitId); break;
             case CombatEventKind.EnemyDied: KillEnemyView(e.UnitId); break;
             case CombatEventKind.EnemyDamaged: Float(e.Pos, $"{e.Amount:0}", Colors.White); break;
             case CombatEventKind.HeroDamaged: Float(e.Pos, $"-{e.Amount:0}", Ui.Bad); break;
@@ -138,11 +144,27 @@ public partial class CombatPresenter : Node2D
     private HeroView Hero(int id) => _heroes.GetValueOrDefault(id);
     private EnemyView Enemy(int id) => _enemies.GetValueOrDefault(id);
 
+    /// <summary>Basic attacks swing; an ult raises the shield (the Paladin's holy wave). Skills animate from their own events.</summary>
     private void PlayHeroAbility(CombatEvent e)
     {
         var view = Hero(e.UnitId);
+        if (e.Text == "Basic") view?.PlayOnce("attack");
+        else if (e.Text == "Ult") view?.PlayOnce("shield");
+    }
+
+    private void PlayEnemy(int id, params string[] animations)
+    {
+        var view = Enemy(id);
+        view?.PlayOnce(view.FirstAnimation(animations));
+    }
+
+    /// <summary>He thrusts, and the beam appears at his lance tip (added to the presenter so it stays put as he moves).</summary>
+    private void StrikeHolyLance(int heroId)
+    {
+        var view = Hero(heroId);
         if (view == null) return;
-        view.PlayOnce(e.Text == "Basic" ? "attack" : "shield");
+        view.PlayOnce("attack");
+        AddChild(HolyLanceBeam.Make(view.LanceTip, view.FacesLeft));
     }
 
     /// <summary>The dying view leaves the dictionary so the next snapshot doesn't free it before it fades.</summary>
@@ -155,9 +177,32 @@ public partial class CombatPresenter : Node2D
     private void Float(GridPos pos, string text, Color colour) =>
         AddChild(FloatingText.Make(text, CombatLayout.Feet(pos.Row, pos.Col) - new Vector2(0, 34), colour));
 
+    // The presenter is the parent of every unit view, and a parent draws before its children, so what is
+    // drawn here (row tints, fire, the holy wave) appears under the units.
     public override void _Draw()
     {
+        if (_snapshot != null) DrawRowTints();
         foreach (var fire in _fires) DrawFire(fire);
+        if (_snapshot != null) foreach (var wave in _snapshot.HolyWaves) DrawHolyWave(wave);
+    }
+
+    /// <summary>Pale blue on rows an ice wizard slows; purple on rows a necromancer buffs.</summary>
+    private void DrawRowTints()
+    {
+        foreach (int row in _snapshot.SlowedRows) DrawRect(RowRect(row), SlowRowTint);
+        foreach (int row in _snapshot.BuffedRows) DrawRect(RowRect(row), BuffRowTint);
+    }
+
+    private Rect2 RowRect(int row) =>
+        CombatLayout.SquareRect(row, 0).Merge(CombatLayout.SquareRect(row, Quest.Autoload.Tuning.Data.Int("general.gridCols") - 1));
+
+    /// <summary>The wall of light, its bright right edge on the front, its top on the grid's top; frames loop every 80 ms.</summary>
+    private void DrawHolyWave(HolyWaveState wave)
+    {
+        int frame = (int)(Time.GetTicksMsec() / 80 % EffectSprites.WaveFrames);
+        var size = EffectSprites.WaveFrameSize;
+        float frontX = CombatLayout.Origin.X + (float)(wave.Front + 0.5) * CombatLayout.SquareWidth;
+        DrawTexture(EffectSprites.HolyWaveFrame(frame), new Vector2(frontX - size.X, CombatLayout.Origin.Y));
     }
 
     private void DrawFire(FireState fire)

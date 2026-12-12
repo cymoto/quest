@@ -53,6 +53,7 @@ public partial class HeroView : UnitView
         if (_state == null || _state.Down) return;
         if (_state.Shield > 0) DrawShieldGlow();
         if (_state.ChargeSeconds >= 0) DrawChargeGlow();
+        if (_state.Slowed) DrawFrostRing();
         DrawHpBar();
         if (_state.BusyProgress >= 0) Bars.Draw(this, new Vector2(-BarWidth / 2, -31), BarWidth, 2, _state.BusyProgress, Ui.Gold);
     }
@@ -71,6 +72,19 @@ public partial class HeroView : UnitView
         float radius = Mathf.Lerp(10, 28, share);
         DrawCircle(centre, radius, new Color(1f, 0.94f, 0.63f, 0.10f + 0.20f * share));
         DrawArc(centre, radius, 0, Mathf.Tau, 24, new Color(1f, 0.94f, 0.63f, 0.5f * share), 1);
+    }
+
+    /// <summary>Where the Paladin's lance tip is now, in the presenter's coordinates (the holy lance starts there).</summary>
+    public Vector2 LanceTip => Position + Sheet.AnchorFromFeet("lance_tip", Sprite.FlipH);
+    public bool FacesLeft => Sprite.FlipH;
+
+    /// <summary>A pale blue ring at his feet while an ice wizard slows him (placeholder art).</summary>
+    private void DrawFrostRing()
+    {
+        // DrawSetTransform squashes what follows vertically, turning the circle into a flat ellipse on the floor.
+        DrawSetTransform(Vector2.Zero, 0, new Vector2(1, 0.35f));
+        DrawArc(Vector2.Zero, 12, 0, Mathf.Tau, 24, new Color(0.7f, 0.9f, 1f, 0.8f), 1.5f);
+        DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
 
     /// <summary>She stands and fires with the angel wings spread behind her.</summary>

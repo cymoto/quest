@@ -33,9 +33,12 @@ public sealed class ClericKit : HeroKit
     public double ChargeSeconds => Math.Max(0, _chargeSeconds);
     public override ArrowPrompt ActivePrompt => _healPrompt;
 
-    /// <summary>She can't move or use other abilities while kneeling to charge.</summary>
-    public override bool CanMove => !IsCharging;
-    public override bool CanAct => !IsCharging;
+    /// <summary>Seconds she is still busy after firing (she stands back up).</summary>
+    private double _busyLeft;
+
+    /// <summary>She can't move or use other abilities while kneeling to charge, or just after firing.</summary>
+    public override bool CanMove => !IsCharging && _busyLeft <= 0;
+    public override bool CanAct => !IsCharging && _busyLeft <= 0;
 
     /// <summary>The holy arrow's cooldown starts when she fires; the heal has none.</summary>
     public override double CooldownLength(AbilitySlot slot) => slot switch
@@ -63,6 +66,7 @@ public sealed class ClericKit : HeroKit
         double charge = _chargeSeconds;
         _chargeSeconds = NotCharging;
         FireHolyArrow(charge);
+        _busyLeft = Num("holyArrow.afterFireBusy");
         Hero.SetCooldown(AbilitySlot.Skill, CooldownLength(AbilitySlot.Skill));
         Sim.Emit(new CombatEvent(CombatEventKind.ChargeReleased, Hero.Id, Amount: charge, Pos: Hero.Pos));
     }
@@ -163,6 +167,7 @@ public sealed class ClericKit : HeroKit
     public override void Update(double dt)
     {
         if (IsCharging) _chargeSeconds = Math.Min(_chargeSeconds + dt, _curve.FullCharge);
+        _busyLeft = Math.Max(0, _busyLeft - dt);
         if (_healPrompt == null) return;
         _healPrompt.Tick(dt);
         if (_healPrompt.IsExpired) FailHeal();
