@@ -20,7 +20,7 @@ Every hero has four stats: **STR** (damage), **DEF** (damage taken), **AGI** (fa
 | Elf | Arrow down her row | Pierce: hits every enemy ahead | Volley: one arrow in every row |
 | Pirate | Cannonball (only when loaded) | Reload (stands still) | Fire on the whole row ahead |
 
-The Paladin **parries**: when an attack is about to hit him, four arrows appear above his head. Enter them
+The Paladin **parries**: when an attack is about to hit him, eight arrows appear above his head. Enter them
 before the timer runs out and he takes no damage and hits back.
 
 ### Combat

@@ -455,6 +455,18 @@ public class PaladinTests
     }
 
     [Fact]
+    public void A_parry_asks_for_8_arrows_with_half_a_second_each()
+    {
+        var sim = CombatTestKit.Solo("paladin", 2, 3);
+        var paladin = sim.OnlyHero();
+        sim.Spawn("skeleton", 2, 4);
+        sim.Run(1.01);
+        var prompt = paladin.Kit.ActivePrompt;
+        Assert.Equal(8, prompt.Arrows.Count);
+        Assert.Equal(4, prompt.Duration, 6);
+    }
+
+    [Fact]
     public void A_passed_parry_blocks_the_hit_and_damages_the_attacker()
     {
         var sim = CombatTestKit.Solo("paladin", 2, 3);
@@ -480,7 +492,7 @@ public class PaladinTests
         sim.Run(1.6);
         Assert.Equal(2, ((PaladinKit)paladin.Kit).ActivePrompt.QueueLength);
         Assert.Equal(paladin.MaxHp, paladin.Hp, 6);
-        sim.Run(1.0); // the first prompt (started at 0.5 s) runs out at 2.5 s
+        sim.Run(sim.Tuning.Num("paladin.parryWindow") - 1.0); // the first prompt (started at 0.5 s) runs out at 0.5 s + parryWindow
         double perHit = 8 * 50.0 / 60;
         Assert.Equal(paladin.MaxHp - 2 * perHit, paladin.Hp, 6);
         Assert.Null(paladin.Kit.ActivePrompt);
@@ -516,7 +528,7 @@ public class PaladinTests
         var firstPrompt = paladin.Kit.ActivePrompt;
         paladin.AnswerPrompt();
         Assert.NotSame(firstPrompt, paladin.Kit.ActivePrompt);
-        Assert.Equal(2, paladin.Kit.ActivePrompt.Duration, 6);
+        Assert.Equal(sim.Tuning.Num("paladin.parryWindow"), paladin.Kit.ActivePrompt.Duration, 6);
         Assert.Equal(paladin.Kit.ActivePrompt.Duration, paladin.Kit.ActivePrompt.TimeLeft, 6);
     }
 

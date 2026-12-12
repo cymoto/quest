@@ -51,8 +51,8 @@
     },
     "skillCd": 7,
     "ultCd": 25,
-    "parryArrows": 4,
-    "parryWindow": 2,
+    "parryArrows": 8,
+    "parryWindow": 4,
     "parryDmg": 20,
     "start": [
       2,
