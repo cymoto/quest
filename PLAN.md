@@ -10,7 +10,7 @@ This plan contains no game code. It describes what to build, how to lay it out, 
 
 ## 1. The game in one paragraph
 
-One to four players team up online through Steam. Each picks a different hero: Paladin, Cleric, Elf or Pirate. A run is a randomly generated campaign of 13 stops: 3 story events, a fight, 3 story events, a fight, 4 story events, then a boss. At each story event everyone votes on what to do at the same time; the winning choice happens, and losing choices that got votes can still have their own effects, such as stat boosts for the players who voted that way. Fights are real-time on a grid 6 rows tall and 10 columns wide, against waves of skeletons, shielded spearmen and archers. Each hero has STR, DEF, AGI and FAI stats, plus a basic attack, a skill and an ult on cooldowns. The Paladin parries with arrow-key prompts, and the Cleric's healing ult needs an arrow sequence too. Nothing carries over between runs.
+One to four players team up online through Steam. Each picks a different hero: Paladin, Cleric, Elf or Pirate. A run is a randomly generated campaign of 13 stops: 3 story events, a fight, 3 story events, a fight, 4 story events, then a boss. At each story event everyone votes on what to do at the same time; the winning choice happens, and losing choices that got votes can still have their own effects, such as stat boosts for the players who voted that way. Fights are real-time on a grid 6 rows tall and 10 columns wide, against waves of skeletons, shielded spearmen, archers, troll giants, ice wizards and necromancers. Each hero has STR, DEF, AGI and FAI stats, plus a basic attack, a skill and an ult on cooldowns. The Paladin parries with arrow-key prompts, and the Cleric's healing ult needs an arrow sequence too. Nothing carries over between runs.
 
 ## 2. Design pillars
 
@@ -71,8 +71,11 @@ The class key in all data is lower case: `paladin`, `cleric`, `elf`, `pirate`. T
 ### 5.2 Paladin (white armor, red accents)
 
 - **Basic, Lance:** hits the square in front, 14 damage, 0.8 s cooldown. Hits every enemy in that square.
-- **Skill, Shield:** a 40 HP shield on himself for 5 s, 8 s cooldown.
-- **Ult, Shield all:** a 30 HP shield on every standing hero for 6 s, 25 s cooldown.
+Redesigned 2026-12-12, after M6 was built and played in the combat demo: the code still has the old Shield skill and Shield all ult, so `PaladinKit` needs reworking to the rules below (milestone M6.5). Every number is in `paladin.holyLance`, `paladin.holyWave`, `skillCd` and `ultCd` in tuning.json; the old `skillShield`, `skillDuration`, `ultShield` and `ultDuration` keys stay only until that rework, then remove them.
+
+- **Skill, Holy lance:** his lance fills with holy light and strikes every enemy in the next 3 squares of his row in the direction he faces, 22 damage each (scaled by STR), 7 s cooldown. It hits every enemy stacked on a square and passes through heroes standing in the way. Damage lands 0.15 s after he uses it, as the beam (`effects/holy_lance`) reaches full length. Sheet: play `attack`.
+- **Ult, Holy wave:** a wall of holy light (`effects/holy_wave`) sweeps the whole grid from the left edge to the right at 14 squares a second. Every enemy it passes is carried along to the far-right column, or to the farthest free square left of a hero standing in that row. It does no damage (`holyWave.dmg` is 0, tunable; if set, it hits each enemy once). Heroes aren't moved. 25 s cooldown.
+  - A carried enemy drops any attack it has waiting in the Paladin's parry queue (no penalty) and waits 0.4 s before its next step. Enemy arrows and rocks already in the air keep flying.
 - **Parry (only when a player controls him):** whenever an attack is about to hit him, a prompt of 4 random arrows (up, down, left, right) appears above his head with a circular 2 s timer. Pressing a wrong arrow sends progress back to the first arrow.
   - Pass: he takes no damage and deals 20 damage back (scaled by STR). A parried melee hit damages the attacker. A parried arrow flies back down his row at 12 squares a second and hits the first enemy in the way.
   - **Parry queue:** every attack aimed at him joins a queue. Melee attackers freeze in their wind-up frame; enemy arrows stop on him and stay there. He answers one prompt per queued attack, in order, each with fresh arrows and a fresh timer. If he misses one, every attack still in the queue hits him at once.
@@ -90,7 +93,7 @@ Redesigned 2026-12-12, after M4 was built; `ClericKit` was reworked to the rules
   - The arrow doesn't heal anyone. Her only healing is the ult, so she has to hit enemies to heal.
   - Curve for both: value = min + (max − min) × (2^t − 1) / (2^5 − 1), with t the charge time in seconds.
   - The arrow's size grows with the charge: `effects/holy_arrow` has 11 sizes, one per half second.
-  - 4 s cooldown, starting when she fires.
+  - 4 s cooldown, starting when she fires. She is busy for 0.3 s after firing (can't move or act; **guess** from the demo, `holyArrow.afterFireBusy`).
 - **Faith meter:** 0 to 100, shown on her HUD. Only her holy arrow fills it.
 - **Ult, Heal:** **no cooldown.** It can be used whenever she has at least 10 faith and a hero is in the square in front. Casting empties the whole meter and heals that hero by 80 × (faith ÷ 100), or **revives them at that much HP if they are down**, so a fuller meter means a bigger heal. If no hero is in front, it fails and the meter stays as it was.
   - When a player controls her, casting the heal starts a prompt of 8 random arrows with a circular 4 s timer. Enter them all in time and the heal lands on the hero who was in front when she cast it. Miss the timer and the heal doesn't happen, but the meter still empties.
@@ -142,7 +145,18 @@ Shared melee step (skeleton and spearman):
 | skeleton | skeleton | 40 | 8 | 1 | Melee step, reach 1 |
 | spearman | spearman, then spearman_broken | 50, plus a 150 HP shield | 12 | 0.6 | Melee step, reach 2. The shield soaks all damage first, from any side; leftover damage from the breaking hit goes to HP. Swap to the broken sheet when it breaks. |
 | skeleton_archer | archer | 30 | 6 per arrow | 1 | Never walks forward. Stays on the back column, steps up or down one row at a time toward the nearest row with a standing hero, and once in such a row aims for 0.4 s then shoots left down the row every 2.5 s. Arrows fly at 6 squares a second and hit the first standing hero they reach. |
+| rock_troll | rock_troll | 140 | 20 per rock | 0.4 | **guess**, see below. Ranged like the archer: holds the back column and steps up or down one row at a time toward the nearest row with a standing hero. In such a row it lifts a boulder for 0.8 s (`attack_windup`) and throws it left down the row every 4 s (`attack_strike`). Rocks (`effects/rock`) fly at 5 squares a second and hit the first standing hero. Rocks join the parry queue like arrows; a parried rock flies back gold. |
+| club_troll | club_troll | 200 | 30 | 0.35 | **guess**. Melee step, reach 1. Slow and tough, one huge hit (shake the screen). No knockback or stun. |
+| ice_wizard | ice_wizard | 45 | 5 | 0.8 | **guess**. Melee step, reach 1, except he stops walking forward once he reaches column 5 and holds there (he still changes rows and pokes a hero right in front). **While he is alive, every hero in his row moves and recharges cooldowns at ×0.6** (the Pirate's reload and other busy timers aren't slowed). Two wizards in one row don't stack. |
+| necromancer | necromancer | 60 | none | 0.5 (one pulse every 2 s) | **guess**. Never moves or turns from the square he spawns on (column 9). No attack. **While he is alive, every other enemy in his row deals ×1.5 damage and steps ×1.3 faster.** Each step is a visible buff pulse (`cast`) when another enemy shares his row. Two necromancers in one row don't stack. |
 | boss | skeleton_boss | see 6.4 | | | **guess**, see 6.4 |
+
+Notes on the four new types (added 2026-12-12 from the combat demo; every rule and number is a **guess**, see section 17):
+
+- **Giants** (both trolls) take up one square for the rules like everyone else; only their art is bigger: 60 by 42 frames with the feet anchor at x 30, y 41.
+- The **ice wizard's slow** and the **necromancer's buff** are auras checked every frame from who is alive and in which row, not timed effects, so they end the moment he dies or someone changes rows. Show them: a pale blue tint on the slowed heroes' row and a frost ring under each slowed hero; a purple tint on the buffed enemies' row and green motes rising from each buffed enemy.
+- The necromancer's buff multiplies the damage of every attack a buffed enemy starts, including arrows and rocks, and divides its step time.
+- Add a shared ranged step for the archer and the rock troll (hold column 9, seek a hero row, wind up, shoot down the row), and an optional hold column for the melee step, so the new types reuse the existing helpers.
 
 Story events may also name `armored_skeleton` and `bone_hound`, which have no art or rules yet (**guess**: until they're designed, spawn them as skeletons tinted grey and given the HP and speed from their notes in events.json, and show their names). Any unknown enemy name in an event must load without crashing and be reported in the debug log.
 
@@ -153,6 +167,8 @@ Story events may also name `armored_skeleton` and `bone_hound`, which have no ar
 - Each spawn picks its type by chance: archer chance (only while fewer than the archer cap are alive), spearman chance, otherwise skeleton.
 - Wave sizes are multiplied by 0.5 + 0.125 × number of heroes, rounded, never below 1 (confirmed by the designer; the demo always used full-size waves). There are no bot companions, so in solo one hero fights the 5/8-size waves alone; expect to tune the solo factor once fights are playable.
 - The fight is won when all waves are cleared, and lost when every hero is down.
+- The four new enemy types aren't in fight 1, fight 2 or the boss fight yet (**guess**: the designer will say how often each should appear). Story events can still spawn them by type id.
+- **Mixed test fight** (`fights.mixedTest`, from the demo): one wave with exactly 4 skeletons, 2 spearmen, 1 archer, 1 rock troll, 2 club trolls, 1 ice wizard and 1 necromancer in random order, one every 1.2 s, not scaled by party size. Offer it from the main menu next to the quick fight (**guess**). The demo's AI party of four won it in about 25 s.
 - Fight 2 uses the demo's tested fight: 5 waves of 8, 12, 16, 20 and 24, with 20% archers (at most 3 alive) and 25% spearmen. With all four heroes run by the demo's simple AI, the party won every time in about 140 to 150 s; one hero alone lost in wave 1 or 2. Fight 1 is lighter (confirmed by the designer): 3 waves of 8, 12, 16 with no archers and 15% spearmen.
 
 ### 6.4 The boss
@@ -260,10 +276,12 @@ Every sheet is one horizontal row of 40 by 30 pixel frames at 1x and at 3x, with
 - **heroes/pirate:** idle, fire (already shifted back for recoil). Anchor: muzzle.
 - **enemies/skeleton**, **enemies/skeleton_boss**, **enemies/spearman**, **enemies/spearman_broken:** walk_1, walk_2, attack_windup, attack_strike, dead.
 - **enemies/archer:** walk_1, walk_2, aim, release, dead. Used by the `skeleton_archer` enemy type.
-- **effects:** arrow (13 by 1; tint red for enemy arrows and gold for a parried arrow), cannonball, smoke puff (4 frames), holy arrow (11 sizes by charge), angel wings (2 frames, drawn behind the Cleric when she fires).
-- **all_sprites_preview.png:** every frame at 4x with labels.
+- **enemies/rock_troll**, **enemies/club_troll** (60 by 42 frames, feet anchor x 30, y 41): walk_1, walk_2, attack_windup, attack_strike, dead. Stone-grey troll carrying a boulder; mossy green troll with a studded club.
+- **enemies/ice_wizard**, **enemies/necromancer** (40 by 30): walk_1, walk_2, cast_windup, cast, dead, with a staff gem anchor for aura particles. Blue hat, robe and ice staff; purple hood, robe and green soul-gem staff.
+- **effects:** arrow (13 by 1; tint red for enemy arrows and gold for a parried arrow), cannonball, smoke puff (4 frames), holy arrow (11 sizes by charge), angel wings (2 frames, drawn behind the Cleric when she fires), rock (spun in code), holy lance (3 frames, a beam 3 squares long), holy wave (3 shimmer frames, exactly as tall as the grid).
+- **all_sprites_preview.png:** every frame at 4x with labels (made before the trolls, wizards, necromancer and holy effects were added).
 
-**Missing art** (use simple placeholders with clear names so they're easy to swap): grid tiles and story backgrounds for the five moods, the fire ult, the Cleric's charge glow and faith meter, shield glows, downed poses, arrow prompt icons and timer ring, a reload bar, portraits (crop from the 3x sheets), UI frames, the host crown, vote bubbles, and all sound and music. Sounds and music go through one audio service so they can be dropped in later.
+**Missing art** (use simple placeholders with clear names so they're easy to swap): grid tiles and story backgrounds for the five moods, the fire ult, the Cleric's charge glow and faith meter, the ice wizard's frost ring and the necromancer's buff motes, shield glows, downed poses, arrow prompt icons and timer ring, a reload bar, portraits (crop from the 3x sheets), UI frames, the host crown, vote bubbles, and all sound and music. Sounds and music go through one audio service so they can be dropped in later.
 
 ## 15. Tuning
 
@@ -300,6 +318,10 @@ Each milestone ends with a playable or testable build and its acceptance checks 
 **M6 – Story mode and the full campaign, solo**
 - The Story screen (section 9.3), voting with solo instant pick, all effects, conditions and targets, the campaign generator, fight nodes opening the Combat scene with the handoff in 6.5, the boss, and the Run End screen with the vote log.
 - Acceptance: a full solo run with one hero plays from Main Menu to Run End; the same seed and choices give the same run; rules tests cover a clear win, a tie broken by the host, the coin flip, outvoted effects going to their own voters, a hidden 3 of 4 threshold, choices hidden by `requires`, and each fight-start flag changing the fight as described.
+
+**M6.5 – Paladin rework and the new enemies** (added 2026-12-12, after M6)
+- Rework `PaladinKit` to the holy lance and holy wave (section 5.2) and remove the old shield keys from tuning.json; add the rock troll, club troll, ice wizard and necromancer to the enemy registry with their auras (section 6.2); the mixed test fight in the main menu (section 6.3); the new sheets and effects in the gallery.
+- Acceptance: rules tests that the holy lance hits enemies 1 to 3 squares ahead (all stacked ones) and not 4; the holy wave carries every enemy to column 9 (or the farthest free square before a hero), moves no hero and drops their queued parry attacks; rocks join the parry queue; the ice wizard stops at column 5 and slows only heroes in his row, and only while alive; a necromancer never moves and buffs only other enemies in his row; two of either in a row don't stack. The mixed test fight plays through to a win or a loss.
 
 **M7 – Multiplayer over local network**
 - NetSession with offline and ENet transports, Lobby, Class Select with unique picks, synced voting, synced combat, prompts for each player's own hero, and disconnect handling.
@@ -339,4 +361,10 @@ Items marked confirmed or decided are settled. The rest are still guesses to con
 16. **Controller buttons:** left stick or d-pad, A basic, X skill, Y ult.
 17. **Pirate reload:** there's no reload frame; it's shown with a bar on the idle frame.
 18. **Cleric rework (confirmed 2026-12-12):** the skill is a holy arrow charged up to 5 s, weak unless charged; it does little damage and fills a faith meter for each enemy it hits; the ult has no cooldown and empties the meter to heal, more for a fuller meter. Also confirmed: the arrow doesn't heal heroes it passes; the ult keeps its 8-arrow prompt and its revive; a missed prompt still empties the meter; the meter shows on her HUD.
-19. **Cleric numbers and details (guesses):** damage 1 to 20 and faith 3 to 25 per enemy hit, doubling each second of charge; meter 0 to 100, empty at the start of each fight; the ult needs at least 10 faith and heals up to 80 (a revive uses the same amount as HP); with nobody in front the ult fails and keeps the meter; the arrow flies 8 squares a second and hits every enemy ahead in her row; 4 s skill cooldown from release; she can't move or act while charging, and holding past 5 s just keeps the full charge; going down cancels a charge with no cooldown; STR scales the arrow's damage as usual.
+19. **Cleric numbers and details (guesses):** damage 1 to 20 and faith 3 to 25 per enemy hit, doubling each second of charge; meter 0 to 100, empty at the start of each fight; the ult needs at least 10 faith and heals up to 80 (a revive uses the same amount as HP); with nobody in front the ult fails and keeps the meter; the arrow flies 8 squares a second and hits every enemy ahead in her row; 4 s skill cooldown from release; she can't move or act while charging, and holding past 5 s just keeps the full charge; going down cancels a charge with no cooldown; STR scales the arrow's damage as usual; she is busy for 0.3 s after firing.
+20. **Paladin rework (asked by the designer 2026-12-12; details are guesses from the combat demo):** holy lance 22 damage to every enemy 1 to 3 squares ahead, passing through heroes, 7 s cooldown; holy wave at 14 squares a second, no damage, heroes stay put, carried enemies drop their queued parry attack and wait 0.4 s, projectiles in the air keep flying, 25 s cooldown.
+21. **Rock troll (guess):** 140 HP, a 20 damage rock every 4 s after a 0.8 s wind-up, rocks at 5 squares a second, parryable; holds the back column like the archer.
+22. **Club troll (guess):** 200 HP, 30 damage, speed 0.35, reach 1, no knockback.
+23. **Ice wizard (guess):** 45 HP, 5 damage poke, speed 0.8, holds at column 5; heroes in his row move and recharge at ×0.6 (not the reload); doesn't stack.
+24. **Necromancer (guess):** 60 HP, no attack, never moves from column 9; other enemies in his row deal ×1.5 damage and act ×1.3 faster, including projectiles; doesn't stack.
+25. **Where the new enemies appear (guess):** not in fight 1, fight 2 or the boss fight until the designer sets how often; the mixed test fight is a main menu option next to the quick fight.

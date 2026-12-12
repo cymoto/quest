@@ -1,0 +1,77 @@
+{
+  "name": "rock_troll",
+  "files": {
+    "1x": "rock_troll_sheet_1x.png",
+    "3x": "rock_troll_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 60,
+  "frame_height": 42,
+  "frame_count": 5,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "left",
+  "kind": "enemy",
+  "frames": [
+    {
+      "index": 0,
+      "name": "walk_1"
+    },
+    {
+      "index": 1,
+      "name": "walk_2"
+    },
+    {
+      "index": 2,
+      "name": "attack_windup"
+    },
+    {
+      "index": 3,
+      "name": "attack_strike"
+    },
+    {
+      "index": 4,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true
+    },
+    "windup": {
+      "frames": [
+        2
+      ],
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "ms_per_frame": [
+        300,
+        250,
+        150
+      ],
+      "loop": false
+    },
+    "death": {
+      "frames": [
+        4
+      ],
+      "loop": false,
+      "note": "hold, then fade out over 0.5 s"
+    }
+  },
+  "feet_anchor": {
+    "x": 30,
+    "y": 41,
+    "note": "bottom-centre of the frame at the feet line; bigger frame than the 40x30 enemies, still one grid square"
+  },
+  "notes": "Troll giant that hurls rocks. Stone-grey skin. Walk frames carry a boulder; windup lifts it overhead; strike is the throw (the rock leaves the hand). Used by the `rock_troll` enemy type (PLAN 6.2)."
+}

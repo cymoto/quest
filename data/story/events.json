@@ -1407,6 +1407,26 @@
       "name": "Bone hound",
       "sheet": null,
       "note": "planned: fast, 2 squares a second; no art or combat rules yet"
+    },
+    "rock_troll": {
+      "name": "Rock troll",
+      "sheet": "rock_troll",
+      "note": "troll giant that holds the back column and throws rocks along its row"
+    },
+    "club_troll": {
+      "name": "Club troll",
+      "sheet": "club_troll",
+      "note": "slow troll giant with a huge club hit"
+    },
+    "ice_wizard": {
+      "name": "Ice wizard",
+      "sheet": "ice_wizard",
+      "note": "skeleton mage that stops mid-grid and slows every hero in his row"
+    },
+    "necromancer": {
+      "name": "Necromancer",
+      "sheet": "necromancer",
+      "note": "skeleton mage that stays on the back column and makes other enemies in his row hit harder and move faster"
     }
   }
 }

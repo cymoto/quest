@@ -72,5 +72,53 @@
       "y": 45
     },
     "note": "Cleric's wings, drawn behind her in the shoot frame. Put this frame's feet_anchor on her feet so the wings sit on her back. Frame 0 (half open) fades in over 70 ms, frame 1 (open) holds 420 ms, then fades out over 380 ms."
+  },
+  "rock": {
+    "files": [
+      "rock_1x.png",
+      "rock_3x.png"
+    ],
+    "size_1x": [
+      12,
+      11
+    ],
+    "centre": {
+      "x": 6,
+      "y": 5
+    },
+    "note": "The rock troll's thrown boulder. Spin it while it flies (the demo turned it about 540 degrees a second and gave it a small arc). A parried rock flies back the same way; tint it gold."
+  },
+  "holy_lance": {
+    "files": [
+      "holy_lance_1x.png",
+      "holy_lance_3x.png"
+    ],
+    "frame_size_1x": [
+      120,
+      12
+    ],
+    "frame_count": 3,
+    "points": "right",
+    "start": {
+      "x": 0,
+      "y": 5
+    },
+    "note": "The Paladin's holy lance skill: a beam of holy light three squares long (3 x 40 px at 1x). Put the start point on his lance tip (paladin sheet anchor) and flip it when he faces left. Play frames 0, 1, 2 for 50, 50 and 200 ms, then fade out over about 150 ms. The damage lands as frame 2 shows."
+  },
+  "holy_wave": {
+    "files": [
+      "holy_wave_1x.png",
+      "holy_wave_3x.png"
+    ],
+    "frame_size_1x": [
+      24,
+      192
+    ],
+    "frame_count": 3,
+    "front": {
+      "x": 23,
+      "note": "the bright right edge is the wave front"
+    },
+    "note": "The Paladin's holy wave ult: a wall of holy light exactly as tall as the 6 grid rows (6 x 32 px at 1x). Put its top on the grid's top edge and its right edge on the wave front, and slide it from the left edge of the grid to the right. Loop frames 0, 1, 2 at 80 ms each. A camera flash when it starts and gold motes off the front look good."
   }
 }

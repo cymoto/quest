@@ -25,9 +25,22 @@
     "hp": 100,
     "basicDmg": 14,
     "basicCd": 0.8,
+    "_note": "Holy lance skill and holy wave ult (PLAN 5.2, redesigned 2026-12-12). skillShield, skillDuration, ultShield and ultDuration belong to the old shield skill and ult: they stay only until PaladinKit is reworked, then remove them.",
+    "holyLance": {
+      "_note": "Skill: strikes every enemy in the next `reach` squares of his row. Guesses from the combat demo.",
+      "dmg": 22,
+      "reach": 3,
+      "hitDelay": 0.15
+    },
+    "holyWave": {
+      "_note": "Ult: a wall of light sweeps the grid left to right and carries every enemy it passes to the far-right column. Guesses from the combat demo.",
+      "speed": 14,
+      "dmg": 0,
+      "pushedPause": 0.4
+    },
     "skillShield": 40,
     "skillDuration": 5,
-    "skillCd": 8,
+    "skillCd": 7,
     "ultShield": 30,
     "ultDuration": 6,
     "ultCd": 25,
@@ -63,7 +76,8 @@
       "maxFaith": 25,
       "speed": 8,
       "cd": 4,
-      "sizeSteps": 11
+      "sizeSteps": 11,
+      "afterFireBusy": 0.3
     },
     "faith": {
       "_note": "Faith meter filled by the holy arrow and emptied by the ult (PLAN 5.3). Tunable guesses.",
@@ -155,6 +169,39 @@
       "speed": 2,
       "reach": 1,
       "_guess": "No art or rules yet: a grey-tinted skeleton. Notes say fast, 2 squares a second."
+    },
+    "rock_troll": {
+      "hp": 140,
+      "dmg": 20,
+      "speed": 0.4,
+      "fireEvery": 4,
+      "windup": 0.8,
+      "rockSpeed": 5,
+      "_guess": "From the combat demo, untested in fights: holds the back column like the archer and throws a rock down its row."
+    },
+    "club_troll": {
+      "hp": 200,
+      "dmg": 30,
+      "speed": 0.35,
+      "reach": 1,
+      "_guess": "From the combat demo, untested in fights: a slow, tough melee giant with one big hit."
+    },
+    "ice_wizard": {
+      "hp": 45,
+      "dmg": 5,
+      "speed": 0.8,
+      "reach": 1,
+      "holdColumn": 5,
+      "heroSlowMult": 0.6,
+      "_guess": "From the combat demo: walks in until column 5 and stays; heroes in his row move and recharge at heroSlowMult. Doesn't stack."
+    },
+    "necromancer": {
+      "hp": 60,
+      "dmg": 0,
+      "speed": 0.5,
+      "dmgMult": 1.5,
+      "speedMult": 1.3,
+      "_guess": "From the combat demo: never moves from his spawn square and has no attack (dmg 0); each act (every 1 / speed s) is a visible buff pulse. Other enemies in his row hit dmgMult harder and act speedMult faster. Doesn't stack."
     }
   },
   "fights": {
@@ -206,6 +253,19 @@
       "archerChance": 0.2,
       "spearmanChance": 0.25,
       "maxArchers": 3
+    },
+    "mixedTest": {
+      "_note": "Second quick fight from the main menu (guess): one wave with exactly these enemies in a random order, one every spawnEvery seconds, not scaled by party size. The demo's AI party of four won it in about 25 s.",
+      "spawnEvery": 1.2,
+      "enemies": {
+        "skeleton": 4,
+        "spearman": 2,
+        "skeleton_archer": 1,
+        "rock_troll": 1,
+        "club_troll": 2,
+        "ice_wizard": 1,
+        "necromancer": 1
+      }
     }
   },
   "story": {
