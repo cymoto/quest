@@ -429,6 +429,17 @@ public class PaladinTests
     }
 
     [Fact]
+    public void A_paladin_who_leaves_lets_go_of_the_attacks_in_his_parry_queue()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("paladin", 2, 3), ("elf", 0, 0));
+        var skeleton = sim.Spawn("skeleton", 2, 4);
+        sim.Run(1.05); // it strikes; the strike waits in the parry queue
+        Assert.True(skeleton.Frozen);
+        sim.RemovePlayer(1);
+        Assert.False(skeleton.Frozen);
+    }
+
+    [Fact]
     public void A_passed_parry_blocks_the_hit_and_damages_the_attacker()
     {
         var sim = CombatTestKit.Solo("paladin", 2, 3);

@@ -55,7 +55,10 @@ public abstract class HeroKit
     /// <summary>The player let go of an ability's button (the Cleric's charged holy arrow fires on release).</summary>
     public virtual void Release(AbilitySlot slot) { }
 
+    /// <summary>The hero went down: let go of anything the kit is holding (a parry queue, a lance on its way).</summary>
     public virtual void OnDown() { }
+    /// <summary>The hero's player left the fight. The kit lets go of what it holds, the same as going down.</summary>
+    public virtual void OnLeave() => OnDown();
     public virtual void OnEnemyRemoved(EnemyUnit enemy) { }
     /// <summary>A holy wave picked this enemy up: forget any attack it had waiting.</summary>
     public virtual void OnEnemyCarried(EnemyUnit enemy) { }

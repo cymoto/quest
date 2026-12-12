@@ -28,6 +28,7 @@ public sealed partial class CombatSim
     {
         var hero = HeroOfPlayer(playerId);
         if (hero == null) return;
+        hero.Kit.OnLeave();
         Heroes.Remove(hero);
         RemotePlayers.Remove(playerId);
         Log.Info($"{hero.DisplayName} left the fight.");
