@@ -60,7 +60,12 @@ public sealed class CampaignRun
         Changes = Data.NextFight,
         BossHpPercent = Data.BossHpPercent,
         BossName = Data.Villain,
+        Scenery = SceneryBeforeHere(),
     };
+
+    /// <summary>The scenery of the last story event before the current stop, or the default if there was none.</summary>
+    private Scenery SceneryBeforeHere() =>
+        Nodes.Take(Position).LastOrDefault(n => n.IsStory)?.Event.Scenery ?? Scenery.Default;
 
     /// <summary>Carries HP forward, gets downed heroes up, clears next-fight changes. A loss ends the run.</summary>
     public void ApplyFightResult(FightResult result)

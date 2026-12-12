@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text.Json.Nodes;
+using Quest.Core;
 using Quest.Story;
 
 namespace Quest.Data;
@@ -24,6 +25,7 @@ public sealed class EventParser
             Title = RequiredText(obj, "title"),
             Text = RequiredText(obj, "text"),
             Mood = ReadMood(obj),
+            TimeOfDay = ReadTimeOfDay(obj),
             Image = JsonRead.String(obj, "image"),
             Twin = JsonRead.String(obj, "twin"),
             Requires = obj["requires"]?.DeepClone(),
@@ -48,6 +50,15 @@ public sealed class EventParser
         if (Moods.Contains(mood)) return mood;
         Problems.Warning($"unknown mood '{mood}', using '{Moods[0]}'.");
         return Moods[0];
+    }
+
+    private string ReadTimeOfDay(JsonObject obj)
+    {
+        var time = JsonRead.String(obj, "timeOfDay");
+        if (time == null) return Scenery.Day;
+        if (Scenery.TimesOfDay.Contains(time)) return time;
+        Problems.Warning($"unknown timeOfDay '{time}', using '{Scenery.Day}'.");
+        return Scenery.Day;
     }
 
     private void ReadChoices(JsonObject obj, StoryEvent ev)

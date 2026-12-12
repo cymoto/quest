@@ -9,6 +9,7 @@ Story events are plain JSON. A file holds a list of events. The starter events a
   "id": "stranger",
   "title": "A wounded stranger",
   "mood": "forest",
+  "timeOfDay": "day",
   "image": "stranger",
   "text": "A man lies by the road to {place}, clutching his side.",
   "choices": [
@@ -41,6 +42,7 @@ Story events are plain JSON. A file holds a list of events. The starter events a
 | `id` | Optional unique name. |
 | `title`, `text` | Required. |
 | `mood` | Background: `day`, `dusk`, `night`, `forest`, `crypt`. |
+| `timeOfDay` | `day` or `night` (missing means `day`). Fixed per event, so the beggar is always met by day and the knight's grave always at night. The event's scene is drawn at that time, and a fight takes the mood and time of day of the last story event before it for its backdrop. Twins share the same value. |
 | `image` | Optional picture shown above the event's text: the file name, without `.png`, of a scene in `assets/story/scenes/`. A missing or unknown name just shows no picture. |
 | `twin` | Optional look-alike group name. Events with the same `twin` are twins: a run uses at most one event from each group, picked at random, so players can't tell which version they got. See "Twins" below. |
 | `requires` | Optional condition. The event only appears in runs where it is true, e.g. `"cleric"`. |

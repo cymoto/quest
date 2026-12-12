@@ -4,6 +4,7 @@
       "id": "shrine",
       "title": "Wayside shrine",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "shrine",
       "text": "A moss-covered shrine stands where three roads meet. Its offering bowl is full of old coins, and nobody is watching.",
       "choices": [
@@ -79,6 +80,7 @@
       "id": "shrine_dark",
       "title": "Wayside shrine",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "shrine",
       "text": "A moss-covered shrine stands where three roads meet. Its offering bowl is full of old coins, and nobody is watching.",
       "choices": [
@@ -158,6 +160,7 @@
       "id": "ferry",
       "title": "The ferryman",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "ferry",
       "text": "A grey river blocks the road to {place}. An old ferryman wants a silver piece from each of you before he will cast off.",
       "choices": [
@@ -248,6 +251,7 @@
       "id": "stranger",
       "title": "Wounded stranger",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "stranger",
       "text": "A man in a torn cloak lies against a milestone, clutching his side. He says skeletons took his cart an hour ago.",
       "choices": [
@@ -337,6 +341,7 @@
       "id": "stranger_bait",
       "title": "Wounded stranger",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "stranger",
       "text": "A man in a torn cloak lies against a milestone, clutching his side. He says skeletons took his cart an hour ago.",
       "choices": [
@@ -428,6 +433,7 @@
       "id": "bridge",
       "title": "Bridge of bones",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "bridge",
       "text": "The only bridge over the chasm is built from ribs and thigh bones lashed together with old rope. It creaks in the wind.",
       "choices": [
@@ -495,6 +501,7 @@
       "id": "tavern",
       "title": "The Last Lantern",
       "mood": "night",
+      "timeOfDay": "night",
       "image": "tavern",
       "text": "A tavern sits at the edge of {place}, its windows bright. Sailors are dicing in the corner and the stew smells good.",
       "choices": [
@@ -582,6 +589,7 @@
       "id": "crypt",
       "title": "Sealed crypt",
       "mood": "crypt",
+      "timeOfDay": "night",
       "image": "crypt",
       "text": "Stairs lead down to a crypt door sealed with a holy sigil. Something on the other side is scratching.",
       "choices": [
@@ -657,6 +665,7 @@
       "id": "orchard",
       "title": "Glowing orchard",
       "mood": "forest",
+      "timeOfDay": "night",
       "image": "orchard",
       "text": "Every apple in this orchard glows a soft green. The trees are planted in perfect rows over what looks like old graves.",
       "choices": [
@@ -744,6 +753,7 @@
       "id": "merchant",
       "title": "Stuck cart",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "merchant",
       "text": "A merchant's cart is stuck to the axles in mud. The merchant waves you over, sweating.",
       "choices": [
@@ -824,6 +834,7 @@
       "id": "merchant_trap",
       "title": "Stuck cart",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "merchant",
       "text": "A merchant's cart is stuck to the axles in mud. The merchant waves you over, sweating.",
       "choices": [
@@ -910,6 +921,7 @@
       "id": "fog",
       "title": "Fog bank",
       "mood": "night",
+      "timeOfDay": "night",
       "image": "fog",
       "text": "A cold fog rolls off the marsh and swallows the road. Somewhere inside it, bones are clicking.",
       "choices": [
@@ -991,6 +1003,7 @@
       "id": "herald",
       "title": "Skeleton herald",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "herald",
       "text": "A skeleton in a rotted tabard steps into the road and unrolls a scroll. {villain} challenges you to come and fight.",
       "choices": [
@@ -1058,6 +1071,7 @@
       "id": "cove",
       "title": "Smugglers' cove",
       "mood": "night",
+      "timeOfDay": "night",
       "image": "cove",
       "text": "Lanterns bob in a hidden cove below the cliffs. Smugglers are unloading crates in the dark.",
       "choices": [
@@ -1142,6 +1156,7 @@
       "id": "chapel",
       "title": "Ruined chapel",
       "mood": "crypt",
+      "timeOfDay": "night",
       "image": "chapel",
       "text": "Half the chapel roof has fallen in. The altar is still standing and a reliquary glints on top of it.",
       "choices": [
@@ -1222,6 +1237,7 @@
       "id": "wolves",
       "title": "Hungry wolves",
       "mood": "forest",
+      "timeOfDay": "day",
       "image": "wolves",
       "text": "A pack of thin grey wolves blocks the forest path. They are not attacking yet, but they are very interested in your packs.",
       "choices": [
@@ -1285,6 +1301,7 @@
       "id": "coin",
       "title": "Cursed coin",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "coin",
       "text": "A gold coin lies in the middle of the road, perfectly clean. The grass around it is dead in a neat circle.",
       "choices": [
@@ -1372,6 +1389,7 @@
       "id": "bell",
       "title": "Bell tower",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "bell",
       "text": "An abandoned bell tower overlooks the valley toward {place}. The bell rope is still there.",
       "choices": [
@@ -1458,6 +1476,7 @@
       "id": "gravedigger",
       "title": "The gravedigger",
       "mood": "night",
+      "timeOfDay": "night",
       "image": "gravedigger",
       "text": "An old gravedigger is filling in fresh graves by lantern light. He says they keep climbing back out.",
       "choices": [
@@ -1524,6 +1543,7 @@
       "id": "gravedigger_necro",
       "title": "The gravedigger",
       "mood": "night",
+      "timeOfDay": "night",
       "image": "gravedigger",
       "text": "An old gravedigger is filling in fresh graves by lantern light. He says they keep climbing back out.",
       "choices": [
@@ -1603,6 +1623,7 @@
       "id": "caravan",
       "title": "Bone caravan",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "caravan",
       "text": "A wagon rolls toward {place}, stacked with cages of rattling bones. A hooded driver hums to himself.",
       "choices": [
@@ -1685,6 +1706,7 @@
       "id": "mine",
       "title": "Collapsed mine",
       "mood": "crypt",
+      "timeOfDay": "day",
       "image": "mine",
       "text": "The entrance to an old mine has caved in. A single beam holds up the rubble, and someone is knocking from the other side.",
       "choices": [
@@ -1768,6 +1790,7 @@
       "id": "pitfighter",
       "title": "The pit fighter",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "pitfighter",
       "text": "A huge pit fighter blocks the bridge into {place} and bellows for your strongest to come and wrestle.",
       "choices": [
@@ -1862,6 +1885,7 @@
       "id": "troll_toll",
       "title": "Troll at the toll bridge",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "troll_toll",
       "text": "A grey troll the size of a cottage sits on the only bridge to {place}, juggling boulders. He wants something to eat before anyone crosses.",
       "choices": [
@@ -1951,6 +1975,7 @@
       "id": "frozen_lake",
       "title": "The frozen lake",
       "mood": "night",
+      "timeOfDay": "night",
       "image": "frozen_lake",
       "text": "A lake has frozen solid in the middle of summer. Under the ice, a skeleton in a blue robe stares up at you, still holding a crystal staff.",
       "choices": [
@@ -2045,6 +2070,7 @@
       "id": "candle_circle",
       "title": "Circle of candles",
       "mood": "crypt",
+      "timeOfDay": "night",
       "image": "candle_circle",
       "text": "In a burial vault, a hooded skeleton stands inside a ring of green candles, chanting. The bones on the floor around it are starting to twitch.",
       "choices": [
@@ -2144,6 +2170,7 @@
       "id": "spear_wall",
       "title": "Wall of spears",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "spear_wall",
       "text": "A line of skeleton spearmen has locked shields across the pass to {place}. They haven't seen you yet.",
       "choices": [
@@ -2227,6 +2254,7 @@
       "id": "watchtower",
       "title": "Archers' watchtower",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "watchtower",
       "text": "A crumbling watchtower overlooks the road. Bony archers line the top, waiting for something to walk into range.",
       "choices": [
@@ -2313,6 +2341,7 @@
       "id": "sleeping_giant",
       "title": "Sleeping giant",
       "mood": "forest",
+      "timeOfDay": "day",
       "image": "sleeping_giant",
       "text": "A mossy troll with a club as big as a tree is asleep across the forest path, snoring loud enough to shake the leaves.",
       "choices": [
@@ -2396,6 +2425,7 @@
       "id": "forge",
       "title": "The cold forge",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "forge",
       "text": "An abandoned smithy by the road still has coal, a whetstone and an anvil. There is time for one job before dark.",
       "choices": [
@@ -2483,6 +2513,7 @@
       "id": "hedge_witch",
       "title": "The hedge witch",
       "mood": "forest",
+      "timeOfDay": "day",
       "image": "hedge_witch",
       "text": "An old woman stirs a bubbling pot in a clearing. She offers each of you a cup and swears it will make you stronger.",
       "choices": [
@@ -2548,6 +2579,7 @@
       "id": "hedge_witch_hag",
       "title": "The hedge witch",
       "mood": "forest",
+      "timeOfDay": "day",
       "image": "hedge_witch",
       "text": "An old woman stirs a bubbling pot in a clearing. She offers each of you a cup and swears it will make you stronger.",
       "choices": [
@@ -2612,6 +2644,7 @@
       "id": "storm",
       "title": "Storm on the pass",
       "mood": "night",
+      "timeOfDay": "night",
       "image": "storm",
       "text": "Lightning splits the sky over the mountain pass. Rain comes down sideways, and there's a dark cave just off the trail.",
       "choices": [
@@ -2688,6 +2721,7 @@
       "id": "pilgrims",
       "title": "Lost pilgrims",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "pilgrims",
       "text": "A line of pilgrims in white robes is walking the wrong way. They are heading straight for the land {villain} rules.",
       "choices": [
@@ -2771,6 +2805,7 @@
       "id": "pilgrims_cult",
       "title": "Lost pilgrims",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "pilgrims",
       "text": "A line of pilgrims in white robes is walking the wrong way. They are heading straight for the land {villain} rules.",
       "choices": [
@@ -2857,6 +2892,7 @@
       "id": "ghost_ship",
       "title": "Ghost ship",
       "mood": "night",
+      "timeOfDay": "night",
       "image": "ghost_ship",
       "text": "A ship with tattered sails has run aground on the beach near {place}. Its lanterns are lit, but nobody alive is aboard.",
       "choices": [
@@ -2938,6 +2974,7 @@
       "id": "wishing_well",
       "title": "The wishing well",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "wishing_well",
       "text": "A stone well in an empty village square. A sign reads: one wish, if everyone wishes for the same thing.",
       "choices": [
@@ -3037,6 +3074,7 @@
       "id": "deserter",
       "title": "The deserter",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "deserter",
       "text": "A lone skeleton in a broken helmet is hiding behind a hay cart. It holds up its empty hands and clacks its jaw, as if begging.",
       "choices": [
@@ -3110,6 +3148,7 @@
       "id": "deserter_spy",
       "title": "The deserter",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "deserter",
       "text": "A lone skeleton in a broken helmet is hiding behind a hay cart. It holds up its empty hands and clacks its jaw, as if begging.",
       "choices": [
@@ -3184,6 +3223,7 @@
       "id": "rockslide",
       "title": "Rockslide",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "rockslide",
       "text": "Boulders crash down the cliff above the road. At the top, a stone-grey troll is picking up the next one.",
       "choices": [
@@ -3277,6 +3317,7 @@
       "id": "frost_altar",
       "title": "Altar of frost",
       "mood": "crypt",
+      "timeOfDay": "night",
       "image": "frost_altar",
       "text": "Deep in a cold vault, a crystal staff rests on an altar covered in frost. The walls are lined with frozen skeletons in blue robes.",
       "choices": [
@@ -3349,6 +3390,7 @@
       "id": "singing_graves",
       "title": "Singing graves",
       "mood": "night",
+      "timeOfDay": "night",
       "image": "singing_graves",
       "text": "A graveyard is singing. A purple-hooded skeleton conducts from the top of a tomb while the graves hum along.",
       "choices": [
@@ -3441,6 +3483,7 @@
       "id": "tournament",
       "title": "Tournament of bones",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "tournament",
       "text": "Skeleton knights are holding a tournament in a ruined castle yard. Their champion, in rusted armor, points a lance at your party.",
       "choices": [
@@ -3530,6 +3573,7 @@
       "id": "hermit",
       "title": "The mountain hermit",
       "mood": "dusk",
+      "timeOfDay": "day",
       "image": "hermit",
       "text": "A hermit who once trained the kings of {place} offers to teach you one thing before nightfall. You'll have to agree on what.",
       "choices": [
@@ -3679,6 +3723,7 @@
       "id": "troll_child",
       "title": "The troll child",
       "mood": "forest",
+      "timeOfDay": "day",
       "image": "troll_child",
       "text": "A baby troll, already bigger than the paladin, is stuck in a hunter's net and crying. Something very large is crashing through the trees nearby.",
       "choices": [
@@ -3744,6 +3789,7 @@
       "id": "troll_child_mother",
       "title": "The troll child",
       "mood": "forest",
+      "timeOfDay": "day",
       "image": "troll_child",
       "text": "A baby troll, already bigger than the paladin, is stuck in a hunter's net and crying. Something very large is crashing through the trees nearby.",
       "choices": [
@@ -3826,6 +3872,7 @@
       "id": "knight_grave",
       "title": "A knight's grave",
       "mood": "dusk",
+      "timeOfDay": "night",
       "image": "knight_grave",
       "text": "On a hill above the road, a sword stands in a mound of stones. A worn plaque names a knight who died fighting {villain} long ago.",
       "choices": [
@@ -3904,6 +3951,7 @@
       "twin": "beggar",
       "title": "The beggar",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "beggar",
       "text": "A ragged old man sits against a wall on the road to {place}, holding out a wooden bowl. He says he hasn't eaten in three days, and he blesses everyone who passes.",
       "choices": [
@@ -4009,6 +4057,7 @@
       "twin": "beggar",
       "title": "The beggar",
       "mood": "day",
+      "timeOfDay": "day",
       "image": "beggar",
       "text": "A ragged old man sits against a wall on the road to {place}, holding out a wooden bowl. He says he hasn't eaten in three days, and he blesses everyone who passes.",
       "choices": [

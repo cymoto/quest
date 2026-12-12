@@ -35,6 +35,8 @@ public sealed class FightSetup
     public double BossHpPercent;
     public string BossName = "The boss";
     public string Seed = "debug";
+    /// <summary>Mood and time of day of the last story event before the fight: picks the backdrop.</summary>
+    public Scenery Scenery = Scenery.Default;
 }
 
 /// <summary>How one hero came out of a fight.</summary>
