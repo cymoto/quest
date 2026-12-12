@@ -43,7 +43,12 @@ public sealed class HeroState
     /// <summary>Progress 0 to 1 of a busy action (reload, fire), or -1 when not busy.</summary>
     public double BusyProgress { get; set; } = -1;
     public string BusyLabel { get; set; } = "";
-    public bool Draining { get; set; }
+    /// <summary>Cleric: faith meter, or null for other classes.</summary>
+    public double? Faith { get; set; }
+    public double FaithMax { get; set; }
+    /// <summary>Cleric: seconds charged so far while praying, or -1 when not charging.</summary>
+    public double ChargeSeconds { get; set; } = -1;
+    public double ChargeMax { get; set; }
 }
 
 public sealed class EnemyState
@@ -75,6 +80,7 @@ public sealed class ShotState
     public double X { get; set; }
     public int Dir { get; set; }
     public bool Stuck { get; set; }
+    public int SizeStep { get; set; }
 }
 
 public sealed class FireState

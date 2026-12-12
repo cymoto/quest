@@ -44,11 +44,12 @@ public sealed class CombatInput
         }
     }
 
-    /// <summary>Holding basic repeats it; skill and ult fire once per press.</summary>
+    /// <summary>Holding basic repeats it; skill and ult fire once per press. Letting go of skill fires a charged skill.</summary>
     private static void SendAbilities(ICombatSession session, int player)
     {
         if (Input.IsActionPressed("basic")) session.Send(CombatCommand.Use(player, AbilitySlot.Basic));
         if (Input.IsActionJustPressed("skill")) session.Send(CombatCommand.Use(player, AbilitySlot.Skill));
+        if (Input.IsActionJustReleased("skill")) session.Send(CombatCommand.LetGo(player, AbilitySlot.Skill));
         if (Input.IsActionJustPressed("ult")) session.Send(CombatCommand.Use(player, AbilitySlot.Ult));
     }
 }

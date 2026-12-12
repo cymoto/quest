@@ -49,6 +49,6 @@ public static class SnapshotBuilder
 
     private static ShotState Shot(Projectile p) => new()
     {
-        Id = p.Id, Kind = p.Kind.ToString(), Row = p.Row, X = p.X, Dir = p.Dir, Stuck = p.IsStuck,
+        Id = p.Id, Kind = p.Kind.ToString(), Row = p.Row, X = p.X, Dir = p.Dir, Stuck = p.IsStuck, SizeStep = p.SizeStep,
     };
 }

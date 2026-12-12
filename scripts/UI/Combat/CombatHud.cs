@@ -77,6 +77,16 @@ public partial class CombatHud : Control
         Ui.DrawText(this, at + new Vector2(72, 14), $"{hero.Hp:0}/{hero.MaxHp:0}", Ui.Small, Ui.Dim);
         if (hero.Shield > 0) Bars.Draw(this, at + new Vector2(0, 15), 70, 2, hero.Shield / hero.MaxHp, Ui.Shield);
         if (hero.Loaded != null) DrawLoadedMarker(hero, at + new Vector2(0, 26));
+        if (hero.Faith != null) DrawFaithMeter(hero, at + new Vector2(0, 19));
+    }
+
+    /// <summary>The Cleric's faith: filled by holy arrow hits, emptied by her heal.</summary>
+    private void DrawFaithMeter(HeroState hero, Vector2 topLeft)
+    {
+        Bars.Draw(this, topLeft, 70, 3, hero.Faith.Value / hero.FaithMax, Ui.Gold);
+        Ui.DrawText(this, topLeft + new Vector2(72, 4), $"Faith {hero.Faith:0}", Ui.Small, Ui.Gold);
+        if (hero.ChargeSeconds >= 0)
+            Ui.DrawText(this, topLeft + new Vector2(0, 11), $"Praying {hero.ChargeSeconds:0.0}s", Ui.Small, Ui.Text);
     }
 
     private void DrawLoadedMarker(HeroState hero, Vector2 baseline)
@@ -102,6 +112,8 @@ public partial class CombatHud : Control
         DrawCircle(centre, radius, ready ? new Color(0.2f, 0.35f, 0.2f) : new Color(0.15f, 0.15f, 0.2f));
         if (!ready && length > 0)
             DrawArc(centre, radius - 1, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * (float)(1 - left / length), 24, Ui.Gold, 2);
+        if (slot == 1 && hero.ChargeSeconds >= 0)
+            DrawArc(centre, radius + 2, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * (float)(hero.ChargeSeconds / hero.ChargeMax), 24, Ui.Text, 2);
         Ui.DrawTextCentred(this, centre + new Vector2(0, 3), SlotKeys[slot], Ui.Normal, ready ? Ui.Text : Ui.Dim);
         Ui.DrawTextCentred(this, centre + new Vector2(0, 19), SlotNames[slot], Ui.Small, Ui.Dim);
     }

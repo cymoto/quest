@@ -162,68 +162,143 @@ public class PirateTests
 
 public class ClericTests
 {
-    [Fact]
-    public void Drain_slows_only_enemies_ahead_in_her_row()
+    private static ClericKit Kit(HeroUnit hero) => (ClericKit)hero.Kit;
+
+    /// <summary>Holds the skill for this many seconds, then lets go.</summary>
+    private static void ChargeAndFire(CombatSim sim, HeroUnit cleric, double seconds)
     {
-        var sim = CombatTestKit.Solo("cleric", 2, 2);
-        var ahead = sim.Spawn("skeleton", 2, 8);
-        var behind = sim.Spawn("skeleton", 2, 0, Facing.Right);
-        var otherRow = sim.Spawn("skeleton", 3, 8);
-        sim.Use(sim.OnlyHero(), AbilitySlot.Skill);
-        sim.Run(0.1);
-        Assert.Equal(0.4, ahead.SpeedFactor, 6);
-        Assert.Equal(1, behind.SpeedFactor, 6);
-        Assert.Equal(1, otherRow.SpeedFactor, 6);
+        Assert.False(sim.Use(cleric, AbilitySlot.Skill)); // starts charging; no cooldown yet
+        Assert.True(Kit(cleric).IsCharging);
+        sim.Run(seconds);
+        sim.ReleaseAbility(cleric.Id, AbilitySlot.Skill);
+    }
+
+    private static void FillFaith(HeroUnit cleric, double amount) => Kit(cleric).Meter.Add(amount);
+
+    [Theory]
+    [InlineData(0, 1, 3)]
+    [InlineData(5, 20, 25)]
+    [InlineData(1, 1 + 19.0 / 31, 3 + 22.0 / 31)]
+    public void Holy_arrow_damage_and_faith_follow_the_charge_curve(double seconds, double damage, double faith)
+    {
+        var curve = new ChargeCurve(5, 2);
+        Assert.Equal(damage, curve.Value(1, 20, seconds), 6);
+        Assert.Equal(faith, curve.Value(3, 25, seconds), 6);
     }
 
     [Fact]
-    public void Drain_heals_her_per_drained_enemy()
+    public void A_full_charge_hits_every_enemy_ahead_in_her_row_and_fills_faith_per_hit()
     {
         var sim = CombatTestKit.Solo("cleric", 2, 2);
         var cleric = sim.OnlyHero();
-        cleric.Hp = 20;
-        sim.Spawn("skeleton", 2, 8).Frozen = true;
-        sim.Spawn("skeleton", 2, 9).Frozen = true;
-        sim.Use(cleric, AbilitySlot.Skill);
-        sim.Run(1.01);
-        Assert.Equal(20 + 4 * 2 * 1.0, cleric.Hp, 6);
+        var enemies = new[] { sim.Spawn("boss", 2, 5), sim.Spawn("boss", 2, 8) };
+        var behind = sim.Spawn("skeleton", 2, 0, Facing.Right);
+        foreach (var e in enemies.Append(behind)) e.Frozen = true;
+        ChargeAndFire(sim, cleric, 6); // holding past 5 s keeps the full charge
+        sim.Run(1.5);
+        double damage = 20 * (1 + 3 * 0.03);
+        Assert.All(enemies, e => Assert.Equal(e.MaxHp - damage, e.Hp, 6));
+        Assert.Equal(behind.MaxHp, behind.Hp, 6);
+        Assert.Equal(50, Kit(cleric).Faith, 6);
     }
 
     [Fact]
-    public void Heal_revives_a_downed_hero_in_front()
+    public void Holy_arrow_passes_through_heroes()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("paladin", 2, 4));
+        var skeleton = sim.Spawn("skeleton", 2, 7);
+        skeleton.Frozen = true;
+        ChargeAndFire(sim, sim.Heroes[0], 0);
+        sim.Run(1.0);
+        Assert.True(skeleton.Hp < skeleton.MaxHp);
+        Assert.Equal(sim.Heroes[1].MaxHp, sim.Heroes[1].Hp, 6);
+    }
+
+    [Fact]
+    public void She_cannot_move_or_act_while_charging_and_the_cooldown_starts_on_release()
+    {
+        var sim = CombatTestKit.Solo("cleric", 2, 2);
+        var cleric = sim.OnlyHero();
+        sim.Use(cleric, AbilitySlot.Skill);
+        Assert.False(sim.Move(cleric, 1, 0));
+        Assert.False(sim.UseAbility(cleric.Id, AbilitySlot.Basic));
+        Assert.True(cleric.IsReady(AbilitySlot.Skill));
+        sim.ReleaseAbility(cleric.Id, AbilitySlot.Skill);
+        Assert.False(Kit(cleric).IsCharging);
+        Assert.Equal(4, cleric.CooldownLeft(AbilitySlot.Skill), 6);
+        Assert.True(sim.Move(cleric, 1, 0));
+    }
+
+    [Fact]
+    public void Going_down_cancels_a_charge_with_no_cooldown()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("elf", 0, 0));
+        var cleric = sim.Heroes[0];
+        sim.Use(cleric, AbilitySlot.Skill);
+        sim.DamageHero(cleric, 10000, 0);
+        Assert.False(Kit(cleric).IsCharging);
+        Assert.True(cleric.IsReady(AbilitySlot.Skill));
+    }
+
+    [Fact]
+    public void The_heal_scales_with_faith_and_empties_the_meter()
     {
         var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("elf", 2, 3));
-        var cleric = sim.Heroes[0];
-        var elf = sim.Heroes[1];
-        sim.DamageHero(elf, 10000, 0);
-        Assert.True(elf.IsDown);
+        var (cleric, elf) = (sim.Heroes[0], sim.Heroes[1]);
+        elf.Hp = 10;
+        FillFaith(cleric, 50);
         Assert.True(sim.Use(cleric, AbilitySlot.Ult));
+        Assert.Equal(0, Kit(cleric).Faith, 6);
         cleric.AnswerPrompt();
-        Assert.False(elf.IsDown);
-        Assert.Equal(60, elf.Hp, 6);
+        Assert.Equal(10 + 80 * 0.5, elf.Hp, 6);
+        Assert.True(cleric.IsReady(AbilitySlot.Ult)); // no cooldown
     }
 
     [Fact]
-    public void Heal_with_nobody_in_front_fails_and_does_not_go_on_cooldown()
+    public void The_heal_revives_a_downed_hero_at_the_heal_amount()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("elf", 2, 3));
+        var (cleric, elf) = (sim.Heroes[0], sim.Heroes[1]);
+        sim.DamageHero(elf, 10000, 0);
+        FillFaith(cleric, 100);
+        sim.Use(cleric, AbilitySlot.Ult);
+        cleric.AnswerPrompt();
+        Assert.False(elf.IsDown);
+        Assert.Equal(80, elf.Hp, 6);
+    }
+
+    [Fact]
+    public void With_nobody_in_front_the_heal_fails_and_keeps_the_meter()
     {
         var sim = CombatTestKit.Solo("cleric", 2, 2);
         var cleric = sim.OnlyHero();
+        FillFaith(cleric, 40);
         Assert.False(sim.Use(cleric, AbilitySlot.Ult));
-        Assert.True(cleric.IsReady(AbilitySlot.Ult));
+        Assert.Equal(40, Kit(cleric).Faith, 6);
         Assert.Null(cleric.Kit.ActivePrompt);
     }
 
     [Fact]
-    public void A_missed_heal_prompt_still_starts_the_cooldown()
+    public void The_heal_needs_at_least_ten_faith()
     {
         var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("elf", 2, 3));
-        var elf = sim.Heroes[1];
+        FillFaith(sim.Heroes[0], 9);
+        Assert.False(sim.Use(sim.Heroes[0], AbilitySlot.Ult));
+        Assert.Equal(9, Kit(sim.Heroes[0]).Faith, 6);
+    }
+
+    [Fact]
+    public void A_missed_heal_prompt_still_empties_the_meter()
+    {
+        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("elf", 2, 3));
+        var (cleric, elf) = (sim.Heroes[0], sim.Heroes[1]);
         elf.Hp = 10;
-        sim.Use(sim.Heroes[0], AbilitySlot.Ult);
+        FillFaith(cleric, 60);
+        sim.Use(cleric, AbilitySlot.Ult);
         sim.Run(4.1);
-        Assert.Null(sim.Heroes[0].Kit.ActivePrompt);
+        Assert.Null(cleric.Kit.ActivePrompt);
         Assert.Equal(10, elf.Hp, 6);
-        Assert.False(sim.Heroes[0].IsReady(AbilitySlot.Ult));
+        Assert.Equal(0, Kit(cleric).Faith, 6);
     }
 
     [Fact]
@@ -231,6 +306,7 @@ public class ClericTests
     {
         var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("elf", 2, 3));
         var cleric = sim.Heroes[0];
+        FillFaith(cleric, 50);
         sim.Use(cleric, AbilitySlot.Ult);
         var prompt = cleric.Kit.ActivePrompt;
         cleric.Kit.PressArrow(prompt.Arrows[0]);
@@ -241,13 +317,10 @@ public class ClericTests
     }
 
     [Fact]
-    public void An_idle_cleric_heals_without_a_prompt()
+    public void Faith_starts_each_fight_empty()
     {
-        var sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("cleric", 2, 2), ("elf", 2, 3));
-        sim.Heroes[0].PlayerControlled = false;
-        sim.Heroes[1].Hp = 10;
-        sim.Use(sim.Heroes[0], AbilitySlot.Ult);
-        Assert.Equal(70, sim.Heroes[1].Hp, 6);
+        var sim = CombatTestKit.Solo("cleric", 2, 2);
+        Assert.Equal(0, Kit(sim.OnlyHero()).Faith, 6);
     }
 }
 

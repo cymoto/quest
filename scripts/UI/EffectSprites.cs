@@ -24,6 +24,33 @@ public static class EffectSprites
         Region = new Rect2(Mathf.Clamp(index, 0, SmokeFrameCount - 1) * SmokeFrameSize, 0, SmokeFrameSize, SmokeFrameSize),
     };
 
+    // ---- the Cleric's holy arrow and angel wings (frame sizes from effects.json) ----
+
+    private static readonly Vector2 HolyArrowFrameSize = new(56, 21);
+    private static readonly Vector2 HolyArrowTip = new(53, 10);
+    private static readonly Vector2 WingsFrameSize = new(60, 46);
+    private static readonly Vector2 WingsFeet = new(38, 45);
+
+    /// <summary>Offset for a centred Sprite2D so the arrow's tip sits on the node's position.</summary>
+    public static Vector2 HolyArrowTipOffset => HolyArrowFrameSize / 2 - HolyArrowTip;
+
+    /// <summary>The holy arrow at a size step: 0 is a quick tap, 10 a full charge.</summary>
+    public static AtlasTexture HolyArrowFrame(int step) => new()
+    {
+        Atlas = Load("holy_arrow_1x.png"),
+        Region = new Rect2(Mathf.Clamp(step, 0, 10) * HolyArrowFrameSize.X, 0, HolyArrowFrameSize.X, HolyArrowFrameSize.Y),
+    };
+
+    /// <summary>Wings frame 0 (half open) or 1 (open).</summary>
+    public static AtlasTexture WingsFrame(int index) => new()
+    {
+        Atlas = Load("angel_wings_1x.png"),
+        Region = new Rect2(Mathf.Clamp(index, 0, 1) * WingsFrameSize.X, 0, WingsFrameSize.X, WingsFrameSize.Y),
+    };
+
+    /// <summary>Offset for a centred Sprite2D so the wings' feet anchor sits on the node's position.</summary>
+    public static Vector2 WingsFeetOffset => WingsFrameSize / 2 - WingsFeet;
+
     private static Texture2D Load(string file)
     {
         if (!Cache.TryGetValue(file, out var texture))

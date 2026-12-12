@@ -3,7 +3,7 @@ using Quest.Combat.Units;
 
 namespace Quest.Combat;
 
-public enum ProjectileKind { Arrow, PierceArrow, Cannonball, EnemyArrow, ParriedArrow }
+public enum ProjectileKind { Arrow, PierceArrow, Cannonball, EnemyArrow, ParriedArrow, HolyArrow }
 
 /// <summary>
 /// A shot flying along a row. X is its position in columns (a fraction while between squares).
@@ -27,6 +27,10 @@ public sealed class Projectile
     /// <summary>The hero it is stuck on while its attack waits in a parry queue, or 0.</summary>
     public int StuckOnHeroId;
     public readonly HashSet<int> AlreadyHit = new();
+    /// <summary>Which size to draw it at (the holy arrow grows with its charge); 0 for most shots.</summary>
+    public int SizeStep;
+    /// <summary>Called for every enemy it hits, after the damage (the holy arrow fills faith).</summary>
+    public System.Action<EnemyUnit> OnHitEnemy;
 
     public bool IsStuck => StuckOnHeroId != 0;
     public bool IsFlying => !Ended && !IsStuck;

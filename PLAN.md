@@ -81,7 +81,7 @@ The class key in all data is lower case: `paladin`, `cleric`, `elf`, `pirate`. T
 
 ### 5.3 Cleric (players call her the priest)
 
-Redesigned 2026-12-12, after M4 was built: the code still has the old Drain skill and the cooldown heal, so `ClericKit` needs reworking to the rules below. Every number is in `cleric.holyArrow` and `cleric.faith` in tuning.json; the old `drain*`, `skillCd` and `ultCd` keys stay only until that rework, then remove them.
+Redesigned 2026-12-12, after M4 was built; `ClericKit` was reworked to the rules below the same day and the old Drain code and its `drain*`, `skillCd`, `ultCd` and `ultHeal` keys were removed. Every number is in `cleric.holyArrow` and `cleric.faith` in tuning.json.
 
 - **Basic, Censer:** hits the square in front, 9 damage, 0.9 s cooldown. Hits every enemy in that square.
 - **Skill, Holy arrow (charged):** hold the skill button to charge for up to 5 s. While charging she kneels in prayer (sheet animations `kneel` then `pray`) and can't move or use her other abilities. Release to stand and fire (`shoot`, with the angel wings) one holy arrow down her row at 8 squares a second. It passes through heroes and hits every enemy ahead in her row.

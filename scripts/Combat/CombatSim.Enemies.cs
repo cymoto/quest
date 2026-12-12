@@ -41,12 +41,11 @@ public sealed partial class CombatSim
         return boss;
     }
 
-    /// <summary>Each enemy starts at full speed, then the fight-start slow and any Drain slow it.</summary>
+    /// <summary>Enemies move at full speed, or slower during the fight-start slow.</summary>
     private void UpdateEnemySpeeds()
     {
-        double baseFactor = StartSlowLeft > 0 ? Tuning.Num("story.fightStart.slowMult") : 1;
-        foreach (var enemy in Enemies) enemy.SpeedFactor = baseFactor;
-        foreach (var hero in Heroes.Where(h => h.IsStanding)) hero.Kit.SlowEnemies();
+        double factor = StartSlowLeft > 0 ? Tuning.Num("story.fightStart.slowMult") : 1;
+        foreach (var enemy in Enemies) enemy.SpeedFactor = factor;
     }
 
     private void UpdateEnemies(double dt)

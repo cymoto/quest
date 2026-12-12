@@ -13,7 +13,8 @@ public partial class HeroView : UnitView
     private HeroState _state;
 
     protected override float GlideSquaresPerSecond => 8;
-    protected override string RestingAnimation => "idle";
+    /// <summary>The Cleric keeps praying while she charges her holy arrow.</summary>
+    protected override string RestingAnimation => _state?.ChargeSeconds >= 0 ? "pray" : "idle";
 
     public static HeroView Create(HeroState state)
     {
@@ -31,6 +32,7 @@ public partial class HeroView : UnitView
         ZIndex = CombatLayout.ZIndex(state.Row, state.Down ? CombatLayout.LayerDowned : CombatLayout.LayerUnit);
         Sprite.FlipH = state.Facing < 0;
         ShowDownPose(state.Down);
+        PlayResting();
         QueueRedraw();
     }
 
@@ -44,6 +46,7 @@ public partial class HeroView : UnitView
     {
         if (_state == null || _state.Down) return;
         if (_state.Shield > 0) DrawShieldGlow();
+        if (_state.ChargeSeconds >= 0) DrawChargeGlow();
         DrawHpBar();
         if (_state.BusyProgress >= 0) Bars.Draw(this, new Vector2(-BarWidth / 2, -31), BarWidth, 2, _state.BusyProgress, Ui.Gold);
     }
@@ -52,6 +55,23 @@ public partial class HeroView : UnitView
     {
         float side = _state.Facing;
         DrawArc(new Vector2(4 * side, -12), 14, -Mathf.Pi / 2, Mathf.Pi / 2, 12, ShieldGlow, 3);
+    }
+
+    /// <summary>Placeholder charge glow: grows from radius 10 to 28 as the charge fills, at her charge_glow anchor.</summary>
+    private void DrawChargeGlow()
+    {
+        float share = (float)(_state.ChargeSeconds / _state.ChargeMax);
+        var centre = Sheet.AnchorFromFeet("charge_glow", Sprite.FlipH);
+        float radius = Mathf.Lerp(10, 28, share);
+        DrawCircle(centre, radius, new Color(1f, 0.94f, 0.63f, 0.10f + 0.20f * share));
+        DrawArc(centre, radius, 0, Mathf.Tau, 24, new Color(1f, 0.94f, 0.63f, 0.5f * share), 1);
+    }
+
+    /// <summary>She stands and fires with the angel wings spread behind her.</summary>
+    public void FireHolyArrow()
+    {
+        PlayOnce("shoot");
+        AddChild(AngelWings.Make(Sprite.FlipH));
     }
 
     private void DrawHpBar()

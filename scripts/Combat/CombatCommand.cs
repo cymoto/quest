@@ -3,7 +3,7 @@ using Quest.Combat.Units;
 
 namespace Quest.Combat;
 
-public enum CombatCommandKind { Move, Ability, Arrow, PromptResult }
+public enum CombatCommandKind { Move, Ability, Release, Arrow, PromptResult }
 
 /// <summary>
 /// A player's request to the fight. Clients send these to the host; the host's simulation decides.
@@ -20,6 +20,7 @@ public sealed record CombatCommand(
 {
     public static CombatCommand Move(int player, int dRow, int dCol) => new(CombatCommandKind.Move, player, dRow, dCol);
     public static CombatCommand Use(int player, AbilitySlot slot) => new(CombatCommandKind.Ability, player, Slot: slot);
+    public static CombatCommand LetGo(int player, AbilitySlot slot) => new(CombatCommandKind.Release, player, Slot: slot);
     public static CombatCommand Press(int player, Arrow arrow) => new(CombatCommandKind.Arrow, player, Arrow: arrow);
     public static CombatCommand Answer(int player, bool passed) => new(CombatCommandKind.PromptResult, player, Passed: passed);
 
@@ -32,6 +33,7 @@ public sealed record CombatCommand(
         {
             case CombatCommandKind.Move: sim.TryMove(hero.Id, DRow, DCol); break;
             case CombatCommandKind.Ability: sim.UseAbility(hero.Id, Slot); break;
+            case CombatCommandKind.Release: sim.ReleaseAbility(hero.Id, Slot); break;
             case CombatCommandKind.Arrow: hero.Kit.PressArrow(Arrow); break;
             case CombatCommandKind.PromptResult: hero.Kit.ResolvePrompt(Passed); break;
         }

@@ -1,95 +1,123 @@
-using System.Linq;
+using System;
 using Quest.Combat.Prompts;
 using Quest.Combat.Units;
 
 namespace Quest.Combat.Heroes;
 
 /// <summary>
-/// Cleric: Censer (hits the square in front), Drain (slows enemies ahead in her row and heals her for each),
-/// Heal (heals or revives the hero in front; a player-controlled Cleric must first enter an arrow prompt).
+/// Cleric (the priest): Censer (hits the square in front); Holy arrow (hold to kneel and pray for up to 5 s,
+/// release to fire an arrow through every enemy ahead, weak but filling her faith meter per enemy hit);
+/// Heal (no cooldown: empties the faith meter to heal or revive the hero in front, scaled by how full it was,
+/// after an 8-arrow prompt when a player controls her).
 /// </summary>
 public sealed class ClericKit : HeroKit
 {
-    private double _drainLeft;
-    private double _drainTickTimer;
+    private readonly FaithMeter _faith;
+    private readonly ChargeCurve _curve;
+    private double _chargeSeconds = NotCharging;
     private ArrowPrompt _healPrompt;
     private HeroUnit _healTarget;
+    private double _healAmount;
 
-    public ClericKit(HeroUnit hero, CombatSim sim) : base(hero, sim) { }
+    private const double NotCharging = -1;
 
-    public bool IsDraining => _drainLeft > 0;
+    public ClericKit(HeroUnit hero, CombatSim sim) : base(hero, sim)
+    {
+        _faith = new FaithMeter(Num("faith.startOfFight"), Num("faith.max"));
+        _curve = new ChargeCurve(Num("holyArrow.maxCharge"), Num("holyArrow.curveBase"));
+    }
+
+    public FaithMeter Meter => _faith;
+    public double Faith => _faith.Value;
+    public bool IsCharging => _chargeSeconds >= 0;
+    public double ChargeSeconds => Math.Max(0, _chargeSeconds);
     public override ArrowPrompt ActivePrompt => _healPrompt;
+
+    /// <summary>She can't move or use other abilities while kneeling to charge.</summary>
+    public override bool CanMove => !IsCharging;
+    public override bool CanAct => !IsCharging;
+
+    /// <summary>The holy arrow's cooldown starts when she fires; the heal has none.</summary>
+    public override double CooldownLength(AbilitySlot slot) => slot switch
+    {
+        AbilitySlot.Skill => Num("holyArrow.cd"),
+        AbilitySlot.Ult => 0,
+        _ => base.CooldownLength(slot),
+    };
 
     public override bool UseBasic() => HitSquareInFront(Num("basicDmg"));
 
-    // ---- Drain ----
+    // ---- holy arrow ----
 
+    /// <summary>Starts charging. Returns false because the cooldown only starts when she fires.</summary>
     public override bool UseSkill()
     {
-        _drainLeft = Num("drainDuration");
-        _drainTickTimer = Num("drainTick");
-        Sim.Emit(new CombatEvent(CombatEventKind.DrainStarted, Hero.Id, Pos: Hero.Pos));
-        return true;
+        _chargeSeconds = 0;
+        Sim.Emit(new CombatEvent(CombatEventKind.ChargeStarted, Hero.Id, Pos: Hero.Pos));
+        return false;
     }
 
-    private System.Collections.Generic.List<EnemyUnit> DrainedEnemies() =>
-        Sim.Grid.EnemiesAhead(Hero.Pos, Hero.Facing).ToList();
-
-    public override void SlowEnemies()
+    public override void Release(AbilitySlot slot)
     {
-        if (!IsDraining) return;
-        foreach (var enemy in DrainedEnemies()) enemy.SpeedFactor *= Num("drainSpeedMult");
+        if (slot != AbilitySlot.Skill || !IsCharging) return;
+        double charge = _chargeSeconds;
+        _chargeSeconds = NotCharging;
+        FireHolyArrow(charge);
+        Hero.SetCooldown(AbilitySlot.Skill, CooldownLength(AbilitySlot.Skill));
+        Sim.Emit(new CombatEvent(CombatEventKind.ChargeReleased, Hero.Id, Amount: charge, Pos: Hero.Pos));
     }
 
-    private void UpdateDrain(double dt)
+    private void FireHolyArrow(double charge)
     {
-        if (!IsDraining) return;
-        _drainLeft -= dt;
-        _drainTickTimer -= dt;
-        while (_drainTickTimer <= 0)
-        {
-            _drainTickTimer += Num("drainTick");
-            PayDrainHeal();
-        }
-        if (_drainLeft <= 0) StopDrain();
+        double damage = _curve.Value(Num("holyArrow.minDmg"), Num("holyArrow.maxDmg"), charge);
+        double faithPerHit = _curve.Value(Num("holyArrow.minFaith"), Num("holyArrow.maxFaith"), charge);
+        var arrow = Sim.ShootFromHero(Hero, ProjectileKind.HolyArrow, Hero.Pos.Row, Num("holyArrow.speed"), damage, pierces: true);
+        arrow.SizeStep = SizeStep(charge);
+        arrow.OnHitEnemy = _ => AddFaith(faithPerHit);
     }
 
-    /// <summary>4 HP per drained enemy per second, paid every tick.</summary>
-    private void PayDrainHeal()
+    /// <summary>One art size per equal slice of the full charge (11 sizes: one per half second).</summary>
+    private int SizeStep(double charge)
     {
-        int drained = DrainedEnemies().Count;
-        if (drained > 0) Sim.HealHero(Hero, Num("drainHeal") * drained * Num("drainTick"), Hero);
+        int steps = (int)Num("holyArrow.sizeSteps");
+        return (int)Math.Round(charge / _curve.FullCharge * (steps - 1));
     }
 
-    private void StopDrain()
+    private void AddFaith(double amount)
     {
-        _drainLeft = 0;
-        Sim.Emit(new CombatEvent(CombatEventKind.DrainEnded, Hero.Id, Pos: Hero.Pos));
+        _faith.Add(amount);
+        Sim.Emit(new CombatEvent(CombatEventKind.FaithChanged, Hero.Id, Amount: _faith.Value, Pos: Hero.Pos));
     }
 
-    // ---- Heal ----
+    // ---- heal ----
 
-    /// <summary>Fails without going on cooldown when nobody is in front.</summary>
+    /// <summary>
+    /// Needs enough faith and a hero in front, else it fails and the meter stays. Casting empties the meter;
+    /// the heal is the full amount times how full it was.
+    /// </summary>
     public override bool UseUlt()
     {
         var target = Sim.Grid.HeroAt(Hero.Ahead());
-        if (target == null) return false;
-        if (Hero.PlayerControlled) StartHealPrompt(target);
-        else LandHeal(target);
+        if (target == null || _faith.Value < Num("faith.ultMinFaith")) return false;
+        double amount = Num("faith.ultHealAtFull") * _faith.Empty();
+        Sim.Emit(new CombatEvent(CombatEventKind.FaithChanged, Hero.Id, Amount: 0, Pos: Hero.Pos));
+        if (Hero.PlayerControlled) StartHealPrompt(target, amount);
+        else LandHeal(target, amount);
         return true;
     }
 
-    private void StartHealPrompt(HeroUnit target)
+    private void StartHealPrompt(HeroUnit target, double amount)
     {
         _healTarget = target;
+        _healAmount = amount;
         _healPrompt = ArrowPrompt.Random("heal", (int)Num("ultArrows"), Num("ultWindow"), Sim.Rng).WithAllowance(Hero, Sim);
         Sim.Emit(new CombatEvent(CombatEventKind.PromptStarted, Hero.Id, target.Id, Pos: Hero.Pos, Text: "heal"));
     }
 
-    private void LandHeal(HeroUnit target)
+    private void LandHeal(HeroUnit target, double amount)
     {
-        if (target.IsDown) Sim.ReviveHero(target, Num("ultHeal"), Hero);
-        else Sim.HealHero(target, Num("ultHeal"), Hero);
+        if (target.IsDown) Sim.ReviveHero(target, amount, Hero);
+        else Sim.HealHero(target, amount, Hero);
     }
 
     public override void PressArrow(Arrow arrow)
@@ -110,13 +138,13 @@ public sealed class ClericKit : HeroKit
 
     private void PassHeal()
     {
-        var target = _healTarget;
+        var (target, amount) = (_healTarget, _healAmount);
         EndHealPrompt();
         Sim.Emit(new CombatEvent(CombatEventKind.PromptPassed, Hero.Id, target.Id, Pos: Hero.Pos, Text: "Heal!"));
-        LandHeal(target);
+        LandHeal(target, amount);
     }
 
-    /// <summary>Timer ran out: no heal, but the ult stays on cooldown.</summary>
+    /// <summary>Timer ran out: no heal, and the meter stays empty.</summary>
     private void FailHeal()
     {
         EndHealPrompt();
@@ -127,23 +155,31 @@ public sealed class ClericKit : HeroKit
     {
         _healPrompt = null;
         _healTarget = null;
+        _healAmount = 0;
     }
 
     // ---- shared ----
 
     public override void Update(double dt)
     {
-        UpdateDrain(dt);
+        if (IsCharging) _chargeSeconds = Math.Min(_chargeSeconds + dt, _curve.FullCharge);
         if (_healPrompt == null) return;
         _healPrompt.Tick(dt);
         if (_healPrompt.IsExpired) FailHeal();
     }
 
+    /// <summary>Going down cancels a charge with no cooldown, and any heal prompt.</summary>
     public override void OnDown()
     {
-        if (IsDraining) StopDrain();
+        _chargeSeconds = NotCharging;
         EndHealPrompt();
     }
 
-    public override void FillState(HeroState state) => state.Draining = IsDraining;
+    public override void FillState(HeroState state)
+    {
+        state.Faith = _faith.Value;
+        state.FaithMax = _faith.Max;
+        state.ChargeSeconds = IsCharging ? _chargeSeconds : -1;
+        state.ChargeMax = _curve.FullCharge;
+    }
 }

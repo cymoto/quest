@@ -7,7 +7,7 @@ public enum CombatEventKind
     EnemySpawned, EnemyMoved, EnemyTurned, EnemyWindup, EnemyStruck, EnemyDamaged, EnemyShieldBroken, EnemyDied,
     EnemyAiming, EnemyShot,
     ProjectileSpawned, ProjectileHit, ProjectileEnded, ProjectileStuck,
-    FireStarted, FireEnded, DrainStarted, DrainEnded, ReloadStarted, ReloadDone,
+    FireStarted, FireEnded, ChargeStarted, ChargeReleased, FaithChanged, ReloadStarted, ReloadDone,
     PromptStarted, PromptProgress, PromptPassed, PromptFailed, ParryCountered,
     WaveStarted, FightWon, FightLost,
 }

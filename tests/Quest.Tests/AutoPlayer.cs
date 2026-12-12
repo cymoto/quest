@@ -75,7 +75,7 @@ public sealed class AutoPlayer
         switch (_hero.Kit)
         {
             case PaladinKit: Melee(skillWhen: EnemyInFront, ultWhen: _hero.Hp < _hero.MaxHp * 0.6); break;
-            case ClericKit: Melee(skillWhen: EnemyInFront || EnemiesAhead >= 2, ultWhen: false); break;
+            case ClericKit cleric: Cleric(cleric); break;
             case ElfKit: Ranged(skillWhen: EnemiesAhead >= 2, ultWhen: _sim.Enemies.Count >= 3); break;
             case PirateKit pirate: Pirate(pirate); break;
         }
@@ -86,6 +86,19 @@ public sealed class AutoPlayer
         if (EnemyInFront) _sim.UseAbility(_hero.Id, AbilitySlot.Basic);
         if (skillWhen) _sim.UseAbility(_hero.Id, AbilitySlot.Skill);
         if (ultWhen) _sim.UseAbility(_hero.Id, AbilitySlot.Ult);
+    }
+
+    /// <summary>Censers whatever is in front; otherwise kneels to charge a holy arrow and lets go at about 3 s.</summary>
+    private void Cleric(ClericKit cleric)
+    {
+        if (cleric.IsCharging)
+        {
+            if (cleric.ChargeSeconds >= 3 || EnemyInFront) _sim.ReleaseAbility(_hero.Id, AbilitySlot.Skill);
+            return;
+        }
+        if (EnemyInFront) _sim.UseAbility(_hero.Id, AbilitySlot.Basic);
+        else if (EnemiesAhead > 0) _sim.UseAbility(_hero.Id, AbilitySlot.Skill);
+        _sim.UseAbility(_hero.Id, AbilitySlot.Ult);
     }
 
     private void Ranged(bool skillWhen, bool ultWhen)

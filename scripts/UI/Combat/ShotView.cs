@@ -9,12 +9,19 @@ public partial class ShotView : Sprite2D
     public static ShotView Create(ShotState state)
     {
         var view = new ShotView();
-        bool isBall = state.Kind == nameof(ProjectileKind.Cannonball);
-        view.Texture = isBall ? EffectSprites.Cannonball : EffectSprites.Arrow;
+        view.Texture = TextureFor(state);
         view.Modulate = TintFor(state.Kind);
+        if (state.Kind == nameof(ProjectileKind.HolyArrow)) view.Offset = EffectSprites.HolyArrowTipOffset;
         view.Sync(state);
         return view;
     }
+
+    private static Texture2D TextureFor(ShotState state) => state.Kind switch
+    {
+        nameof(ProjectileKind.Cannonball) => EffectSprites.Cannonball,
+        nameof(ProjectileKind.HolyArrow) => EffectSprites.HolyArrowFrame(state.SizeStep),
+        _ => EffectSprites.Arrow,
+    };
 
     private static Color TintFor(string kind) => kind switch
     {
@@ -28,6 +35,7 @@ public partial class ShotView : Sprite2D
     {
         Position = CombatLayout.Centre(state.Row, state.X);
         FlipH = state.Dir < 0;
+        if (Offset != Vector2.Zero) Offset = new Vector2(FlipH ? -EffectSprites.HolyArrowTipOffset.X : EffectSprites.HolyArrowTipOffset.X, Offset.Y);
         ZIndex = CombatLayout.ZIndex(state.Row, CombatLayout.LayerShot);
     }
 }

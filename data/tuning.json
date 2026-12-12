@@ -47,19 +47,12 @@
     "hp": 40,
     "basicDmg": 9,
     "basicCd": 0.9,
-    "drainDuration": 4,
-    "drainSpeedMult": 0.4,
-    "drainHeal": 4,
-    "skillCd": 10,
-    "ultHeal": 60,
-    "ultCd": 18,
     "ultArrows": 8,
     "ultWindow": 4,
     "start": [
       2,
       2
     ],
-    "drainTick": 0.5,
     "holyArrow": {
       "_note": "Charged skill (PLAN 5.3). value = min + (max - min) * (curveBase^t - 1) / (curveBase^maxCharge - 1), t = charge seconds. Tunable guesses.",
       "maxCharge": 5,

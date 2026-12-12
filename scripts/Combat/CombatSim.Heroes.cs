@@ -87,6 +87,14 @@ public sealed partial class CombatSim
         return true;
     }
 
+    /// <summary>The player let go of an ability's button.</summary>
+    public void ReleaseAbility(int heroId, AbilitySlot slot)
+    {
+        var hero = Hero(heroId);
+        if (hero == null || hero.IsDown) return;
+        hero.Kit.Release(slot);
+    }
+
     // ---- damage, healing, shields ----
 
     /// <summary>An enemy attack reaches a standing hero. The hero's kit may catch it (parry) first.</summary>

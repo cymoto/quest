@@ -52,6 +52,7 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | The story target `you` means every player's hero (the whole party), since there are no bots | `StarterTargets` |
 | `{voters}` with nobody voting reads "The party" | `TextPlaceholders` |
 | Armored skeleton: 80 HP, 10 damage, speed 0.6; bone hound: 25 HP, 6 damage, speed 2 | `enemies.armored_skeleton`, `enemies.bone_hound` |
+| Cleric: holding the skill past 5 s keeps the full charge; the scripted test player lets go at about 3 s | `ClericKit`, `AutoPlayer` |
 | Only melee attacks leave the parry queue when their attacker dies; a stuck arrow stays queued | `ParryQueue.DropAttacksFrom` |
 | A parried arrow flies back the opposite way it came | `ParryQueue.ReturnShot` |
 | A downed Pirate stops reloading (and stays unloaded); his fire keeps burning out | `PirateKit.OnDown` |
@@ -75,6 +76,9 @@ Fight 1 and fight 2 at solo wave size (5/8), one hero, played 5 times each by th
 | fight2 | Cleric | 0/5 | 0 to 1 | 18 to 26 |
 | fight2 | Elf | 0/5 | 1 to 3 | 42 to 91 |
 | fight2 | Pirate | 1/5 | 1 to 5 | 49 to 130 |
+
+After the Cleric rework (charged holy arrow and faith heal, no self-heal), the same run gives the Cleric
+0/5 in both fights, falling in 9 to 19 s: alone she has nobody to heal, so she depends on allies by design.
 
 Takeaways for tuning: the Cleric alone (90 HP, 9 damage) can't clear even fight 1, since her heal needs an
 ally in front; fight 2 is out of reach solo for every class, matching the demo's note that one hero lost in

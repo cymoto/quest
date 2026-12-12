@@ -32,7 +32,7 @@ public sealed class EnemyUnit : CombatUnit
 
     /// <summary>Time since the last step, in the enemy's own (slowed) time.</summary>
     public double StepTimer { get; set; }
-    /// <summary>1 normally; lower while slowed by Drain or the fight-start slow. Recomputed every frame.</summary>
+    /// <summary>1 normally; lower during the fight-start slow. Recomputed every frame.</summary>
     public double SpeedFactor { get; set; } = 1;
     /// <summary>True while its attack waits in a Paladin's parry queue: it holds its wind-up and doesn't act.</summary>
     public bool Frozen { get; set; }

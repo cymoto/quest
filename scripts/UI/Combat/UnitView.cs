@@ -54,7 +54,7 @@ public abstract partial class UnitView : Node2D
     /// <summary>Holds an animation (e.g. a frozen wind-up) until told otherwise.</summary>
     protected void Hold(string anim)
     {
-        if (Sheet == null || !Sheet.HasAnimation(anim) || Sprite.Animation == anim) return;
+        if (Sheet == null || !Sheet.HasAnimation(anim) || Sprite.Animation == anim || _playingOneOff) return;
         _playingOneOff = false;
         Sprite.Play(anim);
     }

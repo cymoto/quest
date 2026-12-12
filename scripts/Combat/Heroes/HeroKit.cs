@@ -6,7 +6,7 @@ using Quest.Core;
 namespace Quest.Combat.Heroes;
 
 /// <summary>
-/// A class's three abilities and any state they need (the Pirate's cannon, the Cleric's drain).
+/// A class's three abilities and any state they need (the Pirate's cannon, the Cleric's faith).
 /// The simulation checks cooldowns and down state; a kit only says what each ability does.
 /// Each Use method returns true when the ability happened and should go on cooldown.
 /// </summary>
@@ -52,8 +52,8 @@ public abstract class HeroKit
     /// <summary>Lets the kit catch an attack before it lands (the Paladin's parry). True when caught.</summary>
     public virtual bool TryIntercept(IncomingAttack attack) => false;
 
-    /// <summary>Called each frame before enemies move so the kit can slow some of them (Drain).</summary>
-    public virtual void SlowEnemies() { }
+    /// <summary>The player let go of an ability's button (the Cleric's charged holy arrow fires on release).</summary>
+    public virtual void Release(AbilitySlot slot) { }
 
     public virtual void OnDown() { }
     public virtual void OnEnemyRemoved(EnemyUnit enemy) { }
@@ -69,7 +69,7 @@ public abstract class HeroKit
     /// <summary>A remote player's game reports pass or fail for this hero's prompt.</summary>
     public virtual void ResolvePrompt(bool passed) { }
 
-    /// <summary>Adds class-specific details (loaded, busy, draining) to the hero's snapshot.</summary>
+    /// <summary>Adds class-specific details (loaded, busy, faith, charge) to the hero's snapshot.</summary>
     public virtual void FillState(HeroState state) { }
 
     /// <summary>Damages every enemy in the square in front. Always swings, even at nothing.</summary>

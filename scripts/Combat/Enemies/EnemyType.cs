@@ -4,7 +4,7 @@ namespace Quest.Combat.Enemies;
 
 /// <summary>
 /// One kind of enemy in the registry: its sprite sheet, its numbers, an optional setup when it spawns,
-/// and the act step the simulation calls once per enemy step (every 1 / speed seconds, slowed by Drain).
+/// and the act step the simulation calls once per enemy step (every 1 / speed seconds, slowed by the fight-start slow).
 /// New enemies are new subclasses; the combat code never checks for a type by name.
 /// </summary>
 public abstract class EnemyType

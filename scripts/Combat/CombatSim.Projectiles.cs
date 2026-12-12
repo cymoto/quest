@@ -93,6 +93,7 @@ public sealed partial class CombatSim
         {
             shot.AlreadyHit.Add(enemy.Id);
             DamageEnemy(enemy, shot.BaseDamage, shot.Owner);
+            shot.OnHitEnemy?.Invoke(enemy);
             Emit(new CombatEvent(CombatEventKind.ProjectileHit, shot.Id, enemy.Id, Pos: square));
             if (!shot.Pierces) { shot.X = square.Col; EndProjectile(shot); return; }
         }
