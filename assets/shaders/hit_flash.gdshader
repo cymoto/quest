@@ -14,8 +14,9 @@ uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 flash_colour : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
 void fragment() {
-	// TEXTURE/UV give the sprite's own pixel; COLOR already holds the node's Modulate tint.
-	vec4 pixel = texture(TEXTURE, UV) * COLOR;
+	// When fragment() starts, COLOR already holds this pixel of the texture times the node's Modulate tint.
+	// (Multiplying by texture(TEXTURE, UV) again would square every colour and darken the picture.)
+	vec4 pixel = COLOR;
 	// mix(a, b, t) blends from a (t = 0) to b (t = 1). Alpha is kept, so see-through pixels stay see-through.
 	pixel.rgb = mix(pixel.rgb, flash_colour.rgb, flash);
 	COLOR = pixel;

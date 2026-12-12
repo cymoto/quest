@@ -36,7 +36,9 @@ bool is_star(vec3 c, vec2 uv) {
 }
 
 void fragment() {
-	vec4 pixel = texture(TEXTURE, UV) * COLOR;
+	// When fragment() starts, COLOR already holds this pixel of the texture times the node's Modulate tint.
+	// (Multiplying by texture(TEXTURE, UV) again would square every colour and darken the picture.)
+	vec4 pixel = COLOR;
 	// Work in whole picture pixels so every effect moves in crisp pixel steps, like the art.
 	vec2 px = floor(UV / TEXTURE_PIXEL_SIZE);
 	// Time stepped at 10 frames a second, so the flicker reads as hand-drawn frames, not a smooth blur.
