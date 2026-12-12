@@ -1,8 +1,8 @@
 {
-  "name": "priest",
+  "name": "cleric",
   "files": {
-    "1x": "priest_sheet_1x.png",
-    "3x": "priest_sheet_3x.png"
+    "1x": "cleric_sheet_1x.png",
+    "3x": "cleric_sheet_3x.png"
   },
   "layout": "one horizontal row of frames, left to right, no padding, transparent background",
   "frame_width": 40,
@@ -37,39 +37,46 @@
         300,
         220
       ],
-      "loop": false
+      "loop": false,
+      "note": "hit lands 0.25 s in"
     }
   },
-  "attack_total_ms_in_demo": 520,
   "feet_anchor": {
     "x": 20,
     "y": 29,
     "note": "bottom-centre of the frame, at the feet line; set the sprite origin here and put it on the grid cell floor"
   },
   "anchors": {
-    "smoke_idle": {
+    "censer_idle": {
       "frame": "idle",
       "x": 30.5,
       "y": 25,
-      "note": "censer vent; spawn smoke puffs here about every 150 ms while idle"
+      "note": "censer vent; smoke puffs about every 150 ms while idle, and where drained golden particles arrive"
     },
-    "smoke_swing": {
+    "censer_swing": {
       "frame": "swing",
       "x": 35.5,
       "y": 20,
-      "note": "censer vent in the swing pose; puffs about every 45 ms while attacking"
+      "note": "censer vent in the swing pose; smoke puffs about every 45 ms while attacking"
     },
     "swing_pivot": {
       "frame": "swing",
       "x": 25.5,
       "y": 20,
-      "note": "censer arc centre; radius 10 px, sweeps from -2.1 rad to 0 rad over 240 ms with ease-out, dropping smoke puffs along the arc"
+      "note": "censer arc centre; radius 10 px, sweeps from -2.1 rad to 0 rad over 240 ms, dropping smoke puffs along the arc"
+    },
+    "prompt": {
+      "frame": "idle",
+      "x": 20,
+      "y": 6,
+      "note": "centre of the heal arrow prompt and its circular timer"
     }
   },
   "effects": {
-    "smoke": "Use effects/smoke_puff.png. Puffs drift up 16 to 26 px/s with a small sideways wobble, live 1.6 to 2.5 s, grow from 1 to 4 px and fade to transparent. Colour #dcd8ee at 55% opacity."
+    "smoke": "Use effects/smoke_puff. Puffs drift up 16 to 26 px/s with a small sideways wobble, live 1.6 to 2.5 s, grow and fade. Colour #dcd8ee at 55% opacity.",
+    "drain": "Golden particles (#f7d65a and #e0b13a, 1 px) stream from every drained enemy to the censer anchor."
   },
-  "notes": "In the art files this hero is called the cleric. Golden hair, white robe with gold trim, brass incense censer on a chain.",
+  "notes": "Class name: Cleric. Golden hair, white robe with gold trim, brass incense censer on a chain.",
   "palette": {
     "A": "#f7d65a",
     "D": "#565e70",

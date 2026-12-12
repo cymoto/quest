@@ -34,13 +34,13 @@
         0
       ],
       "ms_per_frame": [
-        250,
-        350
+        200,
+        300
       ],
-      "loop": false
+      "loop": false,
+      "note": "ball leaves 0.05 s in"
     }
   },
-  "attack_total_ms_in_demo": 600,
   "feet_anchor": {
     "x": 20,
     "y": 29,
@@ -51,14 +51,15 @@
       "frame": "fire",
       "x": 38,
       "y": 22.5,
-      "note": "cannon mouth in the fire pose; spawn the cannonball, muzzle sparks and smoke here at the start of the attack"
+      "note": "cannon mouth in the fire pose; cannonball, sparks, smoke and the fire ult start here"
     }
   },
   "effects": {
-    "cannonball": "Use effects/cannonball.png. Demo speed 700 px/s at 3x scale. In the demo it arcs a little; on the grid it should travel along its row.",
-    "muzzle_flash": "14 sparks (#ffe08a and #ffffff, 4 px, 0.25 to 0.55 s) in a cone forward, plus 6 grey smoke puffs (#8d8aa8)."
+    "cannonball": "Use effects/cannonball, straight along the row.",
+    "muzzle_flash": "About 14 sparks (#ffe08a and #ffffff) in a forward cone plus 6 grey smoke puffs (#8d8aa8).",
+    "reload": "No reload frame: show the idle frame with a small bar filling over the reload time, and a \"loaded\" marker when ready."
   },
-  "notes": "In the art files this hero is called the bruiser. Shirtless, red bandana, ship's cannon held at the hip. The fire frame is already shifted 2 px back for the recoil.",
+  "notes": "Shirtless, red bandana, ship's cannon held at the hip. The fire frame is already shifted 2 px back for the recoil.",
   "palette": {
     "C": "#454b5e",
     "D": "#565e70",

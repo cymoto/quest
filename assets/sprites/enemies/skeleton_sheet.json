@@ -39,9 +39,14 @@
         0,
         1
       ],
-      "ms_per_frame": 500,
-      "loop": true,
-      "note": "one step cycle per grid cell at 1 cell per second"
+      "loop": true
+    },
+    "windup": {
+      "frames": [
+        2
+      ],
+      "loop": false,
+      "note": "held while an attack waits on a paladin parry prompt"
     },
     "attack": {
       "frames": [
@@ -50,9 +55,9 @@
         0
       ],
       "ms_per_frame": [
-        250,
-        200,
-        150
+        150,
+        150,
+        100
       ],
       "loop": false
     },
@@ -64,24 +69,23 @@
       "note": "hold, then fade out over 0.5 s"
     }
   },
-  "attack_total_ms_in_demo": 600,
   "feet_anchor": {
     "x": 20,
     "y": 29,
     "note": "bottom-centre of the frame, at the feet line; set the sprite origin here and put it on the grid cell floor"
   },
   "anchors": {
-    "sword_tip": {
+    "weapon_tip": {
       "frame": "attack_strike",
       "x": 2,
       "y": 20,
-      "note": "where the strike lands, in the cell in front (to the left)"
+      "note": "where the strike lands, in the square in front"
     }
   },
   "effects": {
-    "hit_flash": "Flash the sprite white for 80 ms when hit (in code, no frame needed)."
+    "hit_flash": "Flash white for 80 ms when hit (in code)."
   },
-  "notes": "Basic enemy. Drawn facing LEFT because enemies walk right to left. Flip horizontally when it turns around and walks right. Rusty sword, glowing blue eye.",
+  "notes": "Basic enemy. Drawn facing LEFT; flip when it walks right. Rusty sword, glowing blue eye.",
   "palette": {
     "D": "#565e70",
     "K": "#1b1b24",

@@ -34,13 +34,13 @@
         0
       ],
       "ms_per_frame": [
-        300,
-        260
+        250,
+        200
       ],
-      "loop": false
+      "loop": false,
+      "note": "arrow leaves 0.25 s in"
     }
   },
-  "attack_total_ms_in_demo": 560,
   "feet_anchor": {
     "x": 20,
     "y": 29,
@@ -51,11 +51,11 @@
       "frame": "draw",
       "x": 37,
       "y": 19,
-      "note": "arrowhead tip in the draw pose; release the arrow from here 300 ms into the attack"
+      "note": "arrowhead tip in the draw pose; the arrow starts here"
     }
   },
   "effects": {
-    "arrow": "Use effects/arrow.png (points right). Demo speed 900 px/s at 3x scale, flies straight along the row."
+    "arrow": "Use effects/arrow (points right). Pierce and volley arrows can be tinted to tell them apart."
   },
   "notes": "Pink hair, green top, longbow. Arms stay still when shooting; only the string draws back.",
   "palette": {

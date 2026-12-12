@@ -1,0 +1,86 @@
+{
+  "name": "spearman_broken",
+  "files": {
+    "1x": "spearman_broken_sheet_1x.png",
+    "3x": "spearman_broken_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 5,
+  "facing": "left",
+  "kind": "enemy",
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "frames": [
+    {
+      "index": 0,
+      "name": "walk_1"
+    },
+    {
+      "index": 1,
+      "name": "walk_2"
+    },
+    {
+      "index": 2,
+      "name": "attack_windup"
+    },
+    {
+      "index": 3,
+      "name": "attack_strike"
+    },
+    {
+      "index": 4,
+      "name": "dead"
+    }
+  ],
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1
+      ],
+      "loop": true
+    },
+    "windup": {
+      "frames": [
+        2
+      ],
+      "loop": false,
+      "note": "held while an attack waits on a paladin parry prompt"
+    },
+    "attack": {
+      "frames": [
+        2,
+        3,
+        0
+      ],
+      "ms_per_frame": [
+        150,
+        150,
+        100
+      ],
+      "loop": false
+    },
+    "death": {
+      "frames": [
+        4
+      ],
+      "loop": false,
+      "note": "hold, then fade out over 0.5 s"
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame, at the feet line"
+  },
+  "anchors": {
+    "spear_tip": {
+      "frame": "attack_strike",
+      "x": 0,
+      "y": 22,
+      "note": "spear tip"
+    }
+  },
+  "notes": "The spearman after his shield breaks: same frames, no shield. Faces LEFT."
+}

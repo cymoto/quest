@@ -39,9 +39,14 @@
         0,
         1
       ],
-      "ms_per_frame": 500,
-      "loop": true,
-      "note": "one step cycle per grid cell at 1 cell per second"
+      "loop": true
+    },
+    "windup": {
+      "frames": [
+        2
+      ],
+      "loop": false,
+      "note": "held while an attack waits on a paladin parry prompt"
     },
     "attack": {
       "frames": [
@@ -50,9 +55,9 @@
         0
       ],
       "ms_per_frame": [
-        250,
-        200,
-        150
+        150,
+        150,
+        100
       ],
       "loop": false
     },
@@ -64,14 +69,13 @@
       "note": "hold, then fade out over 0.5 s"
     }
   },
-  "attack_total_ms_in_demo": 600,
   "feet_anchor": {
     "x": 20,
     "y": 29,
     "note": "bottom-centre of the frame, at the feet line; set the sprite origin here and put it on the grid cell floor"
   },
   "anchors": {
-    "sword_tip": {
+    "weapon_tip": {
       "frame": "attack_strike",
       "x": 2,
       "y": 20,
@@ -79,9 +83,9 @@
     }
   },
   "effects": {
-    "scale": "Placeholder boss: same frames as the skeleton with a purple palette, red eye and a gold crown. Draw it at 2x scale in game until real boss art exists."
+    "scale": "Placeholder boss: same frames as the skeleton with a purple palette, red eye and gold crown. Draw at 2x until real boss art exists."
   },
-  "notes": "Placeholder boss (\"Bone King\"). Faces LEFT like the skeleton.",
+  "notes": "Placeholder boss. Faces LEFT.",
   "palette": {
     "D": "#565e70",
     "G": "#e0b13a",

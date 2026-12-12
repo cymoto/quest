@@ -1,393 +1,333 @@
 # Game plan: four-hero Steam co-op grid adventure (Godot 4, C#)
 
-Version 1, 2026-12-12. Written for Claude Code working in JetBrains Rider.
+Version 2, 2026-12-12. Written for Claude Code working in JetBrains Rider.
 
-This document describes the game to build, how to lay out the project, and the order to build it in. It deliberately contains no code. Where a rule says "assumption", the designer has not decided it yet; build it the way described, keep it easy to change (a tuning value or one isolated rule), and list it in the open questions at the end.
+This version is built from two browser prototypes the designer played and refined: a story mode demo and a grid combat demo. Their rules are settled unless marked **guess**. Every guess is also listed in section 17, with what was assumed, so the designer can change it later. Keep each guess behind one tuning value or one small, separate rule so it is cheap to change.
 
-The designer is also prototyping the story screen and the combat grid as small browser demos. Expect a later version of this plan to refine those two sections, so keep story and combat rules data-driven and isolated.
+This plan contains no game code. It describes what to build, how to lay it out, and the order to build it in. Two data files come with it and are meant to be loaded by the game as they are: the tuning numbers and the starter story events (section 4).
 
 ---
 
 ## 1. The game in one paragraph
 
-One to four players team up online through Steam. Each picks a different hero class: Paladin, Priest, Elf or Pirate. A run is a randomly generated campaign: the party reads a story screen, votes on what to do (choose-your-own-adventure style), and the choices lead into real-time fights on a grid that is 6 rows tall and 10 columns wide. Skeletons march across the grid from right to left at one cell per second. Each hero has a basic attack, a skill and an ultimate, each on its own cooldown timer. A run is 3 story stops, a fight, 3 story stops, a fight, 4 story stops, then a boss. Nothing carries over between runs.
+One to four players team up online through Steam. Each picks a different hero: Paladin, Cleric, Elf or Pirate. A run is a randomly generated campaign of 13 stops: 3 story events, a fight, 3 story events, a fight, 4 story events, then a boss. At each story event everyone votes on what to do at the same time; the winning choice happens, and losing choices that got votes can still have their own effects, such as stat boosts for the players who voted that way. Fights are real-time on a grid 6 rows tall and 10 columns wide, against waves of skeletons, shielded spearmen and archers. Each hero has STR, DEF, AGI and FAI stats, plus a basic attack, a skill and an ult on cooldowns. The Paladin parries with arrow-key prompts, and the Cleric's healing ult needs an arrow sequence too. Nothing carries over between runs.
 
 ## 2. Design pillars
 
-1. **Co-op first.** Every class has a job the others can't do. Nobody may pick a class someone else already has.
-2. **Readable real-time combat.** Everything lives on a 6 by 10 grid. Enemies step one cell per second, so players can read and plan, but still have to act fast.
-3. **Choices matter, even the ones that lose.** Story choices are voted on, and losing choices still leave a mark (see section 7.3).
-4. **Fresh every run.** Campaigns are generated from a seed; content lives in data files so the designer can add stories, enemies and fights without touching code.
+1. **Co-op first.** Every class does something the others can't. Nobody can pick a class someone else has.
+2. **Readable real-time combat.** Everything lives on a 6 by 10 grid; enemies step about one square a second.
+3. **Every vote counts.** Outvoted players can still get their own outcome, and hidden vote thresholds reward agreeing.
+4. **Fresh every run, written in data.** Campaigns come from a seed; story events are plain JSON; every number is in one tuning file.
 
 ## 3. Tech stack
 
-- **Engine:** Godot 4, the .NET (C#) edition. Use the newest stable 4.x release that the chosen Steam library supports. Record the exact version in the project README when you set up.
-- **Language:** C# for all game code. Use the .NET version that Godot's .NET edition targets.
-- **IDE:** JetBrains Rider with the Godot support plugin, so scenes run and debug from Rider.
-- **Steam:** use a Steamworks library that works with Godot 4 C#. Candidates, to check at setup time for maintenance and support of the chosen Godot version:
-  - GodotSteam with its C# bindings (it also provides a ready-made Steam multiplayer peer for Godot's networking).
-  - Steamworks.NET or Facepunch.Steamworks from NuGet, plus a small custom multiplayer peer that carries Godot's network traffic over Steam's networking sockets.
-  Pick one, note why in the README, and keep it behind the session layer in section 5 so it can be swapped.
-- **During development** use Steam's public test app id 480 (Spacewar) until the designer has a real app id. Put the app id in one config value.
-- **Tests:** a C# test runner that works inside Godot (for example GdUnit4) for rules tests: cooldowns, targeting, damage, vote resolution and campaign generation.
-- **No other third-party gameplay frameworks.** Keep dependencies small.
+- **Engine:** Godot 4, .NET edition, C# only. The designer has made an empty Compatibility-renderer project with the texture filter set to Nearest and a C# solution, and opens it in Rider. Use whatever 4.x version is installed; record it in the project's notes.
+- **Steam:** a Steamworks library that works with Godot 4 C#. Candidates to check when the Steam milestone starts: GodotSteam with its C# bindings (includes a Steam multiplayer peer), or Steamworks.NET or Facepunch.Steamworks from NuGet plus a small custom multiplayer peer over Steam networking sockets. Pick one, note why, and keep it behind the session layer in section 12 so it can be swapped. Use Steam's public test app id 480 until the designer has a real app id, kept in one config value.
+- **Tests:** a C# test runner that runs inside Godot (for example GdUnit4) for rules tests.
+- **Keep dependencies small.** No other gameplay frameworks.
 
-## 4. Project layout
+## 4. What comes in this zip and where it goes
 
-Suggested folders under the Godot project root:
+The designer unzips this into the Godot project folder, so these sit next to `project.godot`:
 
-- **assets/** – everything from this zip's assets folder, kept in the same structure (sprites/heroes, sprites/enemies, sprites/effects). Later: audio, fonts, ui.
-- **data/** – designer-editable content and numbers: class definitions, enemy definitions, the tuning table, story events, fight templates, campaign shape. Use Godot resource files (.tres) or JSON; pick one format and use it everywhere. Everything in section 13 (tuning) should be read from here, never hard-coded.
-- **scenes/** – one scene per screen: Boot, MainMenu, Lobby, ClassSelect, Story, Combat, RunResult. Plus reusable scenes: GridBoard, HeroUnit, EnemyUnit, Projectile, HudPartyFrame, AbilityButton.
-- **scripts/** – grouped by area: Core (game state, run state, random numbers), Net (session layer, messages), Campaign (generator), Story (events, voting, effects), Combat (grid, units, abilities, enemies, waves), UI.
+- **PLAN.md** – this plan. **README.md** – the short start-here note.
+- **assets/sprites/** – all sprite sheets (section 14).
+- **data/tuning.json** – every gameplay number: hero stats and abilities, enemy stats, fight sizes, story fight-start effects, campaign shape. The game must read every number from here, never hard-code one. Entries marked `_guess` were not prototyped.
+- **data/story/events.json** – 19 starter story events, plus lists of places, villains and quest lines, and the known enemy types.
+- **data/story/EVENT_FORMAT.md** – the story event format: fields, effects, targets, conditions, text placeholders and bot tags. It is the specification for the story event loader in section 9.
+
+Suggested folders for code and scenes (create them in milestone 1):
+
+- **scenes/** – one scene per screen (Boot, MainMenu, Lobby, ClassSelect, Story, Combat, RunEnd) and reusable pieces (Grid, HeroUnit, EnemyUnit, Projectile, ArrowPrompt, PartyPanel, AbilityBar).
+- **scripts/** – grouped as Core (run state, seeded random, tuning loader), Data (JSON loading and checking), Story (events, effects, conditions, voting, bots), Campaign (generator), Combat (simulation, heroes, abilities, enemy types, waves, prompts), Net (session layer, messages), UI.
 - **tests/** – rules tests.
 
-Autoloads (global singletons), suggested:
+Suggested autoloads: **Tuning** (loads data/tuning.json once), **GameSession** (players, classes, who is host), **RunState** (seed, the 13 nodes, position, party HP and stats, pending next-fight changes), **NetSession** (section 12).
 
-- **GameSession** – who is in the game, which class each player has, whether this machine is host.
-- **NetSession** – the networking layer from section 5.
-- **RunState** – the current campaign: seed, node list, position, party HP, active story effects.
-- **Tuning** – loads the tuning data once and exposes the numbers.
+Keep the combat simulation free of nodes and drawing, as the combat demo did: one plain C# class that holds the grid, heroes, enemies, shots and timed zones and advances by a time step, sending out events (hero moved, enemy hit, shield broke, parry prompt started, and so on). Scenes only draw what the simulation reports and send it inputs. This makes the rules testable and lets the host run them for everyone.
 
-Keep game rules (what happens) separate from presentation (how it looks). Rules run on the host; every machine runs presentation.
+## 5. Heroes and stats
 
-## 5. Networking
+### 5.1 Stats
 
-### 5.1 Model
+Every hero has four stats. Starting values are per class (table below); story events add or remove points for the rest of the run.
 
-- **Host-authoritative.** The host's machine runs all game rules: movement, abilities, enemies, damage, story votes and campaign generation. Other players send requests ("move up", "use skill", "vote for choice 2") and the host decides.
-- Use Godot's high-level multiplayer (multiplayer peers and remote procedure calls) on top of a swappable transport:
-  - **Offline transport** for solo play, so solo uses the same code path with the host as the only player.
-  - **Local (ENet) transport** for development, so two or more game windows on one PC can join each other without Steam. Godot can launch several instances from the editor for this.
-  - **Steam transport** for real play: Steam lobbies plus Steam's networking (relay, so no port forwarding).
-- All other code talks only to NetSession, never directly to a transport or to Steam.
-
-### 5.2 What gets sent
-
-- **Lobby and setup:** player list, class picks (with lock state), ready flags, run seed.
-- **Story:** the current story node id, votes as they come in, the vote timer, the resolved outcome.
-- **Combat, client to host:** input requests only (move direction, basic, skill, ult).
-- **Combat, host to clients:** a state snapshot 15 to 20 times a second (unit positions as grid cells, HP, shields, cooldown timers, status effects like slow) plus reliable one-off events (ability used, projectile spawned, hit, unit downed, unit died, wave started, fight won or lost). Clients animate between snapshots.
-- Use the run seed so the host and clients can generate the same campaign map, but always treat the host's decisions as final.
-
-### 5.3 Steam lobby flow
-
-1. Host chooses "Host game": creates a Steam lobby (friends-only by default, 4 players max).
-2. Friends join through the Steam overlay invite or "Join game" on their Steam friends list (rich presence).
-3. Everyone lands in Class Select (section 6.2).
-4. The host starts the run when everyone has locked a class.
-5. No joining after the run starts.
-
-### 5.4 Disconnects
-
-- **A client drops mid-run:** their hero is removed from the party for the rest of the run, and the others carry on. Show a message. (Assumption.)
-- **The host drops:** the run ends for everyone, with a message, and everyone returns to the main menu. (Assumption; host migration is out of scope.)
-
-## 6. Game flow
-
-### 6.1 Screens
-
-Boot → Main Menu (Play Solo, Host Game, Join via Steam, Settings, Quit) → Lobby → Class Select → the campaign loop (Story or Combat, depending on the node) → Run Result (victory or defeat summary) → back to Lobby with the same group, ready for a new run.
-
-### 6.2 Class Select
-
-- Four class cards: Paladin, Priest, Elf, Pirate, each showing the idle sprite, a one-line role and its three abilities.
-- A class taken by another player is greyed out with that player's name on it. Two players can never hold the same class; if two click at the same time, the host's order of arrival wins.
-- Players can change their pick until they press Lock.
-- In solo play the player picks any one class. (Assumption: solo is a single hero, with fights scaled down as in section 13.)
-
-### 6.3 Campaign loop
-
-The run is a fixed shape of 13 nodes:
-
-Story, Story, Story, **Fight 1**, Story, Story, Story, **Fight 2**, Story, Story, Story, Story, **Boss**.
-
-- Party HP carries from node to node within a run. (Assumption.)
-- After a fight, heroes who were downed get back up with a share of their HP (see the tuning table). (Assumption.)
-- If every hero is down at once, the run is lost.
-- Beating the boss wins the run.
-- Nothing carries over to the next run.
-
-## 7. Story screen
-
-### 7.1 Layout
-
-- A large text panel with the event's title and story text, revealed with a quick typewriter effect that any player can skip for themselves.
-- Two to four choice buttons under the text.
-- A party strip showing each hero's portrait, HP and their current vote.
-- A visible vote timer.
-- A small map strip showing the 13 nodes and where the party is.
-
-### 7.2 Voting
-
-- Every player votes for one choice. Players can change their vote until the timer ends or everyone has voted.
-- The choice with the most votes wins. **On a tie, the host's vote wins.** If the host voted for a choice that isn't in the tie, the tie goes to the tied choice that got its first vote earliest. (Assumption for that rare case.)
-- A player who doesn't vote before the timer ends doesn't count.
-- In solo play the player's pick wins at once, with no timer.
-- After the vote, show the outcome text, what changed (for example "+20 HP to everyone", "Next fight: 2 extra skeletons"), and a Continue button the host presses (or an automatic continue after a few seconds).
-
-### 7.3 Losing choices still count (suggested rule; the designer can change it)
-
-The designer wants dissenting votes to affect the outcome. Suggested rule:
-
-- Every choice in the story data has a **main effect** (what happens if it wins) and a smaller **echo effect**.
-- The winning choice's main effect applies.
-- Every losing choice that got at least one vote also applies its echo effect, once per player who voted for it.
-- If everyone votes the same way, the party gets a small **United** bonus instead (suggestion: everyone heals 5% of max HP).
-
-Example: "The bridge is rotten. 1) Cross carefully. 2) Look for another way." Choice 1 wins 3 to 1. Main effect of choice 1: the party crosses, each hero loses 10 HP. Choice 2's echo: "you spotted a side path while you argued", so the next fight starts with one fewer skeleton.
-
-Keep this rule in one place (a vote resolver) so it can change after the browser demo.
-
-### 7.4 Story data
-
-Each story event is a data entry with:
-
-| Field | Meaning |
+| Stat | Rule (values in tuning.json) |
 |---|---|
-| id | Unique name |
-| stage | early, middle, late, or any (which part of the run it can appear in) |
-| title | Short heading |
-| text | The story text, a few sentences |
-| choices | 2 to 4 choices, each with: label, outcome text, main effects, echo effects, and optional requirements |
-| tags | Free labels for later filtering (for example: crypt, sea, merchant) |
+| STR | Damage dealt × (1 + STR × 0.03) |
+| DEF | Damage taken × 50 / (50 + DEF), so 50 DEF halves it. Applied before shields. |
+| AGI | Every cooldown (basic, skill, ult) counts down at (1 + AGI × 0.02) speed, and the Pirate's reload time is divided by the same rate. |
+| FAI | Max HP = base HP + FAI × 5. When a story event changes FAI, current HP changes by the same amount. |
 
-**Effect types** (each a small, separate rule so more can be added later):
+| Class | STR | DEF | AGI | FAI | Base HP | Max HP at start |
+|---|---|---|---|---|---|---|
+| Paladin | 5 | 10 | 3 | 8 | 100 | 140 |
+| Cleric | 3 | 4 | 5 | 10 | 40 | 90 |
+| Elf | 6 | 2 | 8 | 3 | 65 | 80 |
+| Pirate | 8 | 5 | 2 | 5 | 85 | 110 |
 
-- Heal the party (flat or percent), or one random hero.
-- Damage the party (flat or percent), never below 1 HP.
-- Change the next fight: add or remove skeletons, start enemies further left or right, or give enemies more or less HP.
-- Buff the party for the next fight: more damage, shorter cooldowns, or a starting shield.
-- Requirement: a choice only shows if the party includes a given class (for example "Pirate: blast the door open"). This makes class picks matter in story.
-- Flavour only: no mechanical effect.
+The class key in all data is lower case: `paladin`, `cleric`, `elf`, `pirate`. The display names are Paladin, Cleric, Elf and Pirate.
 
-**Starter content:** write at least 24 events (8 per stage) in a single theme, using skeletons as the threat. Suggested theme: a cursed island of the drowned king, which fits a pirate and a skeleton army. (Assumption: the designer can replace the theme.) Also write an intro text for the start of a run and a victory and a defeat ending.
+### 5.2 Paladin (white armor, red accents)
 
-## 8. Combat
+- **Basic, Lance:** hits the square in front, 14 damage, 0.8 s cooldown. Hits every enemy in that square.
+- **Skill, Shield:** a 40 HP shield on himself for 5 s, 8 s cooldown.
+- **Ult, Shield all:** a 30 HP shield on every standing hero for 6 s, 25 s cooldown.
+- **Parry (only when a player controls him):** whenever an attack is about to hit him, a prompt of 4 random arrows (up, down, left, right) appears above his head with a circular 2 s timer. Pressing a wrong arrow sends progress back to the first arrow.
+  - Pass: he takes no damage and deals 20 damage back (scaled by STR). A parried melee hit damages the attacker. A parried arrow flies back down his row at 12 squares a second and hits the first enemy in the way.
+  - **Parry queue:** every attack aimed at him joins a queue. Melee attackers freeze in their wind-up frame; enemy arrows stop on him and stay there. He answers one prompt per queued attack, in order, each with fresh arrows and a fresh timer. If he misses one, every attack still in the queue hits him at once.
+  - If a queued attacker dies, its attack leaves the queue with no penalty and the next prompt starts. If the Paladin goes down, the queue clears.
+  - Build the queue so any future enemy projectile can stop on him the same way.
 
-### 8.1 The grid
+### 5.3 Cleric
+
+- **Basic, Censer:** hits the square in front, 9 damage, 0.9 s cooldown. Hits every enemy in that square.
+- **Skill, Drain:** for 4 s, every enemy in her row in the direction she faces moves and acts at 0.4 times its normal speed, with golden particles streaming from each one into her censer. Drain also **heals her** 4 HP per drained enemy per second, paid every 0.5 s, only while she is up. 10 s cooldown.
+- **Ult, Heal:** heals the hero in the square in front of her by 60, or **revives them at 60 HP if they are down**. 18 s cooldown. If no hero is in front, it fails and doesn't go on cooldown.
+  - When a player controls her, casting the heal starts a prompt of 8 random arrows with a circular 4 s timer. Enter them all in time and the heal lands on the hero who was in front when she cast it. Miss the timer and the heal doesn't happen, but the ult still goes on cooldown. A bot Cleric (section 10) heals instantly.
+
+### 5.4 Elf
+
+- **Basic, Arrow:** an arrow down her row, 10 damage, 10 squares a second, stops at the first enemy. 0.7 s cooldown.
+- **Skill, Pierce:** an arrow that hits every enemy in her row in the direction she faces, 18 damage, 6 s cooldown.
+- **Ult, Volley:** one arrow in every row at once, starting from her column, 30 damage each, each stopping at the first enemy. 22 s cooldown.
+
+### 5.5 Pirate
+
+- **Basic, Cannon:** a heavy cannonball down his row with unlimited range, 45 damage, 9 squares a second, stops at the first enemy. **He can only fire when loaded,** and firing empties the cannon. He starts every fight loaded. Its 0.3 s cooldown only guards against double clicks.
+- **Skill, Reload:** takes 2 s (divided by his AGI rate) and locks him in place while it runs. Fails if he's already loaded. No cooldown beyond the reload itself.
+- **Ult, Fire:** fire covers every square of the row ahead of him for 2 s, 30 damage per second to every enemy in it, ticking 4 times a second. He is stuck in place and can't act while it burns. 24 s cooldown.
+
+### 5.6 Shared ability rules
+
+- An ability can't be used while it's cooling down or while its hero is busy (reloading, breathing fire).
+- "The square in front" is the square next to the hero in the direction they face. "Down the row" means from the hero toward the grid edge they face.
+- Shields absorb damage after DEF. A new shield keeps the larger of the old and new amounts and the longer time.
+- No friendly fire.
+- A hero at 0 HP is down: they lie in their square, can't act and can't be hit. Only the Cleric's ult revives during a fight. After a fight, downed heroes get up with 20 HP (**guess**, from the story demo). If every hero is down at once, the fight is lost and the run ends.
+
+## 6. Grid combat
+
+### 6.1 Grid and movement
 
 - 6 rows by 10 columns. Column 0 is the left edge, column 9 the right edge.
-- One unit per cell: a cell holds either one hero or one living enemy. (Assumption.)
-- Heroes start in columns 0 to 1, in rows spread out by player order. Enemies enter at column 9.
-- Draw the grid with faint tiles so cells are easy to read. Units sit on the bottom of their cell; draw units in lower rows in front of units in higher rows.
+- Heroes move freely one square at a time in any direction, with a 0.15 s move delay, and face the way they last moved left or right (they start facing right). Sprites face right; flip them to face left.
+- A hero can't enter a square that holds another hero (standing or down) or any enemy.
+- Starting squares (row, column, counting from 0 at the top left): Paladin (2, 3), Cleric (2, 2), Elf (1, 1), Pirate (4, 1).
+- **Enemies can share a square with each other.** Nothing blocks an enemy except a standing hero and the grid edge. Enemies walk over downed heroes. Enemies in a shared square are drawn fanned out slightly so each stays visible.
+- Draw units in lower rows in front of units in higher rows.
 
-### 8.2 Hero movement
+### 6.2 Enemies (an extensible registry)
 
-- Heroes move freely, one cell at a time, in all four directions, anywhere on the grid.
-- Tap a direction to step one cell; hold to keep stepping (repeat rate in the tuning table).
-- A hero can't step into a cell that holds another hero or a living enemy.
-- Movement slides smoothly between cells over the step time, but the unit belongs to the new cell as soon as it starts moving.
-- **Facing (assumption):** a hero faces the way they last moved left or right, starting facing right. Melee hits and projectiles go the way the hero faces. The sprites face right; flip them to face left. The designer may switch this to "always face right" after the demo, so keep facing behind one rule.
+Enemy types live in a registry keyed by type id. Each entry gives its sprite sheet, its stats from tuning.json, an optional setup step when it spawns, and an **act** step the simulation calls once per enemy step (every 1 / speed seconds, slowed by Drain). New enemy types are added as new entries with their own act step; the combat system never checks for a type by name. The designer plans to write custom behaviours, so keep the shared helpers (move toward a hero row, melee strike, shoot along a row) easy to reuse.
 
-### 8.3 Enemy movement and behaviour
+Shared melee step (skeleton and spearman):
 
-- Enemies move one cell per second, right to left, along their row.
-- If the next cell holds a hero, the enemy stops and attacks that hero on its attack timer.
-- If the next cell holds another enemy, it waits.
-- When an enemy reaches the left edge it **turns around and walks back to the right**. (Assumption: at the right edge it turns around again, so it patrols until killed.)
-- Enemy behaviour must be **extensible per enemy type**, because the designer will code custom behaviours for different enemies. Build it like this:
-  - An **enemy definition** in data: id, sprite sheet, HP, move interval, attack damage, attack interval, size, which behaviour to use, plus any behaviour-specific numbers.
-  - A **behaviour** is a separate C# class chosen by name in the definition. It receives hooks from the combat system: spawned, each step tick (decide to move, wait or turn), blocked by a hero, reached an edge, took damage, died, and an optional free-form update. The base behaviour does the default rules above; a custom behaviour overrides only what it needs.
-  - The combat system never checks for a specific enemy type by name. Adding an enemy means adding a definition and, if needed, a behaviour class.
-- Downed heroes do not block enemies; enemies walk past them. While an enemy stands on a downed hero's cell, that hero can't be revived (Blessing counts as having no target and doesn't start its cooldown). (Assumption.)
+1. If its row has no standing hero, it moves one row toward the nearest row that has one, unless a standing hero is in that square. That uses up the step.
+2. Otherwise, it looks up to its reach ahead and strikes the first standing hero there (against a player-controlled Paladin the strike joins the parry queue instead).
+3. Otherwise, if the next square ahead is off the grid, it turns around. Melee enemies turn at both edges.
+4. Otherwise it walks one square forward.
 
-### 8.4 Combat start, waves and end
-
-- A fight is built from a **fight template** in data: a list of waves, each with a delay, a number of enemies, which enemy type, and which rows (random or listed).
-- A new wave starts when its delay has passed or the previous wave is cleared, whichever is first.
-- The fight is won when every enemy of every wave is dead. The fight is lost when every hero is down at the same time.
-- Show a short countdown (3, 2, 1) before the first wave, so players can move into position.
-- Fight sizes scale with player count (see the tuning table).
-
-### 8.5 Abilities: shared rules
-
-- Every hero has three abilities: **Basic**, **Skill** and **Ult**. Each has its own cooldown timer that starts when the ability is used.
-- An ability can't be used while it is cooling down. The HUD shows each cooldown as a ring or bar with the seconds left.
-- **Inputs (assumption):** keyboard: move with WASD or arrows, Basic J, Skill K, Ult L. Controller: move with the d-pad or left stick, Basic A, Skill X, Ult Y. Holding Basic repeats it as soon as it's ready. All inputs are remappable in Settings.
-- "The cell in front" means the cell next to the hero in the direction they face.
-- "Travels along the row" means a projectile moves from the hero toward the grid edge in the facing direction, in the hero's row.
-- No friendly fire.
-- Damage is applied to shields first, then HP. A unit at 0 HP is down (hero) or dead (enemy).
-- An ability that has no valid target (for example a heal with nobody in front) does nothing and **does not start its cooldown**, and the HUD shows a short "no target" cue. (Assumption.)
-
-### 8.6 The four classes
-
-All numbers are placeholders; see section 13.
-
-**Paladin** (tank). Sheet: paladin.
-- **Basic – Lance thrust:** hits the enemy in the cell in front. Plays the windup then thrust frames.
-- **Skill – Holy Shield:** puts a shield on the Paladin that absorbs damage for a few seconds. Shows the shield pose and the glowing half-ellipse effect described in the paladin sheet notes.
-- **Ult – Aegis:** puts a shield around every party member who isn't down, wherever they are on the grid.
-
-**Priest** (support). Sheet: priest. (The art files call her the cleric.)
-- **Basic – Censer swing:** hits the enemy in the cell in front. Plays the swing frame with a trail of smoke along the arc.
-- **Skill – Drain:** slows every enemy in the row she faces, ahead of her, for a few seconds. Slowed enemies move and attack more slowly. While it lasts, small golden particles drift from each slowed enemy back into her censer. Use the censer smoke anchor in the priest sheet notes as the particles' destination.
-- **Ult – Blessing:** heals the hero in the cell in front of her by a large amount. **If that hero is down, Blessing revives them** with the same amount of HP. This is the only way to revive a hero during a fight.
-
-**Elf** (ranged damage). Sheet: elf.
-- **Basic – Arrow:** an arrow travels along her row and hits the first enemy in its path. Release it from the arrow anchor in the elf sheet notes, partway into the draw animation.
-- **Skill – Piercing Arrow:** an arrow travels along her row and hits every enemy in its path (it doesn't stop at the first).
-- **Ult – Volley:** fires one arrow in every row at once, from her column, in the direction she faces. Each arrow hits the first enemy in its row. (Assumption: the volley arrows don't pierce.)
-
-**Pirate** (area damage). Sheet: pirate. (The art files call him the bruiser.)
-- **Basic – Cannonball:** a cannonball travels along his row and hits the first enemy in its path. Fire from the muzzle anchor with sparks and smoke.
-- **Skill – Broadside:** fires three cannonballs. (Assumption: three in quick succession down his own row, each hitting the first enemy in its path. Alternative the designer may prefer: one each into his row and the rows directly above and below.)
-- **Ult – Fire Breath of the Cannon:** fire covers every cell of the row in front of him, from the cell in front to the grid edge, for 2 seconds. Enemies in those cells take damage several times a second. **He is stuck in place for those 2 seconds** and can't move. (Assumption: he also can't use his other abilities while it lasts.) No fire sprite exists yet; use a placeholder made of orange and yellow pixel flames.
-
-### 8.7 Downed heroes
-
-- A hero at 0 HP is down: they lie in their cell (fade the sprite and lay it down, or show a simple downed marker until art exists), can't act, and can't be targeted or hit.
-- The only way back up during a fight is the Priest's Blessing, cast on the downed hero's cell from the cell next to it. Otherwise they stay down until the fight ends. If the Priest herself is down, nobody can be revived in that fight.
-- After the fight, downed heroes come back with the post-fight HP share from the tuning table.
-
-### 8.8 The boss
-
-- The boss fight uses the **Bone King**: the crowned purple skeleton sheet drawn at 2x size, as a placeholder until real boss art exists.
-- **Suggested behaviour** (a custom enemy behaviour, which proves the extensibility in 8.3): moves more slowly than a skeleton, has much more HP and a harder hit, and calls in two skeletons at the right edge every so often. Placeholder numbers are in the tuning table.
-- At 2x size it still occupies one cell for the rules. (Assumption; a larger footprint can come later.)
-
-## 9. HUD and screens
-
-- **Combat HUD:** one party frame per hero (portrait, name, class, HP bar, shield bar, down marker); three ability icons for the local player with cooldown rings and the key or button to press; a wave counter; enemy HP bars above enemies only when damaged; floating damage and heal numbers.
-- **Story HUD:** see 7.1.
-- **Lobby and Class Select:** player list with Steam names, class cards, lock and ready states, Start button for the host only.
-- **Run Result:** victory or defeat, the path taken through the campaign, and per-hero totals (damage, healing, times downed).
-- **Settings:** volume, fullscreen, input remapping, screen shake on or off.
-- Use a pixel font that matches the art.
-
-## 10. Art and presentation
-
-### 10.1 What is in the zip
-
-- **sprites/heroes:** paladin, priest, elf and pirate sheets. Each is one horizontal row of 40 by 30 pixel frames, at 1x and at 3x, with a JSON file describing frame order, suggested animations and timings, anchor points (lance tip, censer smoke, arrow release, cannon muzzle), effect notes and the palette. Heroes face right.
-- **sprites/enemies:** skeleton and skeleton boss sheets, same format, facing left (they walk right to left). Frames: two walk frames, attack windup, attack strike, dead.
-- **sprites/effects:** arrow, cannonball, and a 4-frame smoke puff, with a JSON file.
-- **sprites/all_sprites_preview.png:** every frame at 4x with labels, for a quick look.
-
-### 10.2 How to use them
-
-- Use the **1x sheets** in game and scale the whole game up by a whole number, so pixels stay sharp. Set the default texture filter to Nearest.
-- Suggested base resolution: 480 by 270, scaled up 4x to 1920 by 1080, with integer scaling and black bars on other screen shapes.
-- Suggested cell size: 40 by 32 pixels at 1x, so the grid is 400 by 192 pixels, leaving room for the HUD.
-- Build animations from the sheets by slicing frames left to right using the JSON. Put each sprite's origin at its feet anchor and place that point on the cell's floor.
-- Anchors in the JSON are in 1x pixels from the frame's top-left; flip their x when a sprite is flipped.
-- The 3x sheets are for portraits, class cards and menus.
-
-### 10.3 Missing art (use simple placeholders, clearly named so they are easy to swap)
-
-Grid tiles and backgrounds, the Pirate's fire ult, the Priest's golden drain particles (simple glowing pixels are fine), Holy Shield and Aegis glow (drawn in code from the paladin notes), downed poses, portraits (crop from the 3x sheets), UI frames and icons, and sound effects and music.
-
-## 11. Campaign generation
-
-- The host picks a random seed when the run starts and shares it.
-- The run shape is the fixed 13-node list from 6.3, kept in data so it can change.
-- For each story node, draw an event from the pool whose stage fits (nodes 1 to 3 early, 5 to 7 middle, 9 to 12 late), with no event repeated in a run.
-- For each fight node, draw a fight template for that slot (fight 1, fight 2, boss), then apply any story effects that change it.
-- Story effects that last "until the next fight" are stored in RunState and cleared when that fight ends.
-- The same seed with the same choices must always give the same run. This makes bugs easy to reproduce: add a debug option to start a run with a typed-in seed.
-
-## 12. Audio (placeholder level)
-
-Short sounds for: lance thrust, censer swing, drain hum, bow release, cannon shot, fire roar, shield up, heal, hero down, skeleton step, bone hit, skeleton death, vote cast, vote resolved, wave start, victory, defeat. One looping track for story and one for combat. Placeholders or silence are fine for version 1; wire every sound through one audio service so they can be dropped in later.
-
-## 13. Tuning table (all placeholders)
-
-These are starting values only. Load every number from the data folder so the designer can change them without code.
-
-**General**
-
-| Setting | Value |
-|---|---|
-| Hero step time (one cell) | 0.18 s |
-| Enemy step interval (skeleton) | 1.0 s per cell |
-| Story vote timer | 20 s |
-| Post-fight HP for heroes who were downed | 30% of max HP |
-| United bonus (unanimous vote) | heal 5% of max HP |
-| Combat countdown | 3 s |
-| Network snapshot rate | 20 per second |
-
-**Heroes**
-
-| Hero | Max HP | Basic | Skill | Ult |
-|---|---|---|---|---|
-| Paladin | 160 | 18 damage, 1.0 s cooldown | Holy Shield: absorbs 60 for 4 s, 10 s cooldown | Aegis: shields every hero for 40 for 5 s, 45 s cooldown |
-| Priest | 100 | 12 damage, 1.2 s cooldown | Drain: enemies ahead in her row move and attack 50% slower for 4 s, 9 s cooldown | Blessing: heals 60% of the target's max HP, or revives a downed target with 60%, 40 s cooldown |
-| Elf | 90 | 12 damage, 0.9 s cooldown, arrow speed 8 cells/s | Piercing Arrow: 20 damage to each enemy in its path, 8 s cooldown | Volley: 25 damage, one arrow per row, 40 s cooldown |
-| Pirate | 120 | 24 damage, 1.6 s cooldown, ball speed 6 cells/s | Broadside: 3 balls of 20 damage, 0.15 s apart, 10 s cooldown | Fire: 10 damage every 0.25 s for 2 s (80 per enemy), 45 s cooldown, rooted 2 s |
-
-**Enemies**
-
-| Enemy | HP | Step interval | Attack | Attack interval | Notes |
+| Type id | Sheet | HP | Damage | Speed | Behaviour |
 |---|---|---|---|---|---|
-| Skeleton | 40 | 1.0 s | 10 | 1.0 s | Default behaviour |
-| Bone King (boss) | 600 | 1.5 s | 25 | 1.5 s | Calls in 2 skeletons every 10 s |
+| skeleton | skeleton | 40 | 8 | 1 | Melee step, reach 1 |
+| spearman | spearman, then spearman_broken | 50, plus a 150 HP shield | 12 | 0.6 | Melee step, reach 2. The shield soaks all damage first, from any side; leftover damage from the breaking hit goes to HP. Swap to the broken sheet when it breaks. |
+| skeleton_archer | archer | 30 | 6 per arrow | 1 | Never walks forward. Stays on the back column, steps up or down one row at a time toward the nearest row with a standing hero, and once in such a row aims for 0.4 s then shoots left down the row every 2.5 s. Arrows fly at 6 squares a second and hit the first standing hero they reach. |
+| boss | skeleton_boss | see 6.4 | | | **guess**, see 6.4 |
 
-**Fights**
+Story events may also name `armored_skeleton` and `bone_hound`, which have no art or rules yet (**guess**: until they're designed, spawn them as skeletons tinted grey and given the HP and speed from their notes in events.json, and show their names). Any unknown enemy name in an event must load without crashing and be reported in the debug log.
 
-| Fight | Waves | Skeletons per wave | Wave delay |
-|---|---|---|---|
-| Fight 1 | 3 | 2, 3, 3 | 8 s |
-| Fight 2 | 4 | 3, 3, 4, 4 | 8 s |
-| Boss | Boss, then adds | Bone King plus 2 skeletons at the start | Adds every 10 s |
+### 6.3 Waves and fights
 
-**Player count scaling:** enemy HP is multiplied by 0.7 for 1 player, 1.0 for 2, 1.3 for 3 and 1.6 for 4. Each wave has one fewer skeleton with 1 player and one more with 4 players (never fewer than 1).
+- Enemies spawn on column 9, in a random row whose column-9 square has no hero, facing left.
+- A fight is a list of waves from tuning.json. A wave spawns one enemy every 1.5 s. When a wave is fully spawned and every enemy is dead, there's a 3 s pause before the next. There's a 1.5 s pause before wave 1.
+- Each spawn picks its type by chance: archer chance (only while fewer than the archer cap are alive), spearman chance, otherwise skeleton.
+- Wave sizes are multiplied by 0.5 + 0.125 × number of heroes, rounded, never below 1 (**guess**; the demo always used full-size waves).
+- The fight is won when all waves are cleared, and lost when every hero is down.
+- Fight 2 uses the demo's tested fight: 5 waves of 8, 12, 16, 20 and 24, with 20% archers (at most 3 alive) and 25% spearmen. With all four heroes run by the demo's simple AI, the party won every time in about 140 to 150 s; one hero alone lost in wave 1 or 2. Fight 1 is a lighter **guess**: 3 waves of 8, 12, 16 with no archers and 15% spearmen.
 
-## 14. Milestones (build in this order)
+### 6.4 The boss (guess)
 
-Each milestone ends with a playable build and its acceptance checks passing. Don't start the next one until the current one's checks pass.
+No boss was prototyped. Placeholder, all numbers in tuning.json:
 
-**M0 – Project setup**
-- Godot .NET project with the folders and autoloads from section 4, opening and running from Rider.
-- Pixel-art project settings from 10.2, an input map from 8.5, assets imported.
-- Acceptance: the project builds with no warnings about missing files; a test scene shows all six sprite sheets animating at the right scale with crisp pixels; the test runner runs one passing test.
+- The boss is named after the run's villain (from the villains list) and uses the crowned purple skeleton sheet drawn at 2x size, while still occupying one square for the rules.
+- 600 HP, 20 damage, speed 0.5, melee reach 1, using the shared melee step. Every 10 s it calls in 2 skeletons at column 9.
+- The boss fight has 2 waves of adds (6 and 10, same type chances as fight 2, at most 2 archers); the boss arrives with wave 1. The fight is won when the boss and every add are dead.
+- Story events can raise or lower the boss's HP by a percent.
 
-**M1 – Grid and one hero, offline**
-- Combat scene with the 6 by 10 grid, one hero that moves freely with the step rules, facing, and blocked cells.
-- Acceptance: the hero can reach every cell; can't leave the grid; the sprite flips when changing direction; the hero sits on the cell floor in every row.
+### 6.5 What a fight receives from the story, and returns
 
-**M2 – Skeletons and the enemy system**
-- Enemy definitions, the behaviour hooks from 8.3, the default skeleton behaviour, waves from fight templates, win and lose.
-- Acceptance: skeletons enter at column 9 and step one cell per second; stop and attack a hero in front; turn around at the left edge and walk back; a test behaviour that, for example, only moves every other step works by adding a definition and a behaviour class, with no change to the combat system; clearing all waves shows "Victory" and losing all heroes shows "Defeat".
+A fight node opens the grid combat and passes in:
 
-**M3 – All four classes**
-- All twelve abilities with cooldowns, shields, slow, healing, revive, projectiles, fire and the down state. A debug key to swap class.
-- Acceptance: each ability matches section 8.6 (rules tests for targeting: melee hits only the cell in front; basic arrows and cannonballs stop at the first enemy; the piercing arrow hits all enemies in its path; the volley fires in all six rows; fire damages every enemy in the row ahead for 2 s and the Pirate can't move during it; Drain slows only enemies ahead in her row; Blessing heals a hero who is up and revives a downed hero in front of her, and with nobody in front it doesn't start its cooldown); cooldown rings show the right time left.
+- The party: each hero's class, current HP, max HP and stats (with story boosts).
+- The fight's waves from tuning.json, scaled for party size.
+- All enemy changes since the last fight: `spawn` adds enemies of that type to wave 1 (**guess**); `remove` takes that many spawns out of wave 1, never below 1 (**guess**).
+- Start-state flags: **ambush** (enemies spawn 2 columns closer, on column 7), **headstart** (wave 1 starts 2 s later; the story demo said "2 squares further", which can't happen when enemies already spawn on the edge, so this is a **guess**), **shield** (every hero starts with a 30 HP shield for 6 s), **slow** (enemies move at half speed for the first 5 s). The values are in tuning.json.
+- Heroes whose skill or ult starts the fight ready.
+- The boss HP change in percent.
 
-**M4 – Story and campaign, solo**
-- Story screen, the story data format, effects, the vote resolver (with solo instant pick), the 13-node campaign generator, the starter content, the boss, Run Result.
-- Acceptance: a full solo run is playable from Main Menu to Victory or Defeat; the same seed and choices give the same run; rules tests for the vote resolver cover a clear win, a tie broken by the host, losing-choice echo effects and the United bonus; class-requirement choices only show when that class is in the party.
+It returns: won or lost, each hero's HP and down state after the fight, and a summary for the end screen (damage dealt, healing done, times downed, parries). The story map then clears the next-fight changes, gets downed heroes up with 20 HP, and moves on.
 
-**M5 – Multiplayer over local network**
-- The session layer with offline and ENet transports, Lobby, Class Select with unique picks, synced story voting and synced combat.
-- Acceptance: four game windows on one PC can host and join, pick four different classes (a taken class can't be picked), vote, and finish a run together; a client's inputs feel responsive; closing a client mid-fight removes their hero and the others carry on; closing the host returns everyone to the menu.
+## 7. Controls
 
-**M6 – Steam**
-- The Steam transport, Steam lobbies, invites, rich presence join, Steam names in the UI.
-- Acceptance: two PCs on different networks, signed in to different Steam accounts, can host, invite, join and finish a run with app id 480; solo still works with Steam closed or offline.
+- Move: WASD or the arrow keys. Basic: J, Space, or hold the left mouse button (holding repeats it). Skill: K or the right mouse button. Ult: L or Q.
+- Arrow prompts (parry, heal) are answered with WASD or the arrow keys. While a player's own prompt is up, those keys answer the prompt and don't move them.
+- Controller (**guess**, not prototyped): left stick or d-pad to move and answer prompts, A basic, X skill, Y ult.
+- Every input is remappable in Settings.
 
-**M7 – HUD, polish and settings**
-- Everything in section 9, placeholder effects and sounds from 10.3 and 12, screen shake, settings menu and input remapping.
-- Acceptance: a new player can tell from the screen alone what each of their abilities does, when it is ready and what their teammates are voting for.
+## 8. Campaign
 
-**M8 – Test pass**
-- A written checklist run in solo and with 4 players: every ability, every story effect type, a disconnect in each screen, a full run won and one lost.
-- Acceptance: the checklist passes and any failures are listed with steps to reproduce.
+- The run shape is in tuning.json: story, story, story, fight1, story, story, story, fight2, story, story, story, story, boss.
+- The host picks a seed string and shares it. Every random roll in a run (which events appear, `chance` conditions, `random` targets, tie coin flips) comes from one generator seeded with it, so every machine builds the same run.
+- Each run picks a place, a villain (the boss) and a quest line from the lists in events.json, then 10 different events from the pool.
+- Events whose `requires` the party can't meet are left out of the pool. Choices whose `requires` isn't met are hidden.
+- Within a run, HP and stat changes carry forward. Nothing carries over between runs.
+- Add a debug option to start a run from a typed seed.
 
-## 15. Out of scope for now
+## 9. Story mode
 
-Progression or unlocks between runs, more enemy types than skeletons, more classes, host migration, joining a run in progress, local split-screen, mobile, and controller-only menus beyond what Godot gives for free.
+### 9.1 The event system
 
-## 16. Open questions for the designer
+- Events are loaded from JSON in the format in data/story/EVENT_FORMAT.md. Writers can add files of events without touching code.
+- **Effects, conditions and targets are each a registry of small handlers keyed by name.** Adding a new kind of effect, condition or target means adding one handler; the JSON format doesn't change. The starter set: stat change, heal, hurt (never below 1 HP), spawn, remove, fight start flag, ready skill or ult, boss HP percent, narration, and if/then/else. Targets: party, voters, nonvoters, random, random_voter, weakest, strongest, host, you, or a class. Conditions: class in party, has classes, votes at least, share at least, unanimous, party size, seeded chance, stat in range, and all, any, not. EVENT_FORMAT.md has the exact names and fields.
+- Text placeholders: {place}, {villain}, {voters}, {voter}. Name voters by class ("Elf and Pirate").
+- On load, check every event and report problems with the event's id and a plain message (unknown effect, missing label, more than 4 choices, and so on). A bad event is skipped, never a crash.
 
-1. Facing: should heroes turn to face the way they last moved (current plan), or always face right?
-3. Enemies at the right edge after turning around: turn again and patrol (current plan), or leave the grid?
-4. Pirate's skill: three cannonballs down his own row (current plan), or one in each of his row and the rows above and below?
-5. Elf's ult: should the volley arrows pierce?
-6. Can a hero and an enemy share a cell? (Current plan: no.)
-7. Does party HP carry between nodes in a run, and how much HP do downed heroes come back with after a fight? (Current plan: yes, 30%.)
-8. Abilities with no target: should they still go on cooldown? (Current plan: no.)
-9. Is the suggested "echo effect" rule for losing votes what you had in mind?
-10. Story theme: is the cursed island of the drowned king a good default?
-11. Solo: one hero with scaled-down fights (current plan), or should a solo player control more than one hero?
-12. Revive: if a skeleton is standing on a downed hero's cell, should Blessing wait (current plan) or push the skeleton back a cell?
+### 9.2 Voting
+
+- Everyone votes at the same time and sees each other's votes as they come in: a vote bubble over each hero and small portraits on the choice. A player's vote locks once cast.
+- Optional vote timer: 10 s, 20 s, or off, chosen by the host in the lobby (default 20 s). A player who doesn't vote in time doesn't count. In solo, the timer is off and the pick resolves at once.
+- Most votes wins. A tie goes to the host's pick. If the host voted for neither tied choice, it's a seeded coin flip between them (**guess**). If nobody voted, a seeded random choice wins (**guess**).
+- The winning choice runs its `chosen` list, where voters means the players who voted for it.
+- Every losing choice that got at least one vote runs its `outvoted` list, where voters means that choice's own voters.
+- Conditions are never shown, so `share`, `votes` and `unanimous` act as hidden thresholds.
+- The result screen shows the winning outcome first, then each outvoted outcome, each with effect chips such as "Elf, Pirate +3 AGI" or "+2 Bone hound next fight". Everyone sees all outcomes (**guess**).
+
+### 9.3 Story screen layout (as built in the demo)
+
+- A progress track across the top: the 13 nodes, with the current one highlighted.
+- A scene strip with the party walking a side-scrolling road, a background per event mood (day, dusk, night, forest, crypt), and a small crown on the host's hero.
+- The story text and up to 4 lettered choices, with each player's vote shown on the choice.
+- A side panel: each hero's HP bar and stats (with plus or minus against their base), and a preview of the next fight's enemies and start-state changes.
+- After the boss, an end screen with a log of every vote: the split, tie-breaks, and who was outvoted.
+
+## 10. Bot companions (guess)
+
+The story demo filled empty seats with bot companions that vote; the combat demo used simple AI allies only for testing. Solo heroes lose early in the tested fights, so:
+
+- The host can turn **companions** on in the lobby (default on for solo, off otherwise). When on, every class nobody picked is played by a bot for the whole run.
+- **Bot voting:** each choice has hidden `tags`; each class has a liking per tag (tags listed in EVENT_FORMAT.md: brave, honor, holy, mercy, bold, greed, sneaky, cautious, nature) plus a little seeded randomness, and a choice that requires the bot's class gets extra weight. Bots cast their votes at random moments over the first few seconds.
+- **Bot fighting:** simple rules, as in the combat demo: the Cleric stands behind whichever ally is down or lowest on health and heals or revives them; the others move to the nearest row with enemies, turn toward enemies behind them, and use abilities when useful (Paladin shields when hurt, Elf volleys when 3 or more rows have enemies, Pirate reloads when empty and breathes fire at 3 or more enemies). Bots don't get parry or heal prompts.
+
+## 11. Screens and flow
+
+Boot → Main Menu (Play solo, Host game, Join, Settings, Quit) → Lobby → Class Select → campaign loop (Story or Combat for each node) → Run End (victory or defeat, the vote log, per-hero totals) → back to the Lobby with the same group.
+
+- **Lobby:** player list with Steam names, the host's options (vote timer, companions, seed field for debugging), Start for the host only.
+- **Class Select:** four class cards with the idle sprite, stats and three abilities. A class someone picked is greyed out with their name. Players can change until they lock. The host starts when everyone has locked.
+- **Combat HUD:** a frame per hero (portrait, HP, shield, down marker, Pirate's loaded marker or reload bar); the local player's three abilities with cooldown rings and their keys; wave number; enemy HP bars (and the spearman's shield bar) when damaged; floating damage and heal numbers; the arrow prompt with its circular timer above the prompted hero.
+- **Settings:** volume, fullscreen, input remapping, screen shake on or off.
+
+## 12. Online co-op
+
+- **Host-authoritative.** The host's machine runs the campaign, the votes and the combat simulation. Other players send requests (move, use an ability, vote, prompt result) and the host decides.
+- Use Godot's high-level multiplayer on a swappable transport: offline for solo (same code path, the host is the only player), local ENet for development (several game windows on one PC), and Steam (lobbies plus relayed networking, no port forwarding). Only NetSession talks to the transport.
+- **Combat sync:** clients send inputs only. The host sends a state snapshot about 20 times a second (positions as squares, HP, shields, cooldowns, slows, loaded state) plus reliable one-off events (ability used, projectile spawned, hit, down, death, wave start, fight end). Clients animate between snapshots.
+- **Prompts in co-op:** each player answers only their own hero's prompt. The host creates the prompt (arrows and time limit) and sends it to that player; the player's game shows it and sends back pass or fail. The host waits for the answer up to the time limit plus a small allowance for lag, and treats no answer as a fail (**guess**). If no human controls the Paladin, attacks on him resolve normally.
+- **Story sync:** the host sends the event, votes as they arrive, the timer and the resolved outcome. Everyone builds the same run from the shared seed, but the host's results are final.
+- **Steam lobby:** host creates a friends-only lobby with 4 seats; friends join through the Steam overlay invite or the friends list. No joining once the run starts.
+- **Disconnects (guess):** if a client leaves mid-run, a bot takes over their hero when companions are on, otherwise their hero is removed. If the host leaves, the run ends for everyone and they return to the main menu.
+
+## 13. Pixel and screen setup
+
+- Use the 1x sheets in game and scale the whole picture up by a whole number so pixels stay sharp (texture filter Nearest, already set by the designer).
+- Suggested base resolution 480 by 270, scaled 4x to 1920 by 1080, with integer scaling and black bars on other shapes.
+- Suggested square size 40 by 32 pixels at 1x, so the grid is 400 by 192 and leaves room for the HUD.
+- Build animations by slicing each sheet left to right using its JSON. Put each sprite's origin at its feet anchor (x 20, y 29) and place that point on the square's floor. Anchor points in the JSON are in 1x pixels from the frame's top-left; mirror their x when a sprite is flipped.
+
+## 14. Art in the zip
+
+Every sheet is one horizontal row of 40 by 30 pixel frames at 1x and at 3x, with a JSON file giving frame names, suggested animations, anchor points and notes. Heroes face right; enemies face left.
+
+- **heroes/paladin** (white and red): idle, walk_step, attack_windup, attack_thrust, shield. Anchors: lance tip, shield centre, prompt position.
+- **heroes/cleric:** idle, swing. Anchors: censer vent in each pose (smoke and drain particles), swing pivot, prompt position.
+- **heroes/elf:** idle, draw. Anchor: arrow start.
+- **heroes/pirate:** idle, fire (already shifted back for recoil). Anchor: muzzle.
+- **enemies/skeleton**, **enemies/skeleton_boss**, **enemies/spearman**, **enemies/spearman_broken:** walk_1, walk_2, attack_windup, attack_strike, dead.
+- **enemies/archer:** walk_1, walk_2, aim, release, dead. Used by the `skeleton_archer` enemy type.
+- **effects:** arrow (13 by 1; tint red for enemy arrows and gold for a parried arrow), cannonball, smoke puff (4 frames).
+- **all_sprites_preview.png:** every frame at 4x with labels.
+
+**Missing art** (use simple placeholders with clear names so they're easy to swap): grid tiles and story backgrounds for the five moods, the fire ult, drain particles, shield glows, downed poses, arrow prompt icons and timer ring, a reload bar, portraits (crop from the 3x sheets), UI frames, the host crown, vote bubbles, and all sound and music. Sounds and music go through one audio service so they can be dropped in later.
+
+## 15. Tuning
+
+Every number in this plan is a placeholder and lives in data/tuning.json, grouped as general, stats, the four heroes, enemies, fights, story fight-start effects and campaign. Load the file once at startup; add a debug key that reloads it while the game runs, so the designer can tune without restarting.
+
+## 16. Milestones (build in this order)
+
+Each milestone ends with a playable or testable build and its acceptance checks passing. **Do one milestone at a time, then stop and explain to the designer how to test it.**
+
+**M1 – Project basics and art import**
+- Works in the empty Godot .NET project the designer made, right after unzipping into it.
+- Check the project settings: texture filter Nearest, base resolution and integer scaling from section 13, and the main input actions from section 7.
+- Create the folders from section 4 and the autoloads as empty shells, with Tuning loading data/tuning.json.
+- Import every sheet in assets/sprites with Nearest filtering, and build each sheet's animations from its JSON.
+- A gallery scene, set as the main scene for now, showing every hero and enemy animating at the game's scale on a dark background, with their names.
+- Acceptance: pressing F5 in Godot opens the gallery with no errors in the output panel; every sprite is crisp (no blur); heroes face right and enemies face left; the solution builds in Rider with no errors.
+
+**M2 – Rules core and tests**
+- The test runner, the seeded random generator, the stat formulas, and the event data loader with its checks.
+- Acceptance: rules tests pass for STR, DEF, AGI (cooldowns and reload) and FAI (including current HP moving with FAI); the same seed always gives the same random sequence; data/story/events.json loads all 19 events with no problems reported, and a deliberately broken test event is reported by id and skipped.
+
+**M3 – Grid combat with one hero and skeletons**
+- The combat simulation (section 4) and Combat scene: grid, hero movement and facing, the enemy registry with the skeleton, the shared melee step, waves, win and lose. A debug key to switch which hero you play.
+- Acceptance: the hero reaches every square and can't leave the grid or enter an occupied square; skeletons step once a second, share squares, move toward the nearest row with a hero, turn at both edges and hit the hero in front; clearing all waves shows a win and losing all heroes shows a loss.
+
+**M4 – All four heroes**
+- Every ability in section 5, shields, Drain with its heal, the Pirate's loaded and reload states, fire, down and revive, and both arrow prompts, including the full parry queue. A debug option to add the other heroes as bots (section 10) so fights can be tested alone.
+- Acceptance: rules tests for every ability in sections 5.2 to 5.5, including: melee hits every enemy in the square in front; basic arrows and cannonballs stop at the first enemy; pierce hits all enemies ahead in the row; the volley fires in all six rows; the Pirate can't fire unloaded or move while reloading or burning; Drain slows only enemies ahead in her row and heals her per drained enemy; the heal revives a downed hero and doesn't go on cooldown with nobody in front; a missed heal prompt still starts the cooldown; a wrong arrow resets a prompt; a missed parry lands every queued attack at once; a queued attacker dying drops only its attack.
+
+**M5 – All enemies**
+- The spearman (shield, broken sheet, reach 2), the skeleton archer (back column, row seeking, aim, arrows into the parry queue, parried arrows flying back), placeholder armored skeleton and bone hound, the spawn chances and archer cap, fight 1 and fight 2 from tuning.json.
+- Acceptance: the spearman's shield absorbs damage until broken and the leftover goes to HP; archers never leave column 9 and only shoot rows with a standing hero; with four bot heroes, fight 2 is won in roughly 2 to 3 minutes.
+
+**M6 – Story mode and the full campaign, solo**
+- The Story screen (section 9.3), voting with solo instant pick, all effects, conditions and targets, the campaign generator, fight nodes opening the Combat scene with the handoff in 6.5, the boss, bot companions, and the Run End screen with the vote log.
+- Acceptance: a full solo run with companions plays from Main Menu to Run End; the same seed and choices give the same run; rules tests cover a clear win, a tie broken by the host, the coin flip, outvoted effects going to their own voters, a hidden 3 of 4 threshold, choices hidden by `requires`, and each fight-start flag changing the fight as described.
+
+**M7 – Multiplayer over local network**
+- NetSession with offline and ENet transports, Lobby, Class Select with unique picks, synced voting, synced combat, prompts for each player's own hero, and disconnect handling.
+- Acceptance: four game windows on one PC can host and join, pick four different classes, vote with the timer, and finish a run; each player answers only their own prompts; closing a client mid-fight follows section 12; closing the host returns everyone to the menu.
+
+**M8 – Steam**
+- The Steam transport, lobbies, invites, Steam names.
+- Acceptance: two PCs on different networks, on different Steam accounts, can host, invite, join and finish a run using app id 480; solo still works with Steam closed.
+
+**M9 – HUD, polish and settings**
+- Everything in section 11, placeholder effects and sounds, screen shake, settings and remapping, the tuning reload key.
+- Acceptance: a new player can tell from the screen alone what each of their abilities does and when it's ready, whether the Pirate is loaded, and what everyone is voting for.
+
+**M10 – Test pass**
+- A written checklist played in solo and with 4 players: every ability, every effect type, both prompts, each enemy, a disconnect on each screen, one run won and one lost.
+- Acceptance: the checklist passes, and any failure is listed with steps to reproduce.
+
+## 17. Guesses still to confirm with the designer
+
+1. **Fight 1 and the boss fight:** fight 1 is 3 waves (8, 12, 16) with no archers; the boss fight is 2 waves (6, 10) with the boss arriving in wave 1. Only fight 2 was tested.
+2. **The boss:** 600 HP, 20 damage, speed 0.5, calls 2 skeletons every 10 s, drawn as the crowned purple skeleton at 2x, named after the run's villain.
+3. **Party size:** waves shrink for fewer heroes (5/8 size with one hero, 3/4 with two, 7/8 with three, full size with four).
+4. **Story enemy changes:** `spawn` adds to wave 1, and `remove` takes spawns out of wave 1.
+5. **Fight-start flags:** ambush spawns enemies on column 7; headstart delays wave 1 by 2 s; shield gives every hero 30 HP for 6 s; slow halves enemy speed for 5 s.
+6. **Bot companions:** on by default in solo, they both vote and fight. The combat demo's allies were only for testing, but solo heroes can't survive the tested fights alone.
+7. **Downed heroes after a fight** get up with 20 HP.
+8. **Ties:** if the host voted for neither tied choice it's a seeded coin flip; if nobody voted, a seeded random choice wins.
+9. **Outvoted outcomes** are shown to everyone, not just the players who were outvoted.
+10. **Melee:** the Paladin's lance and the Cleric's censer hit every enemy in the square in front.
+11. **Parried arrows** fly back down the row and hit the first enemy, not the archer who shot them.
+12. **The spearman's shield** blocks hits from every side, and his spear reaches 2 squares.
+13. **Armored skeleton and bone hound** stand in as tinted skeletons until they're designed.
+14. **Prompts online:** each player's own game runs their prompt and reports pass or fail; no answer in time counts as a fail.
+15. **Disconnects:** a bot takes over a leaving player's hero when companions are on, otherwise the hero is removed; the host leaving ends the run.
+16. **Controller buttons:** left stick or d-pad, A basic, X skill, Y ult.
+17. **Pirate reload:** there's no reload frame; it's shown with a bar on the idle frame.

@@ -1,0 +1,186 @@
+{
+  "_note": "All numbers are placeholders. Combat values come from the combat demo the designer tuned by feel; campaign and boss values marked 'guess' are not tested yet. Times in seconds, speeds in squares per second.",
+  "general": {
+    "moveCooldown": 0.15,
+    "startPause": 1.5,
+    "parriedArrowSpeed": 12
+  },
+  "stats": {
+    "dmgPerSTR": 0.03,
+    "defHalf": 50,
+    "agiPerPoint": 0.02,
+    "hpPerFAI": 5
+  },
+  "paladin": {
+    "STR": 5,
+    "DEF": 10,
+    "AGI": 3,
+    "FAI": 8,
+    "hp": 100,
+    "basicDmg": 14,
+    "basicCd": 0.8,
+    "skillShield": 40,
+    "skillDuration": 5,
+    "skillCd": 8,
+    "ultShield": 30,
+    "ultDuration": 6,
+    "ultCd": 25,
+    "parryArrows": 4,
+    "parryWindow": 2,
+    "parryDmg": 20
+  },
+  "cleric": {
+    "STR": 3,
+    "DEF": 4,
+    "AGI": 5,
+    "FAI": 10,
+    "hp": 40,
+    "basicDmg": 9,
+    "basicCd": 0.9,
+    "drainDuration": 4,
+    "drainSpeedMult": 0.4,
+    "drainHeal": 4,
+    "skillCd": 10,
+    "ultHeal": 60,
+    "ultCd": 18,
+    "ultArrows": 8,
+    "ultWindow": 4
+  },
+  "elf": {
+    "STR": 6,
+    "DEF": 2,
+    "AGI": 8,
+    "FAI": 3,
+    "hp": 65,
+    "basicDmg": 10,
+    "basicCd": 0.7,
+    "arrowSpeed": 10,
+    "skillDmg": 18,
+    "skillCd": 6,
+    "ultDmg": 30,
+    "ultCd": 22
+  },
+  "pirate": {
+    "STR": 8,
+    "DEF": 5,
+    "AGI": 2,
+    "FAI": 5,
+    "hp": 85,
+    "basicDmg": 45,
+    "basicCd": 0.3,
+    "ballSpeed": 9,
+    "reloadTime": 2,
+    "fireDps": 30,
+    "fireDuration": 2,
+    "ultCd": 24
+  },
+  "enemies": {
+    "skeleton": {
+      "hp": 40,
+      "dmg": 8,
+      "speed": 1
+    },
+    "spearman": {
+      "hp": 50,
+      "shieldHp": 150,
+      "dmg": 12,
+      "speed": 0.6,
+      "reach": 2
+    },
+    "skeleton_archer": {
+      "hp": 30,
+      "dmg": 6,
+      "speed": 1,
+      "fireEvery": 2.5,
+      "aimTime": 0.4,
+      "arrowSpeed": 6
+    },
+    "boss": {
+      "_guess": true,
+      "hp": 600,
+      "dmg": 20,
+      "speed": 0.5,
+      "summonEvery": 10,
+      "summonCount": 2,
+      "summonType": "skeleton",
+      "drawScale": 2
+    }
+  },
+  "fights": {
+    "_note": "Wave sizes are multiplied by partyScale and rounded, never below 1. fight2 is the demo's tested fight; fight1 and boss are guesses.",
+    "partyScale": {
+      "base": 0.5,
+      "perHero": 0.125
+    },
+    "spawnEvery": 1.5,
+    "pauseBetween": 3,
+    "fight1": {
+      "_guess": true,
+      "waves": [
+        8,
+        12,
+        16
+      ],
+      "archerChance": 0,
+      "spearmanChance": 0.15,
+      "maxArchers": 0
+    },
+    "fight2": {
+      "waves": [
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "archerChance": 0.2,
+      "spearmanChance": 0.25,
+      "maxArchers": 3
+    },
+    "boss": {
+      "_guess": true,
+      "waves": [
+        6,
+        10
+      ],
+      "archerChance": 0.2,
+      "spearmanChance": 0.25,
+      "maxArchers": 2,
+      "bossArrivesWithWave": 1
+    }
+  },
+  "story": {
+    "voteTimerOptions": [
+      10,
+      20,
+      0
+    ],
+    "voteTimerDefault": 20,
+    "fightStart": {
+      "ambushSquares": 2,
+      "headstartSeconds": 2,
+      "shieldAmount": 30,
+      "shieldDuration": 6,
+      "slowMult": 0.5,
+      "slowDuration": 5
+    }
+  },
+  "campaign": {
+    "shape": [
+      "story",
+      "story",
+      "story",
+      "fight1",
+      "story",
+      "story",
+      "story",
+      "fight2",
+      "story",
+      "story",
+      "story",
+      "story",
+      "boss"
+    ],
+    "downedGetUpHp": 20
+  }
+}

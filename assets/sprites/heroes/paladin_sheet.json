@@ -45,8 +45,9 @@
         1,
         0
       ],
-      "ms_per_frame": 300,
-      "loop": true
+      "ms_per_frame": 150,
+      "loop": false,
+      "note": "one step per grid move"
     },
     "attack": {
       "frames": [
@@ -55,20 +56,21 @@
         0
       ],
       "ms_per_frame": [
-        120,
-        220,
+        100,
+        200,
         80
       ],
-      "loop": false
+      "loop": false,
+      "note": "hit lands 0.15 s in"
     },
     "shield": {
       "frames": [
         4
       ],
-      "loop": false
+      "loop": false,
+      "note": "skill, ult and a successful parry"
     }
   },
-  "attack_total_ms_in_demo": 420,
   "feet_anchor": {
     "x": 20,
     "y": 29,
@@ -79,30 +81,37 @@
       "frame": "attack_thrust",
       "x": 36,
       "y": 18,
-      "note": "where the lance hits; the melee hit lands here"
+      "note": "where the lance hits the square in front"
     },
     "shield_center": {
       "frame": "shield",
       "x": 24,
       "y": 23,
-      "note": "centre of the held shield"
+      "note": "centre of the held shield; parry spark and holy shield glow start here"
+    },
+    "prompt": {
+      "frame": "idle",
+      "x": 20,
+      "y": 4,
+      "note": "centre of the arrow prompt and its circular timer, above his head"
     }
   },
   "effects": {
-    "holy_shield": "Drawn in code, not a sprite: a half-ellipse in front of the paladin, forward reach 110 px and height 2x the paladin at the demo's 3x scale; grows over 320 ms, holds until 1350 ms, fades out by 1900 ms. Gold/white outline with soft inner rings."
+    "holy_shield": "Drawn in code: a glowing half-ellipse in front of him while a shield is up. Ult (Aegis) shows a smaller glow on every hero.",
+    "parry": "Arrow prompt above his head with a circular timer; a spark at the shield centre on success."
   },
-  "notes": "Original demo: couched-lance knight in a red-plumed helm with a blue and gold shield. Lance is held upright when idle.",
+  "notes": "White armor with red accents (red plume, red tabard and shield field, red trim). Couched lance, upright when idle.",
   "palette": {
-    "B": "#2f5bb7",
-    "D": "#565e70",
-    "G": "#e0b13a",
+    "B": "#c8323a",
+    "D": "#9ea5b4",
+    "G": "#a32632",
     "H": "#6b4423",
     "K": "#1b1b24",
-    "L": "#c9d1de",
+    "L": "#ffffff",
     "M": "#eef3fa",
     "R": "#c23b3b",
-    "S": "#8a93a6",
+    "S": "#e3e6ed",
     "W": "#f2f2f2",
-    "b": "#1f3f85"
+    "b": "#8a1f2b"
   }
 }

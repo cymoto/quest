@@ -1,0 +1,1412 @@
+{
+  "events": [
+    {
+      "id": "shrine",
+      "title": "Wayside shrine",
+      "mood": "day",
+      "text": "A moss-covered shrine stands where three roads meet. Its offering bowl is full of old coins, and nobody is watching.",
+      "choices": [
+        {
+          "label": "Pray and leave an offering",
+          "tags": [
+            "holy",
+            "mercy"
+          ],
+          "chosen": [
+            "Warm light settles over the party. Old aches fade.",
+            {
+              "heal": 15,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} grumbles about the waste of good coin, but drops one in anyway."
+          ]
+        },
+        {
+          "label": "Take the coins",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "The coins buy powder and arrows in the next village, and a priest in that village looks at you strangely.",
+            {
+              "ready": "ult",
+              "to": "pirate"
+            },
+            {
+              "boss": 10
+            }
+          ],
+          "outvoted": [
+            "While everyone prays, {voter} slips a coin into a boot.",
+            {
+              "ready": "skill",
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Bless the shrine",
+          "tags": [
+            "holy"
+          ],
+          "requires": "cleric",
+          "chosen": [
+            "The Cleric's censer smoke curls around the stones. The shrine hums, and so does the party's armor.",
+            {
+              "heal": 10,
+              "to": "party"
+            },
+            {
+              "fight": "shield"
+            }
+          ],
+          "outvoted": [
+            "{voter} murmurs a short blessing on the way past.",
+            {
+              "heal": 5,
+              "to": "party"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ferry",
+      "title": "The ferryman",
+      "mood": "dusk",
+      "text": "A grey river blocks the road to {place}. An old ferryman wants a silver piece from each of you before he will cast off.",
+      "choices": [
+        {
+          "label": "Pay the toll",
+          "tags": [
+            "cautious",
+            "honor"
+          ],
+          "chosen": [
+            "He takes you across without a word and points out a dry path on the far bank.",
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voter} glares at the ferryman the whole crossing. He rows faster."
+          ]
+        },
+        {
+          "label": "Take the boat",
+          "tags": [
+            "bold",
+            "greed"
+          ],
+          "chosen": [
+            "You shove off without him. The current is rough and someone bangs a knee on the oarlock.",
+            {
+              "hurt": 10,
+              "to": "random"
+            }
+          ],
+          "outvoted": [
+            "{voter} tosses the ferryman a coin anyway, and he shouts a warning about bones in the reeds.",
+            {
+              "remove": "skeleton",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "label": "Sail it yourselves",
+          "tags": [
+            "bold"
+          ],
+          "requires": "pirate",
+          "chosen": [
+            "The pirate rigs a scrap of sail and you cross in half the time, dry and rested.",
+            {
+              "fight": "headstart"
+            },
+            {
+              "heal": 10,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} criticises the knots the whole way across."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stranger",
+      "title": "Wounded stranger",
+      "mood": "day",
+      "text": "A man in a torn cloak lies against a milestone, clutching his side. He says skeletons took his cart an hour ago.",
+      "choices": [
+        {
+          "label": "Help him to his feet",
+          "tags": [
+            "mercy",
+            "honor"
+          ],
+          "chosen": [
+            "He leans on whoever helped and limps along with you. At the next milestone he presses a whetstone into each helper's hand.",
+            {
+              "stat": "STR",
+              "add": 5,
+              "to": "voters"
+            },
+            {
+              "if": {
+                "share": 0.75
+              },
+              "then": [
+                "With so many of you helping, he trusts you with a secret: the skeletons camp by the old mill, and you can come at them from upwind.",
+                {
+                  "fight": "headstart"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voter} lingers to help him, but he is too scared of the others to say much."
+          ]
+        },
+        {
+          "label": "Keep moving",
+          "tags": [
+            "cautious",
+            "greed"
+          ],
+          "chosen": [
+            "You leave him at the milestone. He shouts something after you that nobody catches."
+          ],
+          "outvoted": [
+            "While the others tend to the stranger, {voters} fix a peddler's broken cart wheel down the road. She teaches a quick-draw trick in thanks.",
+            {
+              "stat": "AGI",
+              "add": 3,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Heal him with a prayer",
+          "tags": [
+            "holy",
+            "mercy"
+          ],
+          "requires": "cleric",
+          "chosen": [
+            "The prayer closes his wound and spills over onto the whole party.",
+            {
+              "heal": 15,
+              "to": "party"
+            },
+            {
+              "stat": "FAI",
+              "add": 2,
+              "to": "cleric"
+            }
+          ],
+          "outvoted": [
+            "{voter} says a quick prayer over him anyway.",
+            {
+              "heal": 10,
+              "to": "voters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": "Bridge of bones",
+      "mood": "dusk",
+      "text": "The only bridge over the chasm is built from ribs and thigh bones lashed together with old rope. It creaks in the wind.",
+      "choices": [
+        {
+          "label": "Charge across",
+          "tags": [
+            "brave",
+            "bold"
+          ],
+          "chosen": [
+            "Bones snap under your boots but you make it, bruised and well ahead of anything following.",
+            {
+              "hurt": 10,
+              "to": "party"
+            },
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voter} crosses last, testing every step, and gets across without a scratch."
+          ]
+        },
+        {
+          "label": "Go the long way around",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "The detour takes hours. By the time you are back on the road, the skeletons have caught up.",
+            {
+              "fight": "ambush"
+            }
+          ],
+          "outvoted": [
+            "{voter} complains about sore feet for the next mile."
+          ]
+        },
+        {
+          "label": "Scout a hidden path",
+          "tags": [
+            "sneaky",
+            "nature"
+          ],
+          "requires": "elf",
+          "chosen": [
+            "The elf finds a goat track down and back up. Quick, quiet, and nobody sees you go.",
+            {
+              "fight": "headstart"
+            },
+            {
+              "fight": "slow"
+            }
+          ],
+          "outvoted": [
+            "{voter} marks the goat track on the map, just in case.",
+            {
+              "fight": "slow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tavern",
+      "title": "The Last Lantern",
+      "mood": "night",
+      "text": "A tavern sits at the edge of {place}, its windows bright. Sailors are dicing in the corner and the stew smells good.",
+      "choices": [
+        {
+          "label": "Eat and rest",
+          "tags": [
+            "cautious",
+            "mercy"
+          ],
+          "chosen": [
+            "A hot meal and a straw bed. Everyone wakes up feeling better.",
+            {
+              "heal": 20,
+              "to": "party"
+            },
+            {
+              "if": {
+                "unanimous": true
+              },
+              "then": [
+                "For once everyone sits at the same table. Good spirits all round.",
+                {
+                  "stat": "FAI",
+                  "add": 2,
+                  "to": "party"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voter} stays up late at the dice table and is yawning in the morning.",
+            {
+              "hurt": 5,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Gamble with the sailors",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "You win a crate of black powder and lose a night's sleep.",
+            {
+              "ready": "ult",
+              "to": "pirate"
+            },
+            {
+              "hurt": 5,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} sneaks one round of dice and wins a pouch of arrowheads.",
+            {
+              "ready": "skill",
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Listen for rumours",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            "A drunk gravedigger tells you {villain} cannot stand bright light.",
+            {
+              "boss": -15
+            }
+          ],
+          "outvoted": [
+            "{voter} overhears something about {villain} from the next table.",
+            {
+              "boss": -5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crypt",
+      "title": "Sealed crypt",
+      "mood": "crypt",
+      "text": "Stairs lead down to a crypt door sealed with a holy sigil. Something on the other side is scratching.",
+      "choices": [
+        {
+          "label": "Kick it in",
+          "tags": [
+            "brave",
+            "bold"
+          ],
+          "chosen": [
+            "The door bursts open and a lot more is waiting inside than you expected. You fight your way out fired up.",
+            {
+              "spawn": "skeleton",
+              "count": 1
+            },
+            {
+              "spawn": "armored_skeleton",
+              "count": 1
+            },
+            {
+              "ready": "ult",
+              "to": "paladin"
+            },
+            {
+              "stat": "STR",
+              "add": 2,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} hangs back by the stairs and covers the retreat."
+          ]
+        },
+        {
+          "label": "Pick the lock quietly",
+          "tags": [
+            "sneaky"
+          ],
+          "chosen": [
+            "The lock clicks. You slip through and seal the inner door behind you, trapping half of them.",
+            {
+              "remove": "skeleton",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps watch on the stairs and spots the side passage.",
+            {
+              "fight": "headstart"
+            }
+          ]
+        },
+        {
+          "label": "Read the holy seal",
+          "tags": [
+            "holy",
+            "honor"
+          ],
+          "requires": "paladin",
+          "chosen": [
+            "The paladin speaks the words on the seal. The sigil flares and coats your shields in light.",
+            {
+              "fight": "shield"
+            }
+          ],
+          "outvoted": [
+            "{voter} copies the sigil onto a scrap of parchment."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orchard",
+      "title": "Glowing orchard",
+      "mood": "forest",
+      "text": "Every apple in this orchard glows a soft green. The trees are planted in perfect rows over what looks like old graves.",
+      "choices": [
+        {
+          "label": "Eat the apples",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "They taste wonderful and you feel strong, though one of you spends the next hour being sick.",
+            {
+              "heal": 20,
+              "to": "party"
+            },
+            {
+              "hurt": 15,
+              "to": "random"
+            },
+            {
+              "stat": "FAI",
+              "add": 2,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} eats one anyway. It is delicious.",
+            {
+              "heal": 10,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Burn the orchard",
+          "tags": [
+            "holy",
+            "brave"
+          ],
+          "chosen": [
+            "The trees scream as they burn. Far away, {villain} feels it.",
+            {
+              "boss": -15
+            },
+            {
+              "hurt": 5,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} drops a lit torch on the way out.",
+            {
+              "boss": -5
+            }
+          ]
+        },
+        {
+          "label": "Walk past",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You keep to the road and nothing happens. Mostly."
+          ],
+          "outvoted": [
+            "{voter} keeps looking back at the trees."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "merchant",
+      "title": "Stuck cart",
+      "mood": "day",
+      "text": "A merchant's cart is stuck to the axles in mud. The merchant waves you over, sweating.",
+      "choices": [
+        {
+          "label": "Help push it out",
+          "tags": [
+            "mercy",
+            "honor"
+          ],
+          "chosen": [
+            "It takes all of you. The merchant gives the paladin a tin of shield polish and the elf a new bowstring.",
+            {
+              "ready": "skill",
+              "to": "paladin"
+            },
+            {
+              "ready": "skill",
+              "to": "elf"
+            },
+            {
+              "stat": "STR",
+              "add": 3,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} supervises from a dry rock."
+          ]
+        },
+        {
+          "label": "Rob the cart",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "Easy pickings. Word travels fast though, and {villain} hears that easy prey is on the road.",
+            {
+              "ready": "ult",
+              "to": "pirate"
+            },
+            {
+              "boss": 10
+            },
+            {
+              "spawn": "skeleton",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voter} lifts a wheel of cheese while the others push.",
+            {
+              "heal": 10,
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Trade for supplies",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "Fair prices, bandages and fresh bread.",
+            {
+              "heal": 10,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} haggles over the bread for far too long."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fog",
+      "title": "Fog bank",
+      "mood": "night",
+      "text": "A cold fog rolls off the marsh and swallows the road. Somewhere inside it, bones are clicking.",
+      "choices": [
+        {
+          "label": "Wait for it to lift",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "You wait. So do they, and they come at you the moment it thins.",
+            {
+              "fight": "ambush"
+            },
+            {
+              "spawn": "bone_hound",
+              "count": 2
+            }
+          ],
+          "outvoted": [
+            "{voter} paces the whole time and spots a few shapes moving early."
+          ]
+        },
+        {
+          "label": "Push through",
+          "tags": [
+            "bold",
+            "brave"
+          ],
+          "chosen": [
+            "You march straight through and come out ahead of them.",
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voter} marches with a hand on the shoulder in front, just in case."
+          ]
+        },
+        {
+          "label": "Follow the stars",
+          "tags": [
+            "nature"
+          ],
+          "requires": "elf",
+          "chosen": [
+            "Above the fog the stars are clear. The elf leads you out by them and fires a flare arrow at the end.",
+            {
+              "fight": "headstart"
+            },
+            {
+              "ready": "ult",
+              "to": "elf"
+            }
+          ],
+          "outvoted": [
+            "{voter} counts stars to stay calm and finds the north one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "herald",
+      "title": "Skeleton herald",
+      "mood": "dusk",
+      "text": "A skeleton in a rotted tabard steps into the road and unrolls a scroll. {villain} challenges you to come and fight.",
+      "choices": [
+        {
+          "label": "Accept the challenge",
+          "tags": [
+            "honor",
+            "brave"
+          ],
+          "chosen": [
+            "The herald bows and marches off. {villain} will be expecting you, and is a little overconfident.",
+            {
+              "spawn": "skeleton_archer",
+              "count": 2
+            },
+            {
+              "boss": -15
+            }
+          ],
+          "outvoted": [
+            "{voter} spits on the scroll as it leaves."
+          ]
+        },
+        {
+          "label": "Smash the herald",
+          "tags": [
+            "bold"
+          ],
+          "chosen": [
+            "Its skull bounces down the road. There will be fewer of them, and the boss is furious.",
+            {
+              "remove": "skeleton",
+              "count": 1
+            },
+            {
+              "boss": 10
+            }
+          ],
+          "outvoted": [
+            "{voter} kicks the scroll into a puddle on the way past."
+          ]
+        },
+        {
+          "label": "Ask it questions",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            "It is too dim to lie. You learn that its kind grow sluggish in the morning cold.",
+            {
+              "fight": "slow"
+            }
+          ],
+          "outvoted": [
+            "{voter} gets one more question in before it leaves.",
+            {
+              "boss": -5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cove",
+      "title": "Smugglers' cove",
+      "mood": "night",
+      "text": "Lanterns bob in a hidden cove below the cliffs. Smugglers are unloading crates in the dark.",
+      "choices": [
+        {
+          "label": "Call in an old favour",
+          "tags": [
+            "bold"
+          ],
+          "requires": "pirate",
+          "chosen": [
+            "The smuggler captain owes the pirate a debt. She pays it in cannon shot and a fast boat.",
+            {
+              "ready": "ult",
+              "to": "pirate"
+            },
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voter} waves at the smuggler captain, who waves back."
+          ]
+        },
+        {
+          "label": "Sneak past",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            "Nobody sees you. Nobody sees anything, it is very dark."
+          ],
+          "outvoted": [
+            "{voter} lifts a lantern on the way past."
+          ]
+        },
+        {
+          "label": "Raid their stash",
+          "tags": [
+            "greed",
+            "brave"
+          ],
+          "chosen": [
+            "Bandages, rum, dried meat. The smugglers chase you halfway up the cliff.",
+            {
+              "heal": 15,
+              "to": "party"
+            },
+            {
+              "hurt": 10,
+              "to": "random"
+            }
+          ],
+          "outvoted": [
+            "{voter} grabs one crate on the way past. It holds bandages.",
+            {
+              "heal": 10,
+              "to": "voters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapel",
+      "title": "Ruined chapel",
+      "mood": "crypt",
+      "text": "Half the chapel roof has fallen in. The altar is still standing and a reliquary glints on top of it.",
+      "choices": [
+        {
+          "label": "Consecrate the altar",
+          "tags": [
+            "holy"
+          ],
+          "chosen": [
+            "The ruin feels like a church again for a moment. You leave warded.",
+            {
+              "fight": "shield"
+            },
+            {
+              "heal": 10,
+              "to": "party"
+            },
+            {
+              "stat": "FAI",
+              "add": 3,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} lights a candle on the way out."
+          ]
+        },
+        {
+          "label": "Take the reliquary",
+          "tags": [
+            "greed"
+          ],
+          "chosen": [
+            "Inside is a saint's finger bone that glows when you hold it up. Useful, if unsettling.",
+            {
+              "ready": "ult",
+              "to": "cleric"
+            },
+            {
+              "boss": -10
+            }
+          ],
+          "outvoted": [
+            "{voter} pockets a candle stub from the altar."
+          ]
+        },
+        {
+          "label": "Camp here tonight",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "Sacred walls keep the dead away. You sleep well.",
+            {
+              "heal": 20,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} sleeps badly on the stone floor."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wolves",
+      "title": "Hungry wolves",
+      "mood": "forest",
+      "text": "A pack of thin grey wolves blocks the forest path. They are not attacking yet, but they are very interested in your packs.",
+      "choices": [
+        {
+          "label": "Drive them off",
+          "tags": [
+            "brave"
+          ],
+          "chosen": [
+            "A short, ugly fight. The wolves run, and so does some of your blood.",
+            {
+              "hurt": 10,
+              "to": "party"
+            },
+            {
+              "stat": "DEF",
+              "add": 2,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} throws them a scrap of meat to end it sooner."
+          ]
+        },
+        {
+          "label": "Feed them your rations",
+          "tags": [
+            "mercy",
+            "nature"
+          ],
+          "chosen": [
+            "The wolves follow you at a distance afterward and harry the skeletons from behind.",
+            {
+              "fight": "slow"
+            }
+          ],
+          "outvoted": [
+            "{voter} drops a strip of jerky for the smallest one."
+          ]
+        },
+        {
+          "label": "Speak with the alpha",
+          "tags": [
+            "nature"
+          ],
+          "requires": "elf",
+          "chosen": [
+            "The elf and the alpha stare at each other for a long time. That night the pack hunts skeletons.",
+            {
+              "remove": "skeleton",
+              "count": 2
+            }
+          ],
+          "outvoted": [
+            "{voter} nods respectfully at the alpha."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coin",
+      "title": "Cursed coin",
+      "mood": "dusk",
+      "text": "A gold coin lies in the middle of the road, perfectly clean. The grass around it is dead in a neat circle.",
+      "choices": [
+        {
+          "label": "Pick it up",
+          "tags": [
+            "greed",
+            "bold"
+          ],
+          "chosen": [
+            "Power surges through the hand that takes it, and so does a cold sickness.",
+            {
+              "ready": "ult",
+              "to": "pirate"
+            },
+            {
+              "hurt": 15,
+              "to": "random"
+            }
+          ],
+          "outvoted": [
+            "{voter} touches it with a stick, just to see. The stick rots."
+          ]
+        },
+        {
+          "label": "Bury it",
+          "tags": [
+            "cautious",
+            "holy"
+          ],
+          "chosen": [
+            "You bury it deep. Somewhere, {villain} loses a little of its strength.",
+            {
+              "boss": -10
+            }
+          ],
+          "outvoted": [
+            "{voter} stamps on the grave for good measure."
+          ]
+        },
+        {
+          "label": "Purify it",
+          "tags": [
+            "holy"
+          ],
+          "requires": "cleric",
+          "chosen": [
+            "The Cleric swings the censer over it until the gold turns to ash. The air feels clean.",
+            {
+              "heal": 15,
+              "to": "party"
+            },
+            {
+              "ready": "skill",
+              "to": "cleric"
+            }
+          ],
+          "outvoted": [
+            "{voter} mutters a short rite over it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bell",
+      "title": "Bell tower",
+      "mood": "day",
+      "text": "An abandoned bell tower overlooks the valley toward {place}. The bell rope is still there.",
+      "choices": [
+        {
+          "label": "Ring the bell",
+          "tags": [
+            "bold",
+            "holy"
+          ],
+          "chosen": [
+            "The sound rolls over the valley. Every skeleton for miles turns your way, but {villain} flinches.",
+            {
+              "fight": "ambush"
+            },
+            {
+              "boss": -15
+            }
+          ],
+          "outvoted": [
+            "{voter} gives the rope one sneaky tug on the way down.",
+            {
+              "boss": -5
+            }
+          ]
+        },
+        {
+          "label": "Climb and scout",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            "From the top you can see the skeletons' route and pick a better one.",
+            {
+              "fight": "headstart"
+            }
+          ],
+          "outvoted": [
+            "{voter} climbs up anyway and spots a patrol."
+          ]
+        },
+        {
+          "label": "Barricade inside for the night",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "Thick walls and a barred door. You rest and wake ready.",
+            {
+              "heal": 10,
+              "to": "party"
+            },
+            {
+              "fight": "shield"
+            },
+            {
+              "stat": "DEF",
+              "add": 2,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} sleeps by the door with a weapon out."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gravedigger",
+      "title": "The gravedigger",
+      "mood": "night",
+      "text": "An old gravedigger is filling in fresh graves by lantern light. He says they keep climbing back out.",
+      "choices": [
+        {
+          "label": "Help him dig",
+          "tags": [
+            "mercy",
+            "honor"
+          ],
+          "chosen": [
+            "You fill every grave and he salts them shut. Fewer will be coming after you.",
+            {
+              "remove": "skeleton",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voter} leans on a shovel and offers advice."
+          ]
+        },
+        {
+          "label": "Follow him after dark",
+          "tags": [
+            "sneaky"
+          ],
+          "chosen": [
+            "He goes straight to a hidden shrine to {villain}. You wreck it.",
+            {
+              "boss": -10
+            }
+          ],
+          "outvoted": [
+            "{voter} trails him a little way and sees which way he goes.",
+            {
+              "boss": -5
+            }
+          ]
+        },
+        {
+          "label": "Drive him off",
+          "tags": [
+            "brave",
+            "holy"
+          ],
+          "chosen": [
+            "He runs off cursing. The graves stay open, and you rest by his fire.",
+            {
+              "heal": 10,
+              "to": "party"
+            },
+            {
+              "spawn": "bone_hound",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voter} slips him a coin as he goes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caravan",
+      "title": "Bone caravan",
+      "mood": "dusk",
+      "text": "A wagon rolls toward {place}, stacked with cages of rattling bones. A hooded driver hums to himself.",
+      "choices": [
+        {
+          "label": "Ambush the wagon",
+          "tags": [
+            "brave",
+            "bold"
+          ],
+          "chosen": [
+            "You smash the cages before they open. A few get out anyway, and one wears plate armor.",
+            {
+              "remove": "skeleton",
+              "count": 2
+            },
+            {
+              "spawn": "armored_skeleton",
+              "count": 1
+            },
+            {
+              "stat": "STR",
+              "add": 2,
+              "to": "voters"
+            }
+          ],
+          "outvoted": [
+            "{voter} takes a shot at the driver on the way past.",
+            {
+              "ready": "skill",
+              "to": "voters"
+            }
+          ]
+        },
+        {
+          "label": "Follow it at a distance",
+          "tags": [
+            "sneaky",
+            "cautious"
+          ],
+          "chosen": [
+            "The wagon leads you to a bone pit where archers are being stitched together. You wreck the pit before they finish.",
+            {
+              "remove": "skeleton_archer",
+              "count": 2
+            },
+            {
+              "boss": -5
+            }
+          ],
+          "outvoted": [
+            "{voter} memorises the wagon's route."
+          ]
+        },
+        {
+          "label": "Shoot the wheel off",
+          "tags": [
+            "nature",
+            "bold"
+          ],
+          "requires": "elf",
+          "chosen": [
+            "One arrow, one wheel. The wagon tips into the river and the cages sink.",
+            {
+              "remove": "skeleton",
+              "count": 2
+            },
+            {
+              "stat": "AGI",
+              "add": 2,
+              "to": "elf"
+            }
+          ],
+          "outvoted": [
+            "{voter} keeps an arrow on the string until the wagon is out of sight."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mine",
+      "title": "Collapsed mine",
+      "mood": "crypt",
+      "text": "The entrance to an old mine has caved in. A single beam holds up the rubble, and someone is knocking from the other side.",
+      "choices": [
+        {
+          "label": "Lift the beam together",
+          "tags": [
+            "mercy",
+            "brave"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "share": 0.75
+              },
+              "then": [
+                "Every shoulder under the beam. It rises, and a dusty miner crawls out. She hands each of you a charm of black iron.",
+                {
+                  "stat": "DEF",
+                  "add": 2,
+                  "to": "voters"
+                },
+                {
+                  "heal": 10,
+                  "to": "party"
+                }
+              ],
+              "else": [
+                "The beam barely moves with only {voters} pushing. The knocking stops.",
+                {
+                  "hurt": 5,
+                  "to": "voters"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voter} pushes on the beam alone for a while, then gives up."
+          ]
+        },
+        {
+          "label": "Dig around it",
+          "tags": [
+            "cautious"
+          ],
+          "chosen": [
+            "Hours of digging. You get her out, worn through but a little stronger for it.",
+            {
+              "hurt": 5,
+              "to": "party"
+            },
+            {
+              "stat": "STR",
+              "add": 1,
+              "to": "party"
+            }
+          ],
+          "outvoted": [
+            "{voter} starts a small tunnel of their own."
+          ]
+        },
+        {
+          "label": "Leave it",
+          "tags": [
+            "greed",
+            "cautious"
+          ],
+          "chosen": [
+            "You walk on. Behind you the knocking goes on, and then something else climbs out.",
+            {
+              "spawn": "skeleton",
+              "count": 1
+            }
+          ],
+          "outvoted": [
+            "{voter} leaves a waterskin by the rubble."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pitfighter",
+      "title": "The pit fighter",
+      "mood": "day",
+      "text": "A huge pit fighter blocks the bridge into {place} and bellows for your strongest to come and wrestle.",
+      "choices": [
+        {
+          "label": "Send your strongest",
+          "tags": [
+            "brave",
+            "honor"
+          ],
+          "chosen": [
+            {
+              "if": {
+                "stat": "STR",
+                "atLeast": 8
+              },
+              "then": [
+                "Your strongest throws him into the river. The crowd that gathered cheers you across.",
+                {
+                  "stat": "STR",
+                  "add": 2,
+                  "to": "strongest"
+                },
+                {
+                  "fight": "headstart"
+                }
+              ],
+              "else": [
+                "It is a close match, and your champion limps off the bridge.",
+                {
+                  "hurt": 20,
+                  "to": "strongest"
+                }
+              ]
+            }
+          ],
+          "outvoted": [
+            "{voter} shouts advice from the side."
+          ]
+        },
+        {
+          "label": "Pay him off",
+          "tags": [
+            "cautious",
+            "greed"
+          ],
+          "chosen": [
+            "He counts the coins twice and steps aside."
+          ],
+          "outvoted": [
+            "{voter} would rather have fought."
+          ]
+        },
+        {
+          "label": "Out-shoot him instead",
+          "tags": [
+            "bold"
+          ],
+          "requires": "pirate",
+          "chosen": [
+            "The pirate offers a shooting contest instead and puts a cannonball through his helmet's plume. He laughs and lets you pass.",
+            {
+              "stat": "AGI",
+              "add": 2,
+              "to": "pirate"
+            }
+          ],
+          "outvoted": [
+            "{voter} pats the cannon meaningfully."
+          ]
+        }
+      ]
+    }
+  ],
+  "places": [
+    "Greywater",
+    "Ashmoor",
+    "Thornvale",
+    "Hollowpeak",
+    "Duskhaven",
+    "Saltmere",
+    "Brackenford"
+  ],
+  "villains": [
+    "the Bone Abbot",
+    "Lady Marrow",
+    "the Grave Admiral",
+    "King Ossian the Hollow",
+    "the Rattling Bishop",
+    "Mother Ossuary"
+  ],
+  "quests": [
+    "the stolen bell of {place}",
+    "the buried crown of {place}",
+    "the last lantern of {place}",
+    "the drowned saint of {place}"
+  ],
+  "enemies": {
+    "skeleton": {
+      "name": "Skeleton",
+      "sheet": "skeleton",
+      "note": "walks toward the heroes, hits the square in front"
+    },
+    "skeleton_archer": {
+      "name": "Skeleton archer",
+      "sheet": "archer",
+      "note": "stays on the back column and shoots along its row"
+    },
+    "spearman": {
+      "name": "Shield spearman",
+      "sheet": "spearman",
+      "note": "big shield breaks first, spear reaches 2 squares"
+    },
+    "armored_skeleton": {
+      "name": "Armored skeleton",
+      "sheet": null,
+      "note": "planned: slow, takes reduced damage; no art or combat rules yet"
+    },
+    "bone_hound": {
+      "name": "Bone hound",
+      "sheet": null,
+      "note": "planned: fast, 2 squares a second; no art or combat rules yet"
+    }
+  }
+}
