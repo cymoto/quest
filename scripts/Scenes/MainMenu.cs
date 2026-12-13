@@ -3,6 +3,7 @@ using Godot;
 using Quest.Core;
 using Quest.Autoload;
 using Quest.Combat;
+using Quest.Net.Steam;
 using Quest.UI;
 using Quest.UI.Combat;
 using Quest.UI.Combat.Hud;
@@ -19,6 +20,7 @@ namespace Quest.Scenes;
 ///   -- --host          host a game and open the lobby
 ///   -- --join [ip]     join a game (127.0.0.1 when no address is given)
 ///   -- --fight KEY     straight into a quick fight from tuning.json "fights" (test, mixedTest, fight2...)
+/// Steam adds "+connect_lobby ID" itself when a friend's invite starts the game; the menu then joins that lobby.
 /// In the editor, Debug > Customize Run Instances can start several windows with different arguments.
 /// </summary>
 public partial class MainMenu : Control
@@ -63,6 +65,7 @@ public partial class MainMenu : Control
     private void AddButtons()
     {
         AddButton("Play solo", PlaySolo);
+        AddSteamButton();
         AddButton("Host game", HostGame);
         AddJoinRow();
         AddButton("Quick fight", () => StartQuickFight("test"));
@@ -81,7 +84,25 @@ public partial class MainMenu : Control
         _buttons.AddChild(button);
     }
 
-    /// <summary>"Join game" with the host's address beside it.</summary>
+    /// <summary>
+    /// "Host on Steam": makes a Steam lobby your friends can join from your invite. Friends never need a join
+    /// button: accepting the invite in Steam brings them in. Greyed out when Steam isn't open.
+    /// </summary>
+    private void AddSteamButton()
+    {
+        var button = Ui.Button(Session.CanUseSteam ? "Host on Steam" : "Host on Steam (Steam isn't running)");
+        button.Disabled = !Session.CanUseSteam;
+        button.Pressed += HostOnSteam;
+        _buttons.AddChild(button);
+    }
+
+    private void HostOnSteam()
+    {
+        _message.Text = "Making a Steam lobby...";
+        Session.HostOnSteam();
+    }
+
+    /// <summary>"Join game" with the host's address beside it (LAN, or the same computer).</summary>
     private void AddJoinRow()
     {
         // An HBoxContainer lays its children out left to right.
@@ -117,7 +138,8 @@ public partial class MainMenu : Control
     private void AddMessage()
     {
         _message = Ui.Label(Session.MenuMessage, Ui.Normal, Ui.Bad);
-        _message.Position = new Vector2(30, 240);
+        // Right of the button column, near the bottom: the column is tall enough to cover anything below it.
+        _message.Position = new Vector2(206, 240);
         AddChild(_message);
         Session.MenuMessage = "";
     }
@@ -158,6 +180,8 @@ public partial class MainMenu : Control
     {
         if (_commandLineUsed) return;
         _commandLineUsed = true;
+        ulong steamLobby = SteamLobbyFlow.LobbyFromCommandLine(OS.GetCmdlineArgs());
+        if (steamLobby != 0) { JoinSteamLobby(steamLobby); return; }
         // OS.GetCmdlineUserArgs returns the arguments after "--" on the command line.
         var args = OS.GetCmdlineUserArgs();
         int join = Array.IndexOf(args, "--join");
@@ -165,6 +189,12 @@ public partial class MainMenu : Control
         if (fight >= 0 && fight + 1 < args.Length) Callable.From(() => StartQuickFight(args[fight + 1])).CallDeferred();
         else if (Array.IndexOf(args, "--host") >= 0) CallDeferred(MethodName.HostGame);
         else if (join >= 0) JoinGame(join + 1 < args.Length && !args[join + 1].StartsWith("--") ? args[join + 1] : DefaultAddress);
+    }
+
+    private void JoinSteamLobby(ulong lobbyId)
+    {
+        _message.Text = "Joining your friend's game on Steam...";
+        Session.JoinOnSteam(lobbyId);
     }
 
     /// <summary>--scenery forest/night picks a quick fight's background (default: the day field).</summary>

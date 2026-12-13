@@ -1,13 +1,14 @@
 using Godot;
 using Quest.Core;
 using Quest.Net;
+using Quest.Net.Steam;
 
 namespace Quest.Autoload;
 
 /// <summary>
 /// Autoload: this machine's connection (PLAN.md section 12). It owns the NetHub that every networked feature
-/// talks to (the lobby, the run, fights) and plugs a transport into it: ENet for LAN / direct-IP play today,
-/// Steam later. The rules of who sends what live in plain C# (scripts/Net) and are unit tested; this node only
+/// talks to (the lobby, the run, fights) and plugs a transport into it: ENet for LAN / direct-IP play, or
+/// Steam's peer-to-peer connections, found through a Steam lobby (SteamLobby). The rules of who sends what live in plain C# (scripts/Net) and are unit tested; this node only
 /// opens connections and pumps them once a frame.
 ///
 /// Godot ideas used here:
@@ -26,9 +27,22 @@ public partial class NetSession : Node
     /// <summary>Where messages are sent and handled. Offline it delivers everything on this machine.</summary>
     public NetHub Hub { get; } = new();
 
-    public override void _EnterTree() => Instance = this;
+    /// <summary>Finding and hosting games through Steam lobbies; null when Steam isn't running.</summary>
+    public SteamLobbyFlow SteamLobby { get; private set; }
 
-    public override void _Process(double delta) => Hub.Poll();
+    // SteamService is earlier in the autoload list, so Steam has started (or failed to) by now.
+    public override void _EnterTree()
+    {
+        Instance = this;
+        var steam = SteamService.Instance;
+        if (steam is { IsRunning: true }) SteamLobby = new SteamLobbyFlow(steam.Lobbies, steam.Sockets);
+    }
+
+    public override void _Process(double delta)
+    {
+        SteamLobby?.Poll();
+        Hub.Poll();
+    }
 
     /// <summary>
     /// A transport for hosting. ENet gets one more slot than the lobby has, so a fifth player can connect
@@ -40,5 +54,9 @@ public partial class NetSession : Node
     public INetTransport OpenJoin(string address) => ENetTransport.Join(address, Port);
 
     // Closing the game: tell the others now instead of letting them time out.
-    public override void _ExitTree() => Hub.Leave();
+    public override void _ExitTree()
+    {
+        Hub.Leave();
+        SteamLobby?.Leave();
+    }
 }

@@ -47,7 +47,12 @@ public partial class GameSession : Node
         Sync.Accepted += () => ChangeScene(Screens.Lobby);
         Sync.ScreenOpened += OnScreenOpened;
         Sync.Ended += ShowMenu;
+        Sync.Ended += _ => Net.SteamLobby?.Leave();
+        ListenToSteam(Net.SteamLobby);
     }
+
+    // _Process runs every frame: keeps the Steam lobby closed to new friends while a run is under way.
+    public override void _Process(double delta) => Net.SteamLobby?.KeepJoinable(Sync.RunInProgress());
 
     // ---- starting a group ----
 
@@ -59,7 +64,7 @@ public partial class GameSession : Node
     {
         var transport = Net.OpenHost();
         if (transport == null) return false;
-        Sync.HostGame(transport);
+        Sync.HostGame(transport, MyName);
         return true;
     }
 
@@ -68,8 +73,45 @@ public partial class GameSession : Node
     {
         var transport = Net.OpenJoin(address);
         if (transport == null) return false;
-        Sync.JoinGame(transport);
+        Sync.JoinGame(transport, MyName);
         return true;
+    }
+
+    // ---- playing over Steam ----
+
+    /// <summary>The Steam name to show in the lobby; blank without Steam, which means "Host" or "Player N".</summary>
+    private static string MyName => SteamService.Instance?.MyName ?? "";
+
+    /// <summary>False when Steam isn't running (the Steam buttons are then greyed out).</summary>
+    public bool CanUseSteam => Net.SteamLobby != null;
+
+    /// <summary>The Steam lobby we're in (0 when none): the lobby screen invites friends to it.</summary>
+    public ulong SteamLobbyId => Net.SteamLobby?.LobbyId ?? 0;
+
+    /// <summary>Makes a friends-only Steam lobby; the lobby screen opens once Steam has made it.</summary>
+    public void HostOnSteam() => Net.SteamLobby?.Host(LobbyState.MaxPlayers);
+
+    /// <summary>Joins a friend's Steam lobby (from an invite); the lobby screen opens once their game lets us in.</summary>
+    public void JoinOnSteam(ulong lobbyId)
+    {
+        if (!CanUseSteam || lobbyId == 0) return;
+        if (IsOnline) Sync.End("");
+        Log.Info($"Steam: joining lobby {lobbyId}...");
+        Net.SteamLobby.Join(lobbyId);
+    }
+
+    private void ListenToSteam(Quest.Net.Steam.SteamLobbyFlow steam)
+    {
+        if (steam == null) return;
+        steam.HostReady += transport =>
+        {
+            Sync.HostGame(transport, MyName);
+            ChangeScene(Screens.Lobby);
+        };
+        steam.JoinReady += transport => Sync.JoinGame(transport, MyName);
+        steam.Failed += ShowMenu;
+        // Accepting a friend's invite in Steam (or "Join game" in the friends list) while the game is open.
+        steam.JoinRequested += JoinOnSteam;
     }
 
     // ---- requests from this player (the host decides) ----

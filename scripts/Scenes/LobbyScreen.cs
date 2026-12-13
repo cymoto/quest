@@ -3,6 +3,7 @@ using Godot;
 using Quest.Autoload;
 using Quest.Core;
 using Quest.UI;
+using Quest.UI.Menu;
 
 namespace Quest.Scenes;
 
@@ -39,6 +40,7 @@ public partial class LobbyScreen : Control
         column.AddChild(Buttons());
         _hint = Ui.Label("", Ui.Small, Ui.Dim);
         column.AddChild(_hint);
+        AddSteamInvites();
         // Redraw whenever the lobby changes. Unsubscribed in _ExitTree, since the autoload outlives this screen.
         Session.LobbyChanged += Refresh;
         Refresh();
@@ -46,6 +48,13 @@ public partial class LobbyScreen : Control
     }
 
     public override void _ExitTree() => Session.LobbyChanged -= Refresh;
+
+    /// <summary>In a Steam game, the friends box sits on the right so anyone in the lobby can invite more.</summary>
+    private void AddSteamInvites()
+    {
+        if (Session.SteamLobbyId == 0) return;
+        AddChild(new SteamInvitePanel(Session.SteamLobbyId) { Position = new Vector2(300, 16) });
+    }
 
     private Control HostOptions()
     {
@@ -114,6 +123,7 @@ public partial class LobbyScreen : Control
     {
         if (!Session.IsOnline) return "";
         if (!host) return "Waiting for the host to choose classes...";
+        if (Session.SteamLobbyId != 0) return $"{Lobby.Players.Count}/{LobbyState.MaxPlayers} players. Invite friends on the right.";
         var addresses = IP.GetLocalAddresses().Where(a => a.Contains('.') && !a.StartsWith("127.")).Take(2);
         return $"{Lobby.Players.Count}/{LobbyState.MaxPlayers} players. Others join with: {string.Join(" or ", addresses.Append("127.0.0.1"))}";
     }
