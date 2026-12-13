@@ -10,8 +10,9 @@ namespace Quest.UI.Story;
 /// The road is two pictures (tools/art/story_scenes/make_road_strips.py): a back layer of sky and far hills and a
 /// front layer of near hills and road. Scrolling the back one slower than the front one is "parallax": far
 /// things seem to pass slowly and near things quickly, which reads as depth.
-/// The heroes are AnimatedSprite2D child nodes; the road, crown and bubbles are drawn in _Draw.
-/// ClipContents (set by the Story screen) hides anything drawn outside the strip's rectangle.
+/// Everything is a child node: the two road layers are tiled TextureRects, the heroes AnimatedSprite2Ds, and the
+/// crown and vote bubble small sprites on each hero (children move with their parent, so they bob along).
+/// ClipContents (set by the Story screen) hides anything outside the strip's rectangle.
 /// </summary>
 public partial class SceneStrip : Control
 {
@@ -21,23 +22,35 @@ public partial class SceneStrip : Control
     // Scroll speeds in pixels per second: the far hills crawl, the road moves at walking pace.
     private const float BackSpeed = 6;
     private const float FrontSpeed = 25;
+    private static readonly Vector2 CrownAt = new(0, -32);
+    private static readonly Vector2 BubbleAt = new(10, -38);
 
-    private Texture2D _back;
-    private Texture2D _front;
-    private readonly List<(int PlayerId, AnimatedSprite2D Sprite)> _heroes = new();
-    private Dictionary<int, string> _bubbles = new();
-    private int _hostId;
+    private readonly TextureRect _back = RoadLayer();
+    private readonly TextureRect _front = RoadLayer();
+    private readonly List<(int PlayerId, AnimatedSprite2D Sprite, Sprite2D Bubble)> _heroes = new();
+
+    public override void _Ready()
+    {
+        AddChild(_back);
+        AddChild(_front);
+    }
+
+    /// <summary>A TextureRect with StretchMode Tile repeats its picture across its whole width.</summary>
+    private static TextureRect RoadLayer() => new()
+    {
+        StretchMode = TextureRect.StretchModeEnum.Tile,
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        MouseFilter = MouseFilterEnum.Ignore,
+    };
 
     public void ShowParty(IEnumerable<PartyMember> party, int hostId, Scenery scenery)
     {
-        _back = LoadRoad(scenery, "back") ?? LoadRoad(Scenery.Default, "back");
-        _front = LoadRoad(scenery, "front") ?? LoadRoad(Scenery.Default, "front");
-        _hostId = hostId;
-        foreach (var (_, sprite) in _heroes) sprite.QueueFree();
+        _back.Texture = LoadRoad(scenery, "back") ?? LoadRoad(Scenery.Default, "back");
+        _front.Texture = LoadRoad(scenery, "front") ?? LoadRoad(Scenery.Default, "front");
+        foreach (var hero in _heroes) hero.Sprite.QueueFree();
         _heroes.Clear();
         int i = 0;
-        foreach (var member in party) AddHero(member, i++);
-        QueueRedraw();
+        foreach (var member in party) AddHero(member, i++, member.PlayerId == hostId);
     }
 
     // ResourceLoader.Exists checks for the file without logging an error, so a missing picture just falls back.
@@ -47,68 +60,68 @@ public partial class SceneStrip : Control
         return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
     }
 
-    private void AddHero(PartyMember member, int index)
+    private void AddHero(PartyMember member, int index, bool isHost)
     {
         var sprite = SpriteLibrary.MakeSprite(member.ClassKey, "idle");
         sprite.Position = new Vector2(40 + index * HeroSpacing, GroundY);
+        if (isHost) sprite.AddChild(Crown());
+        var bubble = Bubble();
+        sprite.AddChild(bubble);
         AddChild(sprite);
-        _heroes.Add((member.PlayerId, sprite));
+        _heroes.Add((member.PlayerId, sprite, bubble));
+    }
+
+    private static Sprite2D Crown()
+    {
+        var crown = UiArt.Sprite("crown");
+        crown.Position = CrownAt;
+        return crown;
+    }
+
+    /// <summary>A white bubble with the player's vote letter in it, hidden until they vote.</summary>
+    private static Sprite2D Bubble()
+    {
+        var bubble = UiArt.Sprite("bubble");
+        bubble.Position = BubbleAt;
+        bubble.Visible = false;
+        var letter = Ui.Line(-5, 3, 10, Colors.Black, HorizontalAlignment.Center);
+        letter.Name = "Letter";
+        bubble.AddChild(letter);
+        return bubble;
     }
 
     /// <summary>Vote letters by player id; shown as bubbles above their heroes.</summary>
     public void ShowVotes(Dictionary<int, string> bubbles)
     {
-        _bubbles = bubbles;
-        QueueRedraw();
+        foreach (var (playerId, _, bubble) in _heroes)
+        {
+            bubble.Visible = bubbles.TryGetValue(playerId, out var letter);
+            bubble.GetNode<Label>("Letter").Text = letter ?? "";
+        }
     }
 
-    // Every frame: bob the heroes up and down a little and redraw the scrolling road, so the party seems to
-    // walk while standing in place. Using the clock (not a counter) keeps it the same speed at any frame rate.
+    // Every frame: bob the heroes up and down a little and scroll the road, so the party seems to walk while
+    // standing in place. Using the clock (not a counter) keeps it the same speed at any frame rate.
     public override void _Process(double delta)
     {
-        float bob = Mathf.Sin((float)Time.GetTicksMsec() / 140f);
-        for (int i = 0; i < _heroes.Count; i++)
-            _heroes[i].Sprite.Position = new Vector2(40 + i * HeroSpacing, GroundY - Mathf.Abs(bob) * (i % 2 == 0 ? 1 : 0.6f));
-        QueueRedraw();
-    }
-
-    public override void _Draw()
-    {
         float seconds = Time.GetTicksMsec() / 1000f;
-        DrawScrolling(_back, seconds * BackSpeed);
-        DrawScrolling(_front, seconds * FrontSpeed);
-        foreach (var (playerId, sprite) in _heroes) DrawHeroExtras(playerId, sprite.Position);
+        Scroll(_back, seconds * BackSpeed);
+        Scroll(_front, seconds * FrontSpeed);
+        float bob = Mathf.Abs(Mathf.Sin(seconds * 1000f / 140f));
+        for (int i = 0; i < _heroes.Count; i++)
+            _heroes[i].Sprite.Position = new Vector2(40 + i * HeroSpacing, GroundY - bob * (i % 2 == 0 ? 1 : 0.6f));
     }
 
     /// <summary>
-    /// Draws a repeating picture across the strip, moved left by `distance` so it seems to scroll. The picture's
-    /// left and right edges match, so copies placed side by side show no seam. Rounding the offset to whole
+    /// Moves a road layer left by `distance`, wrapping every picture-width. The layer is one picture wider than
+    /// the strip, and the picture's left and right edges match, so the wrap shows no seam. Rounding to whole
     /// pixels keeps the pixel art sharp.
     /// </summary>
-    private void DrawScrolling(Texture2D texture, float distance)
+    private void Scroll(TextureRect layer, float distance)
     {
-        if (texture == null) return;
-        float width = texture.GetWidth();
-        float start = -Mathf.Floor(distance % width);
-        for (float x = start; x < Size.X; x += width) DrawTexture(texture, new Vector2(x, 0));
-    }
-
-    private void DrawHeroExtras(int playerId, Vector2 feet)
-    {
-        if (playerId == _hostId) DrawCrown(feet + new Vector2(0, -32));
-        if (_bubbles.TryGetValue(playerId, out var letter)) DrawBubble(feet + new Vector2(10, -38), letter);
-    }
-
-    // DrawColoredPolygon fills the shape made by joining these points in order: a little five-point crown.
-    private void DrawCrown(Vector2 at) => DrawColoredPolygon(new[]
-    {
-        at + new Vector2(-4, 2), at + new Vector2(-4, -2), at + new Vector2(-2, 0), at + new Vector2(0, -3),
-        at + new Vector2(2, 0), at + new Vector2(4, -2), at + new Vector2(4, 2),
-    }, Ui.Gold);
-
-    private void DrawBubble(Vector2 at, string letter)
-    {
-        DrawCircle(at, 5, Colors.White);
-        Ui.DrawTextCentred(this, at + new Vector2(0, 3), letter, Ui.Small, Colors.Black);
+        if (layer.Texture == null) return;
+        var picture = layer.Texture.GetSize();
+        layer.Size = new Vector2(Size.X + picture.X, picture.Y);
+        layer.Position = new Vector2(-Mathf.Floor(distance % picture.X), 0);
     }
 }

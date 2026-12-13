@@ -5,23 +5,60 @@ using Quest.Combat;
 namespace Quest.UI.Combat.Hud;
 
 /// <summary>Bottom right: which fight this is, the clock, the wave and the next one, enemies left and the boss's HP.</summary>
-/// Like the other HUD pieces it is a static helper: CombatHud's _Draw passes itself in as the CanvasItem to draw
-/// on (see AbilityBar for how that works). Everything it shows comes from the latest CombatSnapshot, the
-/// read-only copy of the fight that screens draw from, so online clients see the same as the host.
-public static class FightInfo
+/// Built once from a box, labels and a bar; Show only changes their values (see PartyFrame). Everything comes from
+/// the latest CombatSnapshot, the read-only copy of the fight that screens draw from, so online clients see the
+/// same as the host.
+public partial class FightInfo : Control
 {
-    public static void Draw(CanvasItem ci, CombatSnapshot snapshot, string fightTitle)
+    private const float BossTextWidth = 40;
+
+    private Label _title;
+    private Label _clock;
+    private Label _wave;
+    private Label _enemies;
+    private Meter _bossBar;
+    private Label _bossHp;
+
+    public static FightInfo Make(string fightTitle)
     {
         var rect = BottomBar.FightPanel;
-        Ui.DrawPanel(ci, rect);
-        var at = rect.Position + new Vector2(4, 0);
-        float right = rect.Size.X - 8;
-        Ui.DrawText(ci, at + new Vector2(0, 8), fightTitle, Ui.Small, Ui.Accent);
-        DrawRight(ci, at + new Vector2(right, 8), $"{snapshot.Time:0}s", Ui.Dim);
-        Ui.DrawText(ci, at + new Vector2(0, 17), WaveText(snapshot), Ui.Small, Ui.Text);
+        var info = new FightInfo { Position = rect.Position, Size = rect.Size, MouseFilter = MouseFilterEnum.Ignore };
+        info.Build();
+        info._title.Text = fightTitle;
+        return info;
+    }
+
+    private void Build()
+    {
+        float inner = Size.X - 8;
+        AddChild(UiArt.Box("box_panel", new Rect2(Vector2.Zero, Size)));
+        _title = Add(Ui.Line(4, 8, inner, Ui.Accent));
+        _clock = Add(Ui.Line(4, 8, inner, Ui.Dim, HorizontalAlignment.Right));
+        _wave = Add(Ui.Line(4, 17, inner, Ui.Text));
+        _enemies = Add(Ui.Line(4, 17, inner, Ui.Text, HorizontalAlignment.Right));
+        _bossBar = Add(Meter.Make(new Vector2(4, 23), new Vector2(inner - BossTextWidth, 3), Ui.Bad));
+        _bossHp = Add(Ui.Line(4, 27, inner, Ui.Gold, HorizontalAlignment.Right));
+    }
+
+    private T Add<T>(T node) where T : Node
+    {
+        AddChild(node);
+        return node;
+    }
+
+    public string Title
+    {
+        set => _title.Text = value;
+    }
+
+    public void Show(CombatSnapshot snapshot)
+    {
+        _clock.Text = $"{snapshot.Time:0}s";
+        _wave.Text = WaveText(snapshot);
         int left = snapshot.Enemies.Count(e => e.Hp > 0);
-        DrawRight(ci, at + new Vector2(right, 17), $"Enemies {left}", left > 0 ? Ui.Text : Ui.Dim);
-        DrawBoss(ci, snapshot, at + new Vector2(0, 21), right);
+        _enemies.Text = $"Enemies {left}";
+        Ui.SetColour(_enemies, left > 0 ? Ui.Text : Ui.Dim);
+        ShowBoss(snapshot);
     }
 
     private static string WaveText(CombatSnapshot snapshot)
@@ -32,26 +69,23 @@ public static class FightInfo
     }
 
     /// <summary>The boss's HP as a wide bar on the last line, while he's on the field.</summary>
-    private static void DrawBoss(CanvasItem ci, CombatSnapshot snapshot, Vector2 topLeft, float width)
+    private void ShowBoss(CombatSnapshot snapshot)
     {
         var boss = snapshot.Enemies.FirstOrDefault(e => e.IsBoss && e.Hp > 0);
+        _bossBar.Visible = _bossHp.Visible = boss != null;
         if (boss == null) return;
-        Bars.Draw(ci, topLeft + new Vector2(0, 2), width - 40, 3, boss.Hp / boss.MaxHp, Ui.Bad);
-        DrawRight(ci, topLeft + new Vector2(width, 6), HudText.Hp(boss.Hp, boss.MaxHp), Ui.Gold);
+        _bossBar.Share = boss.Hp / boss.MaxHp;
+        _bossHp.Text = HudText.Hp(boss.Hp, boss.MaxHp);
     }
 
-    // Right-aligned text: measure the string in the pixel font, then start that many pixels left of the edge.
-    private static void DrawRight(CanvasItem ci, Vector2 rightBaseline, string text, Color colour) =>
-        Ui.DrawText(ci, rightBaseline - new Vector2(Ui.TextWidth(text, Ui.Small), 0), text, Ui.Small, colour);
-
-    /// <summary>One line of controls under the panels, with the keys read from the (remappable) input map.</summary>
-    // Ui.KeyName looks up which key is bound to an input action (Godot's InputMap), so the hint stays right if
-    // the controls are ever remapped.
-    public static void DrawControlsHint(CanvasItem ci)
+    /// <summary>
+    /// The line of controls under the panels, with the keys read from the input map. Ui.KeyName looks up which
+    /// key is bound to an input action (Godot's InputMap), so the hint stays right if the controls are remapped.
+    /// </summary>
+    public static string ControlsHint()
     {
         string move = Ui.KeyName("move_up") + Ui.KeyName("move_left") + Ui.KeyName("move_down") + Ui.KeyName("move_right");
-        string text = $"{move} move   {Ui.KeyName("basic")} basic   {Ui.KeyName("skill")} skill   {Ui.KeyName("ult")} ult" +
-                      $"   parry: type the arrows   {Ui.KeyName("debug_switch_hero")} switch hero";
-        Ui.DrawTextCentred(ci, new Vector2(240, BottomBar.HintBaseline), text, Ui.Small, Ui.Dim);
+        return $"{move} move   {Ui.KeyName("basic")} basic   {Ui.KeyName("skill")} skill   {Ui.KeyName("ult")} ult" +
+               $"   parry: type the arrows   {Ui.KeyName("debug_switch_hero")} switch hero";
     }
 }

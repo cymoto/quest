@@ -14,10 +14,15 @@ public partial class ChargeGlow : Node2D
     private const float StartRadius = 10;
     private const float FullRadius = 28;
     private const double RingSeconds = 0.4;
-    // The glow texture is 64 px wide, so radius r needs a scale of r / 32.
-    private const float TextureRadius = 32;
+    private const float RingGrowth = 8;
+    // The glow picture is 64 px wide, so radius r needs a scale of r / 32; the pulse ring's radius is 36 px.
+    private const float GlowTextureRadius = 32;
+    private const float RingTextureRadius = 36;
 
     private Sprite2D _glow;
+    private Sprite2D _orb;
+    private Sprite2D _ring;
+    private Tween _pulse;
     private CpuParticles2D _motes;
     private Vector2 _hands;
     private float _share;
@@ -37,26 +42,16 @@ public partial class ChargeGlow : Node2D
         // ZIndex -1 with the default "relative" z puts the glow one step behind its parent's other children,
         // so it shines from behind her sprite.
         ZIndex = -1;
-        _glow = new Sprite2D { Texture = SoftCircle(), Material = Additive() };
-        AddChild(_glow);
+        _glow = UiArt.Sprite("soft_glow");
+        _glow.Material = Additive();
+        _orb = UiArt.Sprite("dot");
+        _orb.Position = _hands;
+        _ring = UiArt.Sprite("pulse_ring");
+        _ring.Modulate = Gold;
         _motes = MakeMotes();
-        AddChild(_motes);
+        foreach (var child in new Node2D[] { _glow, _motes, _orb, _ring }) AddChild(child);
         ApplyShare();
     }
-
-    /// <summary>
-    /// A GradientTexture2D is a texture Godot paints from a gradient instead of loading an image. Radial fill
-    /// from the middle to the edge gives a soft disc: bright gold in the centre fading to nothing at the rim.
-    /// </summary>
-    private static GradientTexture2D SoftCircle() => new()
-    {
-        Width = 64,
-        Height = 64,
-        Fill = GradientTexture2D.FillEnum.Radial,
-        FillFrom = new Vector2(0.5f, 0.5f),
-        FillTo = new Vector2(1f, 0.5f),
-        Gradient = ColourRamp.Of(new Color(Gold, 0.9f), new Color(Gold, 0.35f), new Color(Gold, 0)),
-    };
 
     /// <summary>
     /// A CanvasItemMaterial changes how a node's pixels mix with what is already on screen. "Add" blending adds
@@ -82,25 +77,32 @@ public partial class ChargeGlow : Node2D
     {
         if (_glow == null) return;
         float radius = Mathf.Lerp(StartRadius, FullRadius, _share);
-        _glow.Scale = Vector2.One * radius / TextureRadius;
+        _glow.Scale = Vector2.One * radius / GlowTextureRadius;
         _glow.Modulate = new Color(1, 1, 1, 0.35f + 0.45f * _share);
         _motes.EmissionSphereRadius = radius;
+        // The orb in her hands: the 7 px dot grows from about 2 px to 6 px across as she charges.
+        _orb.Scale = Vector2.One * (1 + 2 * _share) / 3;
+        _orb.Modulate = new Color(1, 1, 1, 0.6f + 0.4f * _share);
+        ShowPulse(_share >= 1);
     }
 
-    // The orb and the pulse ring change every frame, so redraw every frame while the glow exists.
-    public override void _Process(double delta) => QueueRedraw();
-
-    public override void _Draw()
+    /// <summary>
+    /// Once full, a ring grows out from the glow's edge and fades, starting again every 0.4 s. A tween with
+    /// SetLoops() repeats forever; SetParallel runs its two steps (grow and fade) at the same time.
+    /// </summary>
+    private void ShowPulse(bool full)
     {
-        DrawCircle(_hands, 1 + 2 * _share, new Color(1, 1, 1, 0.6f + 0.4f * _share));
-        if (_share >= 1) DrawPulseRing();
-    }
-
-    /// <summary>Once full, a ring grows out from the glow's edge and fades, starting again every 0.4 s.</summary>
-    private void DrawPulseRing()
-    {
-        double seconds = Time.GetTicksMsec() / 1000.0;
-        float t = (float)(seconds % RingSeconds / RingSeconds);
-        DrawArc(Vector2.Zero, FullRadius + 8 * t, 0, Mathf.Tau, 32, new Color(Gold, 1 - t), 1);
+        _ring.Visible = full;
+        if (!full)
+        {
+            _pulse?.Kill();
+            _pulse = null;
+            return;
+        }
+        if (_pulse != null) return;
+        _pulse = CreateTween().SetLoops().SetParallel();
+        _pulse.TweenProperty(_ring, "scale", Vector2.One * (FullRadius + RingGrowth) / RingTextureRadius, RingSeconds)
+            .From(Vector2.One * FullRadius / RingTextureRadius);
+        _pulse.TweenProperty(_ring, "modulate:a", 0.0, RingSeconds).From(1.0);
     }
 }

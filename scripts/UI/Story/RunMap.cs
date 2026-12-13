@@ -10,34 +10,37 @@ namespace Quest.UI.Story;
 /// story stop already reached (its time of day), crossed swords for fights, a skull for the boss, and the
 /// party's leader (your hero's face) on the current stop. When the party moves on, the face walks along the
 /// road from the stop it left. (The "nodes" are steps of the campaign, not Godot nodes.)
-/// A Control that draws itself in _Draw; Size is the rectangle the Story screen gave it.
+/// The icons and the face are small pictures (TextureRects) placed on the stops; only the road itself, a
+/// line and a row of dots, is drawn in _Draw. Size is the rectangle the Story screen gave it.
 /// </summary>
 public partial class RunMap : Control
 {
     private const float LineY = 6;
     private const float WalkSeconds = 0.9f;
+    private const float FaceSize = 12;
 
     // Remembered between story screens (a new screen is made after every fight), so the face can walk from
     // the stop it was last shown on. "static" means one value shared by every RunMap, not one each.
     private static int _lastShownPosition = -1;
 
     private List<CampaignNode> _nodes = new();
-    private RunProgress _progress;
-    private string _leaderClass;
-    // Where the face is drawn, measured in stops (2.5 = halfway between the third and fourth stop).
+    private Control _face;
+    // Where the face stands, measured in stops (2.5 = halfway between the third and fourth stop).
     // A tween changes it smoothly while the face walks.
     private float _faceAt;
 
     public void Show(List<CampaignNode> nodes, int position, string leaderClass)
     {
         _nodes = nodes;
-        _progress = new RunProgress(nodes, position);
-        _leaderClass = leaderClass;
+        var progress = new RunProgress(nodes, position);
+        foreach (var child in GetChildren()) child.QueueFree();
+        for (int i = 0; i < nodes.Count; i++) AddIcon(nodes[i], i, progress.StateOf(i));
+        _face = Face(leaderClass);
+        AddChild(_face);
         bool movedOn = _lastShownPosition >= 0 && _lastShownPosition < position;
-        _faceAt = movedOn ? _lastShownPosition : position;
+        SetFaceAt(movedOn ? _lastShownPosition : position);
         _lastShownPosition = position;
         if (movedOn) WalkTo(position);
-        QueueRedraw();
     }
 
     /// <summary>
@@ -54,41 +57,56 @@ public partial class RunMap : Control
     private void SetFaceAt(float stops)
     {
         _faceAt = stops;
+        _face.Position = StopCentre(stops) - _face.Size / 2;
+        // The road is drawn in _Draw, so ask Godot to run it again with the face in its new place.
         QueueRedraw();
     }
 
     // Size is this Control's width and height in pixels, given by its parent; the stops are spread evenly across it.
-    private float StopX(float index) => Size.X / _nodes.Count * (index + 0.5f);
+    private Vector2 StopCentre(float index) => new(Size.X / _nodes.Count * (index + 0.5f), LineY);
 
+    /// <summary>A solid line over the road already travelled, dots over the road ahead.</summary>
     public override void _Draw()
     {
         if (_nodes.Count == 0) return;
-        DrawRoad();
-        for (int i = 0; i < _nodes.Count; i++) DrawStop(_nodes[i], new Vector2(StopX(i), LineY), _progress.StateOf(i));
-        DrawLeader();
+        var start = StopCentre(0);
+        var here = StopCentre(_faceAt);
+        DrawLine(start, here, Ui.AccentDim, 1);
+        for (float x = here.X + 3; x < StopCentre(_nodes.Count - 1).X; x += 4) DrawRect(new Rect2(x, LineY, 1, 1), Ui.Dim);
     }
 
-    /// <summary>A solid line over the road already travelled, dots over the road ahead.</summary>
-    private void DrawRoad()
-    {
-        float here = StopX(_faceAt);
-        DrawLine(new Vector2(StopX(0), LineY), new Vector2(here, LineY), Ui.AccentDim, 1);
-        for (float x = here + 3; x < StopX(_nodes.Count - 1); x += 4) DrawRect(new Rect2(x, LineY, 1, 1), Ui.Dim);
-    }
-
-    private void DrawStop(CampaignNode node, Vector2 at, StopState state)
+    /// <summary>The stop's 7-pixel icon, centred on it; the white ones are tinted with Modulate.</summary>
+    private void AddIcon(CampaignNode node, int index, StopState state)
     {
         if (state == StopState.Here) return;                 // the leader's face stands there instead
-        bool visited = state == StopState.Visited;
-        if (node.IsBoss) RunMapIcons.Skull(this, at, visited ? Ui.Dim : Ui.Bad);
-        else if (node.IsFight) RunMapIcons.Swords(this, at, visited ? Ui.Dim : Ui.Text);
-        else if (visited) RunMapIcons.TimeOfDay(this, at, node.Event.Scenery.IsNight);
-        else RunMapIcons.Unknown(this, at);
+        var (picture, tint) = Icon(node, state == StopState.Visited);
+        var icon = UiArt.Picture(picture, Vector2.Zero);
+        icon.Position = StopCentre(index) - icon.Texture.GetSize() / 2;
+        icon.Modulate = tint;
+        AddChild(icon);
     }
 
-    private void DrawLeader()
+    private static (string picture, Color tint) Icon(CampaignNode node, bool visited)
     {
-        var at = new Vector2(StopX(_faceAt), LineY);
-        HeroPortrait.DrawFace(this, _leaderClass, new Rect2(at - new Vector2(6, 6), new Vector2(12, 12)), Ui.AccentBright);
+        if (node.IsBoss) return ("map_skull", visited ? Ui.Dim : Ui.Bad);
+        if (node.IsFight) return ("map_swords", visited ? Ui.Dim : Ui.Text);
+        if (visited) return (node.Event.Scenery.IsNight ? "map_moon" : "map_sun", Colors.White);
+        return ("map_unknown", Ui.Text);
+    }
+
+    /// <summary>The leader's face in a small bright frame.</summary>
+    private static Control Face(string classKey)
+    {
+        var frame = UiArt.Box("box_panel_bright", new Rect2(0, 0, FaceSize + 2, FaceSize + 2));
+        frame.AddChild(new TextureRect
+        {
+            Texture = HeroPortrait.Texture(classKey),
+            Position = Vector2.One,
+            Size = Vector2.One * FaceSize,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            MouseFilter = MouseFilterEnum.Ignore,
+        });
+        return frame;
     }
 }

@@ -118,16 +118,14 @@ public partial class CombatScreen : Node2D
         // QueueFree deletes a node (and its children) safely at the end of the frame.
         _resultPanel?.QueueFree();
         _resultPanel = null;
-        _grid.Rows = Tuning.Data.Int("general.gridRows");
-        _grid.Cols = Tuning.Data.Int("general.gridCols");
-        _grid.SpawnCol = session switch
+        int cols = Tuning.Data.Int("general.gridCols");
+        int spawnCol = session switch
         {
             LocalCombatSession local => local.Sim.SpawnColumn,
             HostedCombatSession hosted => hosted.Sim.SpawnColumn,
-            _ => _grid.Cols - 1,
+            _ => cols - 1,
         };
-        // QueueRedraw asks Godot to call the node's _Draw again on the next frame (custom drawing is cached).
-        _grid.QueueRedraw();
+        _grid.Show(Tuning.Data.Int("general.gridRows"), cols, spawnCol);
     }
 
     // _Process runs once per frame. delta is the time in seconds since the previous frame (about 0.016 at

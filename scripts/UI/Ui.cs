@@ -18,8 +18,9 @@ public static class Ui
     public const int Title = PixelFont.Size * 3;
 
     // ---- the palette: black and teal ----
-    // Every colour the UI uses lives here. QuestTheme turns these into the Godot Theme used by buttons, labels
-    // and text boxes, and the custom-drawn HUD reads them directly, so changing one line here restyles both.
+    // Every colour the code uses lives here: text colours, and the tints for bars and icons. The boxes behind
+    // buttons and panels are pictures (assets/ui, drawn by tools/art/ui/make_ui_art.py with the same palette),
+    // so a colour change there means running that script again.
     public static readonly Color Background = new(0.02f, 0.035f, 0.04f);
     public static readonly Color Panel = new(0.04f, 0.075f, 0.08f);
     public static readonly Color PanelLight = new(0.07f, 0.13f, 0.135f);
@@ -34,13 +35,16 @@ public static class Ui
     public static readonly Color Shield = new(0.55f, 0.8f, 1f);
 
     // A *theme* is Godot's styling system for UI (fonts, colours, box styles). QuestTheme makes this pixel
-    // font the theme's default, and custom-drawn text (DrawText below) uses it directly.
+    // font the theme's default, so every Label and Button uses it.
     public static Font Font => PixelFont.Font;
 
     public static Label Label(string text, int size = Normal, Color? color = null)
     {
         var l = new Label { Text = text };
-        // Theme overrides change one style item on one control without making a whole theme.
+        // Theme overrides change one style item on one control without making a whole theme. The font is set
+        // here too because a theme only passes down through Controls: a label inside a 2D node (a boss's name)
+        // or on the fight's CanvasLayer would otherwise fall back to Godot's built-in font.
+        l.AddThemeFontOverride("font", Font);
         l.AddThemeFontSizeOverride("font_size", size);
         l.AddThemeColorOverride("font_color", color ?? Text);
         return l;
@@ -74,17 +78,6 @@ public static class Ui
     };
 
     /// <summary>
-    /// A dark box with a one-pixel border, the look of every HUD panel. Called from a node's _Draw.
-    /// Rectangles are snapped to whole pixels so the border stays one crisp game pixel wide.
-    /// </summary>
-    public static void DrawPanel(CanvasItem ci, Rect2 rect, Color? border = null, float fillAlpha = 0.92f)
-    {
-        var box = new Rect2(rect.Position.Floor(), rect.Size.Floor());
-        ci.DrawRect(box, new Color(Panel, fillAlpha));
-        ci.DrawRect(box.Grow(-0.5f), border ?? AccentDim, false, 1);
-    }
-
-    /// <summary>
     /// The first key bound to an input action, as short text ("J", "Space"), for control hints. Reading it
     /// from the InputMap means the hints follow any remapping.
     /// </summary>
@@ -98,11 +91,23 @@ public static class Ui
     public static float TextWidth(string text, int size) =>
         Font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
 
-    // A CanvasItem is any node that can draw itself (Node2D and Control both are). Its Draw* methods only
-    // work inside that node's _Draw, which Godot calls when the node needs repainting.
-    public static void DrawText(CanvasItem ci, Vector2 baseline, string text, int size, Color color) =>
-        ci.DrawString(Font, baseline, text, HorizontalAlignment.Left, -1, size, color);
+    /// <summary>
+    /// A one-line label for HUDs and panels, placed by its baseline (the line the letters stand on), like
+    /// writing on ruled paper. It spans `width` pixels from `left` and lines its text up inside that width
+    /// (left, centre or right), so numbers that change length stay put against their edge.
+    /// </summary>
+    public static Label Line(float left, float baseline, float width, Color colour,
+                             HorizontalAlignment align = HorizontalAlignment.Left, int size = Small)
+    {
+        var label = Label("", size, colour);
+        label.HorizontalAlignment = align;
+        // A Label's Position is its top-left corner; the font's ascent is how far the baseline sits below that.
+        label.Position = new Vector2(left, baseline - Font.GetAscent(size));
+        label.Size = new Vector2(width, 0);
+        label.MouseFilter = Control.MouseFilterEnum.Ignore;
+        return label;
+    }
 
-    public static void DrawTextCentred(CanvasItem ci, Vector2 centreBaseline, string text, int size, Color color) =>
-        DrawText(ci, centreBaseline - new Vector2(TextWidth(text, size) / 2, 0), text, size, color);
+    /// <summary>Changes a label's text colour (a theme override on that one label).</summary>
+    public static void SetColour(Label label, Color colour) => label.AddThemeColorOverride("font_color", colour);
 }

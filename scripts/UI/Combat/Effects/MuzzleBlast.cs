@@ -17,7 +17,6 @@ public partial class MuzzleBlast : Node2D
     private const double LifeSeconds = 1.0;
 
     private int _direction;
-    private bool _flashing = true;
 
     /// <summary>direction: +1 when the cannon points right, -1 when it points left.</summary>
     public static MuzzleBlast Make(Vector2 muzzle, int direction, int zIndex) =>
@@ -25,29 +24,22 @@ public partial class MuzzleBlast : Node2D
 
     public override void _Ready()
     {
+        var flash = MakeFlash();
+        AddChild(flash);
         AddChild(MakeSparks());
         for (int i = 0; i < PuffCount; i++) AddChild(MakePuff(i));
         // One tween for the node's whole life: end the flash after a moment, then delete everything.
         var tween = CreateTween();
-        tween.TweenCallback(Callable.From(EndFlash)).SetDelay(FlashSeconds);
+        tween.TweenCallback(Callable.From(flash.Hide)).SetDelay(FlashSeconds);
         tween.TweenCallback(Callable.From(QueueFree)).SetDelay(LifeSeconds);
     }
 
-    private void EndFlash()
+    /// <summary>The flash: a white core in a yellow halo (one small picture), just in front of the muzzle.</summary>
+    private Sprite2D MakeFlash()
     {
-        _flashing = false;
-        // QueueRedraw asks Godot to call _Draw again; without it the old drawing would stay on screen.
-        QueueRedraw();
-    }
-
-    // _Draw runs when the node is first shown and after each QueueRedraw. The flash is two circles:
-    // a white core inside a yellow halo, just in front of the muzzle.
-    public override void _Draw()
-    {
-        if (!_flashing) return;
-        var centre = new Vector2(3 * _direction, 0);
-        DrawCircle(centre, 5, new Color(SparkYellow, 0.8f));
-        DrawCircle(centre, 2.5f, Colors.White);
+        var flash = UiArt.Sprite("muzzle_flash");
+        flash.Position = new Vector2(3 * _direction, 0);
+        return flash;
     }
 
     /// <summary>

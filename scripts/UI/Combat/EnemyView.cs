@@ -3,7 +3,7 @@ using Quest.Combat;
 
 namespace Quest.UI.Combat;
 
-/// <summary>Draws one enemy: sprite (swapping sheets when a shield breaks), tint, size, HP and shield bars.</summary>
+/// <summary>Shows one enemy: sprite (swapping sheets when a shield breaks), tint, size, HP and shield bars, buff motes.</summary>
 /// It inherits the sprite, gliding and one-off animations from UnitView and adds what only enemies have. Like
 /// all views it only ever reads an EnemyState from the snapshot, never the enemy object in the simulation.
 public partial class EnemyView : UnitView
@@ -11,8 +11,14 @@ public partial class EnemyView : UnitView
     private static readonly Color SlowTint = new(1f, 0.92f, 0.55f);
     private const float BarWidth = 20;
 
+    private static readonly Color BuffMoteColour = new(0.5f, 1f, 0.5f);
+
     private EnemyState _state;
     private Vector2 _fanOffset;
+    private Meter _hpBar;
+    private Meter _shieldBar;
+    private Label _bossName;
+    private CpuParticles2D _buffMotes;
 
     public bool IsDying { get; private set; }
 
@@ -53,6 +59,7 @@ public partial class EnemyView : UnitView
         var view = new EnemyView();
         view._state = state;
         view.UseSheet(state.Sheet);
+        view.AddMarks();
         view.Sync(state, Vector2.Zero);
         view.SnapToTarget();
         return view;
@@ -74,7 +81,7 @@ public partial class EnemyView : UnitView
         Sprite.Modulate = Tint(state);
         if (state.Frozen) Hold("windup");
         else PlayResting();
-        QueueRedraw();
+        ShowMarks(state);
     }
 
     private static Color Tint(EnemyState state)
@@ -86,15 +93,60 @@ public partial class EnemyView : UnitView
         return tint;
     }
 
-    /// <summary>Green motes rising from an enemy a necromancer buffs (placeholder art).</summary>
-    private void DrawBuffMotes()
+    /// <summary>
+    /// Adds the bars, the boss's name and the buff motes once; ShowMarks places, fills and shows them.
+    /// The motes are a CpuParticles2D: a Godot node that keeps spawning small copies of a texture ("particles")
+    /// and moves them by itself, so there is no per-frame code here. Each mote lives one second, floats up
+    /// (negative gravity) and fades out along the colour ramp.
+    /// </summary>
+    private void AddMarks()
     {
-        float t = (float)(Time.GetTicksMsec() % 1000) / 1000f;
-        for (int i = 0; i < 3; i++)
+        _hpBar = Meter.Make(Vector2.Zero, new Vector2(BarWidth, 2), Ui.Bad);
+        _shieldBar = Meter.Make(Vector2.Zero, new Vector2(BarWidth, 2), Ui.Shield);
+        _bossName = Ui.Line(-60, 0, 120, Ui.Gold, HorizontalAlignment.Center);
+        _buffMotes = BuffMotes();
+        AddChild(_buffMotes);
+        AddChild(_hpBar);
+        AddChild(_shieldBar);
+        AddChild(_bossName);
+    }
+
+    private static CpuParticles2D BuffMotes()
+    {
+        return new CpuParticles2D
         {
-            float rise = (t + i / 3f) % 1f;
-            DrawCircle(new Vector2(-6 + i * 6, -4 - rise * 26), 1.2f, new Color(0.5f, 1f, 0.5f, 1 - rise));
-        }
+            Texture = UiArt.Texture("dot"),
+            Amount = 3,
+            Lifetime = 1,
+            Position = new Vector2(0, -4),
+            EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle,
+            EmissionRectExtents = new Vector2(6, 0),
+            Direction = Vector2.Up,
+            Spread = 0,
+            Gravity = new Vector2(0, -26),
+            ScaleAmountMin = 0.35f,
+            ScaleAmountMax = 0.35f,
+            ColorRamp = Effects.ColourRamp.Of(BuffMoteColour, new Color(BuffMoteColour, 0)),
+            Emitting = false,
+        };
+    }
+
+    /// <summary>
+    /// Every enemy always shows its HP bar (red), with its shield bar (blue) just above while it has one; a boss
+    /// also shows its name. Bigger enemies (DrawScale) carry their bars higher.
+    /// </summary>
+    private void ShowMarks(EnemyState state)
+    {
+        float top = -34 * (float)state.DrawScale;
+        _hpBar.Position = new Vector2(-BarWidth / 2 - 1, top - 1);
+        _hpBar.Share = state.Hp / state.MaxHp;
+        _shieldBar.Position = new Vector2(-BarWidth / 2 - 1, top - 5);
+        _shieldBar.Visible = state.Shield > 0;
+        _shieldBar.Share = state.MaxShield > 0 ? state.Shield / state.MaxShield : 0;
+        _bossName.Visible = state.IsBoss && !string.IsNullOrEmpty(state.Name);
+        _bossName.Text = state.Name ?? "";
+        _bossName.Position = new Vector2(_bossName.Position.X, top - 3 - Ui.Font.GetAscent(Ui.Small));
+        _buffMotes.Emitting = state.Buffed;
     }
 
     /// <summary>Plays the death frame, fades out and frees itself.</summary>
@@ -102,7 +154,7 @@ public partial class EnemyView : UnitView
     {
         IsDying = true;
         _state.Hp = 0;
-        QueueRedraw();
+        foreach (var mark in new CanvasItem[] { _hpBar, _shieldBar, _bossName, _buffMotes }) mark.Visible = false;
         if (Sheet != null && Sheet.HasAnimation("death")) Sprite.Play("death");
         // A tween: wait half a second, fade the alpha to 0 over 0.4 s, then delete the node.
         // A *tween* animates a property from its current value to a target over time, so you don't have to write
@@ -112,25 +164,5 @@ public partial class EnemyView : UnitView
         tween.TweenInterval(0.5);
         tween.TweenProperty(this, "modulate:a", 0.0, 0.4);
         tween.TweenCallback(Callable.From(QueueFree));
-    }
-
-    public override void _Process(double delta)
-    {
-        base._Process(delta);
-        // The buff motes move every frame, so ask for a redraw while buffed.
-        if (_state?.Buffed == true) QueueRedraw();
-    }
-
-    public override void _Draw()
-    {
-        if (_state == null || IsDying) return;
-        if (_state.Buffed) DrawBuffMotes();
-        float top = -34 * (float)_state.DrawScale;
-        if (_state.IsBoss && !string.IsNullOrEmpty(_state.Name))
-            Ui.DrawTextCentred(this, new Vector2(0, top - 3), _state.Name, Ui.Small, Ui.Gold);
-        // Every enemy always shows its HP bar (red), with its shield bar (blue) just above while it has one.
-        Bars.Draw(this, new Vector2(-BarWidth / 2, top), BarWidth, 2, _state.Hp / _state.MaxHp, Ui.Bad);
-        if (_state.Shield > 0)
-            Bars.Draw(this, new Vector2(-BarWidth / 2, top - 4), BarWidth, 2, _state.Shield / _state.MaxShield, Ui.Shield);
     }
 }

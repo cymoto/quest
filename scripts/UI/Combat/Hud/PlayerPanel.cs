@@ -4,39 +4,62 @@ using Quest.Combat;
 namespace Quest.UI.Combat.Hud;
 
 /// <summary>Bottom left: the local player's hero in more detail (bigger HP bar, shield, faith or cannon).</summary>
-/// A static helper drawn from CombatHud's _Draw like the rest of the HUD (see AbilityBar for how Godot's
-/// custom drawing works). It only reads the HeroState snapshot, never the live fight.
-public static class PlayerPanel
+/// Built once from boxes, labels and bars; Show only changes their values (see PartyFrame).
+public partial class PlayerPanel : Control
 {
-    private const float BarWidth = 90;
+    private NinePatchRect _box;
+    private Label _name;
+    private Label _status;
+    private LabelledMeter _hp;
+    private LabelledMeter _shield;
+    private LabelledMeter _faith;
+    private Label _cannon;
 
-    public static void Draw(CanvasItem ci, HeroState hero)
+    public static PlayerPanel Make()
     {
         var rect = BottomBar.PlayerPanel;
-        Ui.DrawPanel(ci, rect, hero.Down ? Ui.Bad : Ui.Accent);
-        var at = rect.Position + new Vector2(4, 0);
-        Ui.DrawText(ci, at + new Vector2(0, 8), HudText.ClassName(hero), Ui.Small, Ui.AccentBright);
-        DrawStatus(ci, hero, at + new Vector2(rect.Size.X - 8, 8));
-        double share = hero.Hp / hero.MaxHp;
-        Bars.DrawWithText(ci, at + new Vector2(0, 11), BarWidth, 5, share, Bars.HpColour(share), HudText.Hp(hero.Hp, hero.MaxHp), Ui.Text);
-        DrawSecondLine(ci, hero, at + new Vector2(0, 21));
+        var panel = new PlayerPanel { Position = rect.Position, Size = rect.Size, MouseFilter = MouseFilterEnum.Ignore };
+        panel.Build();
+        return panel;
     }
 
-    private static void DrawStatus(CanvasItem ci, HeroState hero, Vector2 rightBaseline)
+    private void Build()
     {
-        string status = HudText.Status(hero);
-        Ui.DrawText(ci, rightBaseline - new Vector2(Ui.TextWidth(status, Ui.Small), 0), status, Ui.Small, hero.Down ? Ui.Bad : Ui.Dim);
+        float inner = Size.X - 8;
+        _box = Add(UiArt.Box("box_panel_lit", new Rect2(Vector2.Zero, Size)));
+        _name = Add(Ui.Line(4, 8, inner, Ui.AccentBright));
+        _status = Add(Ui.Line(4, 8, inner, Ui.Dim, HorizontalAlignment.Right));
+        _hp = Add(LabelledMeter.Make(new Vector2(4, 11), new Vector2(90, 5), Ui.Good, Ui.Text));
+        _shield = Add(LabelledMeter.Make(new Vector2(4, 21), new Vector2(40, 3), Ui.Shield, Ui.Shield));
+        _faith = Add(LabelledMeter.Make(new Vector2(74, 21), new Vector2(30, 3), Ui.Gold, Ui.Gold));
+        _cannon = Add(Ui.Line(74, 26, 60, Ui.Good));
+    }
+
+    private T Add<T>(T node) where T : Node
+    {
+        AddChild(node);
+        return node;
+    }
+
+    public void Show(HeroState hero)
+    {
+        _box.Texture = UiArt.Texture(hero.Down ? "box_panel_bad" : "box_panel_lit");
+        _name.Text = HudText.ClassName(hero);
+        _status.Text = HudText.Status(hero);
+        Ui.SetColour(_status, hero.Down ? Ui.Bad : Ui.Dim);
+        _hp.ShowHp(hero.Hp, hero.MaxHp);
+        ShowSecondLine(hero);
     }
 
     /// <summary>Shield if any, then faith for the Cleric or the cannon for the Pirate.</summary>
-    private static void DrawSecondLine(CanvasItem ci, HeroState hero, Vector2 topLeft)
+    private void ShowSecondLine(HeroState hero)
     {
-        if (hero.Shield > 0)
-            Bars.DrawWithText(ci, topLeft, 40, 3, hero.Shield / hero.MaxHp, Ui.Shield, $"+{hero.Shield:0}", Ui.Shield);
-        var right = topLeft + new Vector2(70, 0);
-        if (hero.Faith != null)
-            Bars.DrawWithText(ci, right, 30, 3, hero.Faith.Value / hero.FaithMax, Ui.Gold, $"{hero.Faith:0}", Ui.Gold);
-        else if (hero.Loaded != null)
-            Ui.DrawText(ci, right + new Vector2(0, 5), hero.Loaded == true ? "Loaded" : "Empty", Ui.Small, hero.Loaded == true ? Ui.Good : Ui.Bad);
+        _shield.Visible = hero.Shield > 0;
+        _shield.Show(hero.Shield / hero.MaxHp, $"+{hero.Shield:0}");
+        _faith.Visible = hero.Faith != null;
+        if (hero.Faith != null) _faith.Show(hero.Faith.Value / hero.FaithMax, $"{hero.Faith:0}");
+        _cannon.Visible = hero.Faith == null && hero.Loaded != null;
+        _cannon.Text = hero.Loaded == true ? "Loaded" : "Empty";
+        Ui.SetColour(_cannon, hero.Loaded == true ? Ui.Good : Ui.Bad);
     }
 }

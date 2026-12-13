@@ -161,6 +161,8 @@ assets/story/road/   the road the party walks along on the story screen, a back 
 assets/fight/backgrounds/ the ground under each fight, one picture per mood and time of day (e.g. forest_night.png)
 assets/menu/         the main menu's castle at dusk, in three layers: sky, drifting clouds, hills and castle
 assets/fonts/        the pixel font (Micro 5, SIL Open Font License; OFL.txt must ship with it)
+assets/ui/           tiny interface pictures from tools/art/ui/make_ui_art.py: framed boxes, bar frame and fill, ready pips,
+                     prompt arrows and timer ring, shield and frost rings, glows, the run map's icons, the fight grid
 assets/shaders/      small shaders: the white hit flash, and the story scenes' flickering lamps, twinkling stars, fog and lightning
 scenes/              one .tscn per screen; each just attaches a script that builds the screen in code
 scripts/             all C# code (see below)
@@ -170,7 +172,7 @@ NOTES.md             working notes: decisions made while building, and the guess
 CLAUDE.md            instructions for Claude Code
 tools/art/           Python (Pillow) scripts that draw the up and down sprite sheets, the M6.7 enemies, bosses and effects,
                      the story scenes (story_scenes/), the fight backgrounds (fight_backgrounds/)
-                     and the main menu's castle (menu_background/)
+                     the main menu's castle (menu_background/) and the interface pictures (ui/)
 ```
 
 ### Scripts
@@ -198,7 +200,7 @@ Godot code:
 | `scripts/Platform` | The thin Steamworks.NET adapters behind those interfaces: `SteamworksSockets`, `SteamworksLobbies` (need Steam running, so they're checked by playing) |
 | `scripts/Autoload` | Nodes that live for the whole game: `SteamService` (starts Steam as the app in data/steam.json, runs its callbacks each frame, friends and invites; fails soft without Steam), `Settings` (input actions), `Look` (puts the shared theme on the root window), `Tuning` (loads tuning.json), `GameSession` (opens connections for `LobbySync` and changes screens), `RunState` (loads the story, owns `RunSync`, switches screens for each stop), `NetSession` (owns the `NetHub` and the `SteamLobbyFlow`, opens ENet connections and polls both each frame), `ENetTransport` (LAN / direct-IP packets), `SmokeRun` (the self-playing check), `Screenshot` (`--screenshot`) |
 | `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `RunEndScreen`, `Gallery` |
-| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `ClassInfo`, `ClassCard`, `HeroPortrait`), `Menu/` (the main menu's castle backdrop and drifting clouds), `Story/` (run map, scene strip, scene motion shader settings, choices, outcomes, party panel) and `Combat/` views: fight backdrop, grid, heroes, enemies, shots, prompts, `GroundMarks` (warning squares, rubble, the lich's crystal links), `Effects/` (explosions and the frost beam as `Flipbook`s, the `TideSweep`, `ScreenShake`), and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: party frames, player panel, ability bar, fight info) |
+| `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `UiArt` for the pictures in assets/ui, `Meter` and `LabelledMeter` bars, `PortraitBox`, `ClassInfo`, `ClassCard`, `HeroPortrait`), `Menu/` (the main menu's castle backdrop and drifting clouds), `Story/` (run map, scene strip, scene motion shader settings, choices, outcomes, party panel) and `Combat/` views: fight backdrop, grid, heroes, enemies, shots, prompts, `GroundMarks` (warning squares, rubble, the lich's crystal links), `Effects/` (explosions and the frost beam as `Flipbook`s, the `TideSweep`, `ScreenShake`), and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: a `PartyFrame` per hero, player panel, an `AbilitySlot` per ability, fight info, wave banner) |
 
 New to Godot? The Godot scripts are commented for programmers new to game development: start with
 `scripts/Scenes/MainMenu.cs` (nodes, scenes, signals, `_Ready`), `scripts/Autoload/Tuning.cs` (autoloads),
@@ -218,8 +220,10 @@ the simulation directly, so an online client can draw the same screen from snaps
 
 The game is black and teal. Every UI colour is in the palette at the top of `scripts/UI/Ui.cs`, and
 `scripts/UI/QuestTheme.cs` builds one Godot Theme from it (buttons, labels, text boxes, panels, scroll bars,
-drop-down lists) that the `Look` autoload puts on the root window, so every screen picks it up. The combat HUD
-is drawn in code from the same palette. Change a colour in `Ui.cs` and both follow.
+drop-down lists) that the `Look` autoload puts on the root window, so every screen picks it up. The combat HUD,
+unit bars, prompts, run map icons and fight grid are small pictures in `assets/ui/`, drawn by
+`tools/art/ui/make_ui_art.py` from the same palette (white parts are tinted in the game). Change a colour in
+`Ui.cs` and in the script, run it, and both follow.
 
 Text uses the pixel font Micro 5 (`scripts/UI/PixelFont.cs`). It is only sharp at whole multiples of size 11,
 so `Ui.Small` and `Ui.Normal` are 11, `Ui.Large` is 22 and `Ui.Title` is 33. To swap fonts, change the file

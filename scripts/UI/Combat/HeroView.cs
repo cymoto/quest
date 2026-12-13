@@ -5,18 +5,22 @@ using Quest.UI.Combat.Effects;
 namespace Quest.UI.Combat;
 
 /// <summary>
-/// Draws one hero: sprite, facing, downed pose, shield glow, charge glow, HP bar and busy bar.
-/// The sprite is a child node; the bars and glows are custom-drawn in _Draw, in this node's own
-/// coordinates, where (0, 0) is the hero's feet.
+/// Shows one hero: sprite, facing, downed pose, shield glow, frost ring, charge glow, HP bar and busy bar.
+/// Every part is a child node (sprites and Meter bars) placed in this node's own coordinates, where (0, 0) is
+/// the hero's feet; Sync only moves, shows, hides and fills them.
 /// </summary>
 public partial class HeroView : UnitView
 {
     private static readonly Color DownTint = new(0.55f, 0.55f, 0.6f);
-    private static readonly Color ShieldGlow = new(0.55f, 0.8f, 1f, 0.35f);
     private const float BarWidth = 24;
 
     private HeroState _state;
     private ChargeGlow _chargeGlow;
+    private Sprite2D _shieldGlow;
+    private Sprite2D _frostRing;
+    private Meter _hpBar;
+    private Meter _shieldBar;
+    private Meter _busyBar;
 
     public string ClassKey => _state?.ClassKey;
     public override double MaxHp => _state?.MaxHp ?? 0;
@@ -28,6 +32,7 @@ public partial class HeroView : UnitView
     {
         var view = new HeroView();
         view.UseSheet(state.ClassKey);
+        view.AddMarks();
         view.Sync(state);
         view.SnapToTarget();
         return view;
@@ -42,8 +47,8 @@ public partial class HeroView : UnitView
         Sprite.FlipH = state.Facing < 0;
         ShowDownPose(state.Down);
         ShowChargeGlow(state);
+        ShowMarks(state);
         PlayResting();
-        QueueRedraw();
     }
 
     private void ShowDownPose(bool down)
@@ -53,21 +58,45 @@ public partial class HeroView : UnitView
         Sprite.Modulate = down ? DownTint : Colors.White;
     }
 
-    public override void _Draw()
+    /// <summary>
+    /// Adds the glows and bars once, hidden; ShowMarks turns them on and fills them. The shield glow is a
+    /// half-circle picture whose straight edge is at its left, so it sits in front of the hero facing right
+    /// and is mirrored (Scale.X = -1) when she faces left. Centered = false puts the picture's top-left corner
+    /// at the node's position, and Offset then moves it up by half its height.
+    /// </summary>
+    private void AddMarks()
     {
-        if (_state == null || _state.Down) return;
-        if (_state.Shield > 0) DrawShieldGlow();
-        if (_state.Slowed) DrawFrostRing();
-        DrawHpBar();
-        if (_state.BusyProgress >= 0) Bars.Draw(this, new Vector2(-BarWidth / 2, -31), BarWidth, 2, _state.BusyProgress, Ui.Gold);
+        _shieldGlow = UiArt.Sprite("shield_arc");
+        _shieldGlow.Centered = false;
+        _shieldGlow.Offset = new Vector2(0, -_shieldGlow.Texture.GetHeight() / 2f);
+        _frostRing = UiArt.Sprite("frost_ring");
+        AddChild(_shieldGlow);
+        AddChild(_frostRing);
+        _hpBar = AddBar(-34, 2, Ui.Good);
+        _shieldBar = AddBar(-36, 1, Ui.Shield);
+        _busyBar = AddBar(-31, 2, Ui.Gold);
     }
 
-    // DrawArc draws part of a circle outline: centre, radius, start and end angle in radians, how many straight
-    // segments to use, colour and line width. This one is the half-circle in front of the hero.
-    private void DrawShieldGlow()
+    private Meter AddBar(float top, float height, Color colour)
     {
-        float side = _state.Facing;
-        DrawArc(new Vector2(4 * side, -12), 14, -Mathf.Pi / 2, Mathf.Pi / 2, 12, ShieldGlow, 3);
+        var bar = Meter.Make(new Vector2(-BarWidth / 2, top), new Vector2(BarWidth, height), colour);
+        AddChild(bar);
+        return bar;
+    }
+
+    private void ShowMarks(HeroState state)
+    {
+        bool up = !state.Down;
+        _shieldGlow.Visible = up && state.Shield > 0;
+        _shieldGlow.Position = new Vector2(4 * state.Facing, -12);
+        _shieldGlow.Scale = new Vector2(state.Facing < 0 ? -1 : 1, 1);
+        _frostRing.Visible = up && state.Slowed;
+        _hpBar.Visible = up;
+        _hpBar.ShowHp(state.Hp / state.MaxHp);
+        _shieldBar.Visible = up && state.Shield > 0;
+        _shieldBar.Share = state.Shield / state.MaxHp;
+        _busyBar.Visible = up && state.BusyProgress >= 0;
+        _busyBar.Share = state.BusyProgress;
     }
 
     /// <summary>
@@ -101,27 +130,11 @@ public partial class HeroView : UnitView
         MuzzleBlast.Make(Anchor("muzzle"), FacesLeft ? -1 : 1, ZIndex + 1);
     public bool FacesLeft => Sprite.FlipH;
 
-    /// <summary>A pale blue ring at his feet while an ice wizard slows him (placeholder art).</summary>
-    private void DrawFrostRing()
-    {
-        // DrawSetTransform squashes what follows vertically, turning the circle into a flat ellipse on the floor.
-        DrawSetTransform(Vector2.Zero, 0, new Vector2(1, 0.35f));
-        DrawArc(Vector2.Zero, 12, 0, Mathf.Tau, 24, new Color(0.7f, 0.9f, 1f, 0.8f), 1.5f);
-        DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-    }
-
     /// <summary>She stands and fires with the angel wings spread behind her.</summary>
     public void FireHolyArrow()
     {
         PlayOnce("shoot");
         // Adding the wings as a child makes them follow the hero; they delete themselves when their tween ends.
         AddChild(AngelWings.Make(Sprite.FlipH));
-    }
-
-    private void DrawHpBar()
-    {
-        double share = _state.Hp / _state.MaxHp;
-        Bars.Draw(this, new Vector2(-BarWidth / 2, -34), BarWidth, 2, share, Bars.HpColour(share));
-        if (_state.Shield > 0) Bars.Draw(this, new Vector2(-BarWidth / 2, -36), BarWidth, 1, _state.Shield / _state.MaxHp, Ui.Shield);
     }
 }
