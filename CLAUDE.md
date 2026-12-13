@@ -18,7 +18,7 @@ Godot 4.8 .NET (C#) four-hero co-op grid game. README.md is for people; this fil
 
 Use TDD wherever possible: write a failing test first (run it and see it fail), then the smallest code that
 makes it pass, then refactor with the tests green. For a bug, the first step is a test that reproduces it.
-Rules code (scripts/Core, Data, Story, Campaign, Combat) is always done this way, tested in tests/Quest.Tests.
+Rules code (scripts/Core, Data, Story, Campaign, Combat, Net) is always done this way, tested in tests/Quest.Tests.
 Graphics and purely visual work (drawing, layout, colours, the theme, animation) are the exception: check those
 by running the game or with `--screenshot` instead.
 
@@ -38,7 +38,7 @@ The pure rules code keeps ordinary comments.
 ## Project rules
 
 - Every gameplay number comes from data/tuning.json; never hard-code one.
-- Rules code in scripts/Core, Data, Story, Campaign and Combat stays pure C# with no Godot types, so it is
+- Rules code in scripts/Core, Data, Story, Campaign, Combat and Net stays pure C# with no Godot types, so it is
   testable with `dotnet test tests/Quest.Tests` and the host can run it for everyone.
 - Screens draw from `CombatSnapshot`s and events, never from the simulation directly, so online clients work.
 - `dotnet build` must pass before each commit.

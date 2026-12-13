@@ -67,8 +67,8 @@ Then:
 3. Press **F5** to run. The main menu opens.
 4. **Play solo** starts a full run on your own: lobby (set a seed to replay a run), pick a hero, then the
    campaign of story events, two fights and the boss, ending on the Run End screen with every vote listed.
-   **Host game** and **Join game** (with the host's address) play over the local network. This works but is
-   early groundwork: online co-op milestones are deferred (see Status).
+   **Host game** and **Join game** (with the host's address) play over the local network (see
+   "Two players on one machine" below). Steam comes later (see Status).
 5. **Mixed test fight** sends one wave with every kind of enemy, to try the new ones quickly.
    **New enemies test** sends the M6.7 enemies (armored skeletons, hounds, kegs, wraiths, a bog slime, a worm).
    **Boss: King / Lich / Admiral** jumps straight into that boss's fight with all four heroes.
@@ -105,6 +105,21 @@ not `--headless`); combine it with `--fight` or a scene path to check the look.
 `--press "debug_switch_hero@0.5,skill@4+3"` presses input actions at set times first (here: switch to the
 Cleric, then hold her skill from 4 s for 3 s), to catch a charge, a shot or a hit in the picture.
 The same driver can test local-network play: `-- --smoke-host 2` in one terminal and `-- --smoke-join` in another.
+
+### Two players on one machine
+
+1. In the Godot editor open **Debug > Customize Run Instances...**, tick **Enable Multiple Instances** and set
+   the count to 2 (up to 4).
+2. Press **F5**: two game windows open.
+3. In one window press **Host game**; in the other press **Join game** with `127.0.0.1` in the address box. The
+   second window opens the lobby as Player 2.
+4. Each window picks a different class and locks in; the host starts the run. Vote in both windows, and in a
+   fight each window plays (and answers the arrow prompts for) its own hero.
+5. To check leaving: close the second window mid-fight (its hero leaves the run), or close the host (the other
+   window goes back to the menu with "The host left the game.").
+
+Instead of clicking, you can give the instances launch arguments in that dialog: `-- --host` for the first and
+`-- --join` for the others. From a terminal: `godot --path . -- --host` and `godot --path . -- --join 127.0.0.1`.
 
 ### Controls
 
@@ -151,13 +166,14 @@ Rules (pure C#):
 | `scripts/Campaign` | `CampaignGenerator` (builds a run's 13 stops from a seed), `CampaignRun` (where the party is, story votes, fight results, the vote log) |
 | `scripts/Story` | `VoteSession` and `VoteCounter` (collecting and counting votes, tie-breaks), `EventResolver` (applies the winning and outvoted outcomes), the story event model and three registries of small handlers: `Effects/` (stat, heal, spawn, if...), `Conditions/` (votes, share, chance...), `Targets/` (voters, weakest, a class...) |
 | `scripts/Combat/Net` | `HostedCombatSession` and `RemoteCombatSession` (the host's and a client's side of a shared fight), `CombatWire` (JSON for snapshots, events, commands) |
+| `scripts/Net` | Online co-op rules (plain C#, unit tested): `INetTransport` (the swappable pipe) with `LoopbackNetwork` for tests, `NetHub` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetPacket`, `NetMessages`, `LobbySync` (joining, refusals, picks, leaving), `RunSync` (the shared run: seed, votes, outcomes, fight results, leavers), `CombatLink` (puts a fight on the network), `CoopWiring` (the co-op rules between lobby and run) |
 | `scripts/Combat` | `CombatSim`, the whole fight as data, advanced by `Step(dt)`. `Units/` (heroes, enemies), `Heroes/` (one kit per class with its abilities), `Enemies/` (the enemy registry and shared moves), `Waves/` (fight plans and the wave director), `Prompts/` (arrow prompts) |
 
 Godot code:
 
 | Folder | What's in it |
 |---|---|
-| `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Look` (puts the shared theme on the root window), `Tuning` (loads tuning.json), `GameSession` (the lobby and who you are), `RunState` (loads the story, runs the campaign and votes, switches screens), `NetSession` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetMessages`, `SmokeRun` (the self-playing check), `Screenshot` (`--screenshot`) |
+| `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Look` (puts the shared theme on the root window), `Tuning` (loads tuning.json), `GameSession` (opens connections for `LobbySync` and changes screens), `RunState` (loads the story, owns `RunSync`, switches screens for each stop), `NetSession` (owns the `NetHub`, opens ENet connections and polls them each frame), `ENetTransport` (LAN / direct-IP packets), `SmokeRun` (the self-playing check), `Screenshot` (`--screenshot`) |
 | `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `RunEndScreen`, `Gallery` |
 | `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `ClassInfo`, `ClassCard`, `HeroPortrait`), `Menu/` (the main menu's castle backdrop and drifting clouds), `Story/` (run map, scene strip, scene motion shader settings, choices, outcomes, party panel) and `Combat/` views: fight backdrop, grid, heroes, enemies, shots, prompts, `GroundMarks` (warning squares, rubble, the lich's crystal links), `Effects/` (explosions and the frost beam as `Flipbook`s, the `TideSweep`, `ScreenShake`), and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: party frames, player panel, ability bar, fight info) |
 
@@ -224,7 +240,7 @@ The Cleric was reworked to her charged holy arrow and faith heal. After the firs
 first enemy they reach, the spearman's reach is 1, melee enemies chase the nearest hero, story runs pick one
 event from each twin pair (49 events), and the UI has the black and teal theme with a fuller combat HUD.
 
-**Deferred:** online co-op. M7 (local network) and M8 (Steam) are on hold while the offline game is finished;
-the M7 groundwork (Host game / Join game, the smoke runs) is in and working but not yet playtested with four
-windows. Facing up and down (M6.6) was dropped; its unused sprites stay in the assets. Next offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
+**Online co-op:** the networking code for M7 (local network) is in with unit tests, on a swappable transport,
+and the smoke runs play whole runs over ENet with two and three windows; it still needs a four-window playtest by
+a person. M8 (Steam) is still to do: it is a new transport behind `INetTransport`. Facing up and down (M6.6) was dropped; its unused sprites stay in the assets. Next offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
 See PLAN.md section 16.

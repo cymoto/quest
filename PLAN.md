@@ -383,7 +383,7 @@ Boot → Main Menu (Play solo, Host game, Join, Settings, Quit) → Lobby → Cl
 ## 12. Online co-op
 
 - **Host-authoritative.** The host's machine runs the campaign, the votes and the combat simulation. Other players send requests (move, use an ability, vote, prompt result) and the host decides.
-- Use Godot's high-level multiplayer on a swappable transport: offline for solo (same code path, the host is the only player), local ENet for development (several game windows on one PC), and Steam (lobbies plus relayed networking, no port forwarding). Only NetSession talks to the transport.
+- **Swappable transport (built 2026-12-13).** Everything networked talks to one message hub (`NetHub`, in `scripts/Net`): players send *requests* to the host, the host sends *results* to everyone, and the two kinds have separate handlers, so a client can never send a result. The hub sits on an `INetTransport`, a plain packet pipe with a star shape (clients talk only to the host, id 1): no transport offline for solo (same code path, the host is the only player), `LoopbackTransport` in memory for the unit tests, `ENetTransport` for local-network and direct-IP play (several game windows on one PC), and later a `SteamTransport` (lobbies plus relayed networking, no port forwarding) that only has to implement the same interface. Only `NetSession` (the autoload) picks and polls the transport. The lobby (`LobbySync`), the run (`RunSync`) and fights (`CombatLink`) are plain C# with unit tests; the autoloads only change screens.
 - **Combat sync:** clients send inputs only. The host sends a state snapshot about 20 times a second (positions as squares, HP, shields, cooldowns, slows, loaded state) plus reliable one-off events (ability used, projectile spawned, hit, down, death, wave start, fight end). Clients animate between snapshots.
 - **Prompts in co-op:** each player answers only their own hero's prompt. The host creates the prompt (arrows and time limit) and sends it to that player; the player's game shows it and sends back pass or fail. The host waits for the answer up to the time limit plus a small allowance for lag, and treats no answer as a fail (**guess**). If nobody plays the Paladin, there are no parries.
 - **Story sync:** the host sends the event, votes as they arrive, the timer and the resolved outcome. Everyone builds the same run from the shared seed, but the host's results are final.
@@ -431,9 +431,12 @@ Each milestone ends with a playable or testable build and its acceptance checks 
 **Deferred (designer's decision, 2026-12-12): online co-op.** The full game is built offline first: one player,
 story mode with votes, grid combat with every hero, enemy, skill and ult, the fights, the boss and the quick
 fights. **M7** (local-network multiplayer) and **M8** (Steam) are put aside for later. Groundwork from M7 is
-already in: `NetSession` (offline and ENet; solo uses the same request/result path), the lobby and votes over
-the network, hosted and remote combat sessions, and disconnect handling, checked with the headless smoke runs.
-What's still to do for M7 is the four-window playtest in the acceptance check; M8 is untouched. Until then,
+in (2026-12-13, asked for by the designer): the networking code with unit tests, on a swappable transport
+(section 12): the lobby, class picks, votes and the vote timer, the story outcomes, fights with snapshots, events
+and each player's own prompts, and the disconnect rules, tested over an in-memory network with up to four
+machines, and played end to end over ENet by the headless smoke runs (two and three game windows, a player
+quitting mid-fight, a join refused once the run started, the host closing). What's still to do for M7 is the
+four-window playtest in the acceptance check by a person; M8 (the Steam transport and lobby) is untouched. Until then,
 keep co-op cheap to finish: rules and state stay separate from input and visuals, players act only through
 command objects (`CombatCommand`, votes, picks), the party is always a list of players even with one, and
 networking stays behind `ICombatSession` and `NetSession`. M9 (polish) and M10 (checklist) go ahead offline.
@@ -503,10 +506,11 @@ networking stays behind `ICombatSession` and `NetSession`. M9 (polish) and M10 (
 
 **M7 – Multiplayer over local network**
 - NetSession with offline and ENet transports, Lobby, Class Select with unique picks, synced voting, synced combat, prompts for each player's own hero, and disconnect handling.
+- Built (2026-12-13): `INetTransport` with `LoopbackTransport` (tests) and `ENetTransport` (LAN), `NetHub`, `LobbySync`, `RunSync`, `CombatLink` and `CoopWiring` in `scripts/Net`, unit tested in `tests/Quest.Tests` (NetHubTests, LobbySyncTests, RunSyncTests, CombatLinkTests). Left: the four-window playtest below.
 - Acceptance: four game windows on one PC can host and join, pick four different classes, vote with the timer, and finish a run; each player answers only their own prompts; closing a client mid-fight removes their hero (section 12); closing the host returns everyone to the menu.
 
 **M8 – Steam**
-- The Steam transport, lobbies, invites, Steam names.
+- The Steam transport, lobbies, invites, Steam names. The transport is a new class implementing `INetTransport` (send a packet to a peer or to all, reliable or fast, poll, connected / disconnected / failed events), with the Steam lobby giving the host's id to join; nothing else in the game needs to change.
 - Acceptance: two PCs on different networks, on different Steam accounts, can host, invite, join and finish a run using app id 480; solo still works with Steam closed.
 
 **M9 – HUD, polish and settings**
@@ -563,3 +567,6 @@ Items marked confirmed or decided are settled. The rest are still guesses to con
 40. **Test menu (guess):** the second mixed test fight and a boss test that picks any of the three new boss fights are main menu options next to the quick fight.
 41. **Time of day (asked by the designer 2026-12-12):** every story event has a fixed `timeOfDay`, day or night, and its scene is drawn that way; a fight takes the mood and time of day of the last story event before it. **Guesses:** a fight with no story event before it (and the quick test fights) is day with the `day` mood; which events are at night (15 of 49: the tavern, fog, cove, gravedigger, frozen lake, storm, ghost ship, singing graves, knight's grave, glowing orchard and the crypt-mood events); a `dusk` event by day keeps its evening light.
 42. **Parry length (asked by the designer 2026-12-12):** the Paladin's parry needs 8 arrows. **Guess:** its timer is 4 s, half a second per arrow as before and the same as the Cleric's 8-arrow heal (`paladin.parryWindow`).
+43. **Refused joins (guess, 2026-12-13):** a player turned away (the game is full, or the run has started) is told why and then disconnected by the host. ENet takes one more connection than the lobby has seats, so a fifth player hears "The game is full." instead of timing out.
+44. **No coming back (guess):** a player who drops mid-run can't rejoin that run (it counts as joining once the run has started); they can join the next one from the lobby.
+45. **Player names (guess):** joiners are "Player 2" to "Player 4", taking the lowest number nobody in the lobby has, until Steam names arrive with M8.

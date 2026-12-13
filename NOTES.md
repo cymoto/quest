@@ -31,9 +31,9 @@ focus from a mouse click, so WASD can't type into it by accident. Debug keys:
 
 ## Code layout
 
-- `scripts/Core`, `Data`, `Story`, `Campaign`, `Combat`: pure C# rules with no Godot types. They are compiled
-  into the game and also into the test project, so rules tests run with plain `dotnet test`.
-- `scripts/Autoload`, `Net`, `UI`, `Scenes`: Godot nodes.
+- `scripts/Core`, `Data`, `Story`, `Campaign`, `Combat`, `Net`: pure C# rules with no Godot types. They are
+  compiled into the game and also into the test project, so rules tests run with plain `dotnet test`.
+- `scripts/Autoload`, `UI`, `Scenes`: Godot nodes (and `ENetTransport`, the one transport that needs Godot).
 - `tests/Quest.Tests`: rules tests (xUnit). Run `dotnet test tests/Quest.Tests` from the project folder.
   The plan suggested a runner inside Godot such as GdUnit4; a plain .NET test project was chosen instead
   because the rules code has no Godot types, so tests run fast from Rider or the command line without the editor.
@@ -96,6 +96,11 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | A test boss from the main menu is labelled with its fight title ("The Mountain King"); in a run the boss keeps the villain's name | `DebugFightTools.QuickSetup` |
 | A burrowed grave worm and a faded wraith or admiral are drawn at 35% opacity; a 0-damage hit floats no number, a blocked lich hit floats "immune" | `EnemyView.SeeThroughPoses`, `CombatPresenter.ShowEnemyHit` |
 | Effect timings not in effects.json: the tide sweeps the grid in 0.6 s, a screen shake lasts 0.35 s (3 px at full strength, half for a boulder landing), warnings blink every 0.05 s in their last 0.3 s | `TideSweep`, `ScreenShake`, `GroundMarks` |
+| A refused joiner is told why, then disconnected (ENet's "disconnect later", so the refusal still arrives); ENet allows one connection more than the lobby's seats so a fifth player hears "full" | `LobbySync.Refuse`, `NetSession.OpenHost` |
+| A dropped player can't rejoin the same run; joiners take the lowest free "Player N" name | `LobbySync.RefusalFor`, `LobbySync.FreePlayerName` |
+| The vote timer is sent with the run start (0 in solo), so every machine counts the same one | `RunSync.RunStart` |
+| The host sends each stop's ending (on to the next stop, a fight's result) once, however often its button is pressed | `RunSync.FinishStoryNode`, `RunSync.FinishFight` |
+| A message whose payload isn't valid JSON is logged and dropped rather than crashing the host | `NetHub.Deliver` |
 
 ## Solo balance run (milestone 5)
 
