@@ -13,7 +13,7 @@ namespace Quest.Tests;
 public sealed class FakeSteamNetwork : ITestNetwork
 {
     private readonly List<FakeSteamSockets> _machines = new();
-    private readonly List<SteamTransport> _transports = new();
+    private readonly List<INetTransport> _transports = new();
     private readonly Dictionary<uint, (FakeSteamSockets A, FakeSteamSockets B)> _links = new();
     private uint _nextHandle = 100;
     private uint _nextAccount = 2;
@@ -48,7 +48,8 @@ public sealed class FakeSteamNetwork : ITestNetwork
         return machine;
     }
 
-    private SteamTransport Track(SteamTransport transport)
+    /// <summary>Polls this transport in Flush too (for transports made outside Host() and Join()).</summary>
+    public T Track<T>(T transport) where T : INetTransport
     {
         _transports.Add(transport);
         return transport;
