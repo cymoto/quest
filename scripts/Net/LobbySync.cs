@@ -15,20 +15,23 @@ public sealed class LobbySync
     public const string RunStartedMessage = "The run has already started.";
     public const string HostLeftMessage = "The host left the game.";
     public const string NoHostMessage = "Could not connect to the host.";
+    public const int NameLimit = PlayerNames.Limit;
 
     private readonly NetHub _hub;
     private bool _accepted;
+    // The name this player asks to be shown by (their Steam name); sent with the hello.
+    private string _myName = "";
 
     public LobbySync(NetHub hub)
     {
         _hub = hub;
-        _hub.OnRequest<string>(NetMessages.Hello, (from, _) => OnHello(from));
+        _hub.OnRequest<string>(NetMessages.Hello, OnHello);
         _hub.OnRequest<string>(NetMessages.Pick, (from, classKey) => ShareIf(Lobby.TryPick(from, classKey)));
         _hub.OnRequest<object>(NetMessages.Lock, (from, _) => ShareIf(Lobby.TryLock(from)));
         _hub.On<string>(NetMessages.Refused, (_, reason) => End($"Could not join: {reason}"));
         _hub.On<LobbyState>(NetMessages.Lobby, (_, lobby) => OnLobby(lobby));
         _hub.On<string>(NetMessages.Screen, (_, screen) => ScreenOpened?.Invoke(screen));
-        _hub.ConnectedToHost += () => _hub.ToHost(NetMessages.Hello, "");
+        _hub.ConnectedToHost += () => _hub.ToHost(NetMessages.Hello, _myName);
         _hub.ConnectionFailed += () => End(NoHostMessage);
         _hub.HostLost += () => End(HostLeftMessage);
         _hub.PeerLeft += OnPeerLeft;
@@ -64,19 +67,24 @@ public sealed class LobbySync
         Lobby.Add(NetHub.HostId, "You", isHost: true);
     }
 
-    /// <summary>Opens a game on this transport and waits for others.</summary>
-    public void HostGame(INetTransport transport)
+    /// <summary>Opens a game on this transport and waits for others, shown by this name (blank: "Host").</summary>
+    public void HostGame(INetTransport transport, string name = "")
     {
         _hub.HostWith(transport);
         Lobby = new LobbyState();
-        Lobby.Add(NetHub.HostId, "Host", isHost: true);
+        var shown = PlayerNames.Clean(name);
+        Lobby.Add(NetHub.HostId, shown.Length > 0 ? shown : "Host", isHost: true);
     }
 
-    /// <summary>Starts joining; Accepted follows when the host lets us in, or Ended when it doesn't.</summary>
-    public void JoinGame(INetTransport transport)
+    /// <summary>
+    /// Starts joining, asking to be shown by this name (blank: "Player N"). Accepted follows when the host lets
+    /// us in, or Ended when it doesn't.
+    /// </summary>
+    public void JoinGame(INetTransport transport, string name = "")
     {
         Lobby = new LobbyState();
         _accepted = false;
+        _myName = name ?? "";
         _hub.JoinWith(transport);
     }
 
@@ -107,12 +115,12 @@ public sealed class LobbySync
     // ---- the host's side ----
 
     /// <summary>A client asks to join. Too late (run started) or too many: refuse and drop them.</summary>
-    private void OnHello(int from)
+    private void OnHello(int from, string name)
     {
         if (from == _hub.MyId || Lobby.Player(from) != null) { ShareLobby(); return; }
         string refusal = RefusalFor();
         if (refusal != null) { Refuse(from, refusal); return; }
-        Lobby.Add(from, FreePlayerName(), isHost: false);
+        Lobby.Add(from, PlayerNames.Pick(name, Lobby.Players.Select(p => p.Name).ToList()), isHost: false);
         ShareLobby();
     }
 
@@ -122,14 +130,6 @@ public sealed class LobbySync
     {
         _hub.ToPeer(peerId, NetMessages.Refused, reason);
         _hub.Kick(peerId);
-    }
-
-    /// <summary>"Player 2" to "Player 4": the lowest number nobody in the lobby has.</summary>
-    private string FreePlayerName()
-    {
-        int number = 2;
-        while (Lobby.Players.Any(p => p.Name == $"Player {number}")) number++;
-        return $"Player {number}";
     }
 
     private void ShareIf(bool changed)

@@ -41,10 +41,10 @@ public abstract class LobbySyncTests
         _host.Lobby.HostGame(_network.Host());
     }
 
-    private Machine Join()
+    private Machine Join(string name = "")
     {
         var client = new Machine();
-        client.Lobby.JoinGame(_network.Join());
+        client.Lobby.JoinGame(_network.Join(), name);
         _network.Flush();
         return client;
     }
@@ -80,6 +80,36 @@ public abstract class LobbySyncTests
             Assert.Equal(_host.State.Players.Select(p => p.PlayerId), machine.State.Players.Select(p => p.PlayerId));
         Assert.Equal(second.Id, second.Lobby.LocalPlayer.PlayerId);
         Assert.False(second.Lobby.LocalPlayer.IsHost);
+    }
+
+    [Fact]
+    public void A_player_who_joins_with_a_name_is_shown_by_it_and_a_blank_name_gets_a_number()
+    {
+        var named = Join("Rowan");
+        var blank = Join("   ");
+        Assert.Equal("Rowan", _host.State.Player(named.Id).Name);
+        Assert.Equal("Player 2", _host.State.Player(blank.Id).Name);
+        Assert.Equal("Rowan", blank.State.Player(named.Id).Name);
+    }
+
+    [Fact]
+    public void Names_are_trimmed_and_cut_to_the_limit()
+    {
+        var player = Join("  " + new string('a', LobbySync.NameLimit + 5) + "  ");
+        Assert.Equal(new string('a', LobbySync.NameLimit), _host.State.Player(player.Id).Name);
+    }
+
+    [Fact]
+    public void Two_players_with_the_same_name_are_told_apart()
+    {
+        var host = new Machine();
+        var network = NewNetwork();
+        host.Lobby.HostGame(network.Host(), "Sam");
+        var client = new Machine();
+        client.Lobby.JoinGame(network.Join(), "Sam");
+        network.Flush();
+        Assert.Equal("Sam", host.State.Player(NetHub.HostId).Name);
+        Assert.Equal("Sam (2)", host.State.Player(client.Id).Name);
     }
 
     [Fact]
