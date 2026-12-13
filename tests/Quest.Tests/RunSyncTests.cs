@@ -8,9 +8,11 @@ using Xunit;
 namespace Quest.Tests;
 
 /// <summary>A run shared between machines: the same run everywhere, votes checked by the host, the same outcomes.</summary>
-public class RunSyncTests
+public abstract class RunSyncTests
 {
-    private static CoopTestKit Group() => new(HeroClasses.Paladin, HeroClasses.Elf, HeroClasses.Cleric);
+    protected abstract ITestNetwork NewNetwork();
+
+    private CoopTestKit Group() => new(NewNetwork(), HeroClasses.Paladin, HeroClasses.Elf, HeroClasses.Cleric);
 
     [Fact]
     public void Every_machine_builds_the_same_run_from_the_hosts_seed()
@@ -199,4 +201,16 @@ public class RunSyncTests
         Assert.False(late.Hub.IsOnline);
         Assert.Equal(3, kit.Host.Lobby.Lobby.Players.Count);
     }
+}
+
+/// <summary>A shared run on the in-memory network.</summary>
+public sealed class RunSyncTestsOverLoopback : RunSyncTests
+{
+    protected override ITestNetwork NewNetwork() => new LoopbackTestNetwork();
+}
+
+/// <summary>A shared run on SteamTransport over a fake Steam.</summary>
+public sealed class RunSyncTestsOverSteam : RunSyncTests
+{
+    protected override ITestNetwork NewNetwork() => new FakeSteamNetwork();
 }

@@ -12,18 +12,21 @@ using Xunit;
 namespace Quest.Tests;
 
 /// <summary>A fight shared over the in-memory network: the host runs it, a client watches it and plays its own hero.</summary>
-public class CombatLinkTests
+public abstract class CombatLinkTests
 {
+    protected abstract ITestNetwork NewNetwork();
+
     private const double Frame = 1.0 / 60;
 
-    private readonly NetTestKit _net = new();
+    private readonly NetTestKit _net;
     private readonly CombatSim _sim;
     private readonly HostedCombatSession _host;
     private readonly RemoteCombatSession _client;
 
     /// <summary>The host plays the Elf (player 1); the client plays the Cleric (player 2), standing behind the Elf.</summary>
-    public CombatLinkTests()
+    protected CombatLinkTests()
     {
+        _net = new NetTestKit(NewNetwork());
         _sim = CombatTestKit.Fight(CombatTestKit.QuietTuning(), ("elf", 2, 3), ("cleric", 2, 2));
         Assert.Equal(_net.Client.MyId, _sim.Heroes[1].PlayerId);
         _host = CombatLink.Host(_net.Host, new LocalCombatSession(_sim, NetHub.HostId));
@@ -127,4 +130,16 @@ public class CombatLinkTests
         Play(Frame);
         Assert.Equal(before, Cleric.Pos);
     }
+}
+
+/// <summary>A shared fight on the in-memory network.</summary>
+public sealed class CombatLinkTestsOverLoopback : CombatLinkTests
+{
+    protected override ITestNetwork NewNetwork() => new LoopbackTestNetwork();
+}
+
+/// <summary>A shared fight on SteamTransport over a fake Steam.</summary>
+public sealed class CombatLinkTestsOverSteam : CombatLinkTests
+{
+    protected override ITestNetwork NewNetwork() => new FakeSteamNetwork();
 }

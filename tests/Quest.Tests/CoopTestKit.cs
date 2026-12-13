@@ -8,7 +8,7 @@ using Quest.Story;
 namespace Quest.Tests;
 
 /// <summary>
-/// A whole co-op group in one test: a host and clients on an in-memory network, each machine with its own
+/// A whole co-op group in one test: a host and clients on a test network (in memory or a fake Steam), each machine with its own
 /// hub, lobby and run, wired together the way the game's autoloads wire them (CoopWiring).
 /// </summary>
 public sealed class CoopTestKit
@@ -37,15 +37,16 @@ public sealed class CoopTestKit
         public int Id => Hub.MyId;
     }
 
-    public LoopbackNetwork Network { get; } = new();
+    public ITestNetwork Network { get; }
     public Machine Host { get; } = new();
     public List<Machine> Clients { get; } = new();
     public IEnumerable<Machine> Everyone => Clients.Prepend(Host);
     public Machine Client => Clients[0];
 
     /// <summary>A lobby with these classes picked and locked: the host takes the first.</summary>
-    public CoopTestKit(params string[] classes)
+    public CoopTestKit(ITestNetwork network, params string[] classes)
     {
+        Network = network;
         Host.Lobby.HostGame(Network.Host());
         foreach (var _ in classes.Skip(1)) Join();
         var machines = Everyone.ToList();

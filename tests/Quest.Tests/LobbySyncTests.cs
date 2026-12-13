@@ -7,8 +7,10 @@ using Xunit;
 namespace Quest.Tests;
 
 /// <summary>Hosting, joining, class picks and leaving, between machines on the in-memory network.</summary>
-public class LobbySyncTests
+public abstract class LobbySyncTests
 {
+    protected abstract ITestNetwork NewNetwork();
+
     /// <summary>One machine's lobby, with what it was told.</summary>
     private sealed class Machine
     {
@@ -30,10 +32,14 @@ public class LobbySyncTests
         public int Id => Hub.MyId;
     }
 
-    private readonly LoopbackNetwork _network = new();
+    private readonly ITestNetwork _network;
     private readonly Machine _host = new();
 
-    public LobbySyncTests() => _host.Lobby.HostGame(_network.Host());
+    protected LobbySyncTests()
+    {
+        _network = NewNetwork();
+        _host.Lobby.HostGame(_network.Host());
+    }
 
     private Machine Join()
     {
@@ -201,8 +207,20 @@ public class LobbySyncTests
     public void A_join_with_nobody_hosting_ends_with_a_message()
     {
         var lonely = new Machine();
-        lonely.Lobby.JoinGame(new LoopbackNetwork().Join());
+        lonely.Lobby.JoinGame(NewNetwork().Join());
         lonely.Hub.Poll();
         Assert.Equal(new[] { LobbySync.NoHostMessage }, lonely.Ended);
     }
+}
+
+/// <summary>The lobby on the in-memory network.</summary>
+public sealed class LobbySyncTestsOverLoopback : LobbySyncTests
+{
+    protected override ITestNetwork NewNetwork() => new LoopbackTestNetwork();
+}
+
+/// <summary>The lobby on SteamTransport over a fake Steam.</summary>
+public sealed class LobbySyncTestsOverSteam : LobbySyncTests
+{
+    protected override ITestNetwork NewNetwork() => new FakeSteamNetwork();
 }

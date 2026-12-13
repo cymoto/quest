@@ -3,15 +3,16 @@ using Quest.Net;
 
 namespace Quest.Tests;
 
-/// <summary>Several machines on one in-memory network: a host hub and client hubs, all on a LoopbackNetwork.</summary>
+/// <summary>Several machines on one test network (in memory or a fake Steam): a host hub and client hubs.</summary>
 public sealed class NetTestKit
 {
-    public LoopbackNetwork Network { get; } = new();
+    public ITestNetwork Network { get; }
     public NetHub Host { get; } = new();
     public List<NetHub> Clients { get; } = new();
 
-    public NetTestKit(int clients = 1)
+    public NetTestKit(ITestNetwork network, int clients = 1)
     {
+        Network = network;
         Host.HostWith(Network.Host());
         for (int i = 0; i < clients; i++) Join();
         Network.Flush();

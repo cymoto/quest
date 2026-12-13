@@ -5,8 +5,10 @@ using Xunit;
 namespace Quest.Tests;
 
 /// <summary>The message hub over the in-memory network: requests go to the host, results go to everyone.</summary>
-public class NetHubTests
+public abstract class NetHubTests
 {
+    protected abstract ITestNetwork NewNetwork();
+
     private sealed record Ping(string Text);
 
     [Fact]
@@ -27,7 +29,7 @@ public class NetHubTests
     [Fact]
     public void A_clients_request_reaches_the_host_with_the_clients_id()
     {
-        var kit = new NetTestKit();
+        var kit = new NetTestKit(NewNetwork());
         int from = 0;
         kit.Host.OnRequest<Ping>("ask", (id, _) => from = id);
         kit.Client.ToHost("ask", new Ping("hi"));
@@ -39,7 +41,7 @@ public class NetHubTests
     [Fact]
     public void A_result_reaches_every_machine_including_the_host()
     {
-        var kit = new NetTestKit(clients: 3);
+        var kit = new NetTestKit(NewNetwork(), clients: 3);
         var got = new List<int>();
         kit.Host.On<Ping>("tell", (_, _) => got.Add(kit.Host.MyId));
         foreach (var client in kit.Clients) client.On<Ping>("tell", (from, _) => { Assert.Equal(NetHub.HostId, from); got.Add(client.MyId); });
@@ -52,7 +54,7 @@ public class NetHubTests
     [Fact]
     public void Requests_only_go_to_request_handlers_and_results_only_to_result_handlers()
     {
-        var kit = new NetTestKit();
+        var kit = new NetTestKit(NewNetwork());
         var seen = new List<string>();
         kit.Host.On<Ping>("x", (_, _) => seen.Add("host result"));
         kit.Client.OnRequest<Ping>("y", (_, _) => seen.Add("client request"));
@@ -65,7 +67,7 @@ public class NetHubTests
     [Fact]
     public void ToPeer_reaches_one_client_and_ToClients_skips_the_host()
     {
-        var kit = new NetTestKit(clients: 2);
+        var kit = new NetTestKit(NewNetwork(), clients: 2);
         var one = new List<string>();
         var clients = new List<string>();
         kit.Host.On<Ping>("one", (_, _) => one.Add("host"));
@@ -86,7 +88,7 @@ public class NetHubTests
     [Fact]
     public void Fast_messages_may_be_lost_but_reliable_ones_always_arrive()
     {
-        var kit = new NetTestKit();
+        var kit = new NetTestKit(NewNetwork());
         kit.Network.DropFastMessages = true;
         var seen = new List<string>();
         kit.Client.On<Ping>("snap", (_, _) => seen.Add("snap"));
@@ -100,7 +102,7 @@ public class NetHubTests
     [Fact]
     public void Joining_tells_the_client_it_is_in_and_the_host_who_came()
     {
-        var network = new LoopbackNetwork();
+        var network = NewNetwork();
         var host = new NetHub();
         host.HostWith(network.Host());
         var client = new NetHub();
@@ -119,7 +121,7 @@ public class NetHubTests
     [Fact]
     public void Joining_when_nobody_hosts_fails_and_goes_back_offline()
     {
-        var network = new LoopbackNetwork();
+        var network = NewNetwork();
         var client = new NetHub();
         bool failed = false;
         client.ConnectionFailed += () => failed = true;
@@ -132,7 +134,7 @@ public class NetHubTests
     [Fact]
     public void A_client_leaving_tells_the_host()
     {
-        var kit = new NetTestKit(clients: 2);
+        var kit = new NetTestKit(NewNetwork(), clients: 2);
         int left = 0;
         kit.Host.PeerLeft += id => left = id;
         int leaverId = kit.Clients[0].MyId;
@@ -147,7 +149,7 @@ public class NetHubTests
     [Fact]
     public void The_host_leaving_tells_every_client_and_they_go_offline()
     {
-        var kit = new NetTestKit(clients: 2);
+        var kit = new NetTestKit(NewNetwork(), clients: 2);
         int lost = 0;
         foreach (var client in kit.Clients) client.HostLost += () => lost++;
         kit.Host.Leave();
@@ -160,7 +162,7 @@ public class NetHubTests
     [Fact]
     public void A_kicked_client_still_gets_the_messages_sent_before_the_kick()
     {
-        var kit = new NetTestKit();
+        var kit = new NetTestKit(NewNetwork());
         string reason = null;
         bool lost = false;
         kit.Client.On<string>("refused", (_, text) => reason = text);
@@ -200,4 +202,16 @@ public class NetHubSafetyTests
         network.Flush();
         Assert.Equal(1, calls);
     }
+}
+
+/// <summary>The message hub on the in-memory network.</summary>
+public sealed class NetHubTestsOverLoopback : NetHubTests
+{
+    protected override ITestNetwork NewNetwork() => new LoopbackTestNetwork();
+}
+
+/// <summary>The message hub on SteamTransport over a fake Steam.</summary>
+public sealed class NetHubTestsOverSteam : NetHubTests
+{
+    protected override ITestNetwork NewNetwork() => new FakeSteamNetwork();
 }
