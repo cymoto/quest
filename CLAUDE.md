@@ -32,7 +32,7 @@ and Godot. Wherever the code uses a Godot or game-dev idea, explain it in a shor
 node, scene, autoload, signal, tween, CanvasLayer, theme or resource is; when _Ready, _EnterTree, _Process,
 _Draw and _UnhandledInput run; what delta time is and why speeds and timers multiply by it; why something is
 an autoload; input actions, focus, anchors and containers. Explain why, not only what. This applies to
-everything in scripts/Autoload, scripts/Scenes and scripts/UI, both existing code you touch and anything new.
+everything in scripts/Autoload, scripts/Platform (the Steamworks adapters), scripts/Scenes and scripts/UI, both existing code you touch and anything new.
 The pure rules code keeps ordinary comments.
 
 ## Project rules

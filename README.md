@@ -121,6 +121,27 @@ The same driver can test local-network play: `-- --smoke-host 2` in one terminal
 Instead of clicking, you can give the instances launch arguments in that dialog: `-- --host` for the first and
 `-- --join` for the others. From a terminal: `godot --path . -- --host` and `godot --path . -- --join 127.0.0.1`.
 
+### Playing over Steam
+
+Steam games run as Valve's free test app 480 ("Spacewar") until Quest has its own app id; it's set in
+`data/steam.json`. You need two computers, each with Steam open and signed in to a different account, and the
+two accounts must be Steam friends. On each computer, pull main and press **F5** (or run an exported build).
+
+1. On the first computer press **Host on Steam**. The lobby opens with your Steam name and an **Invite Steam
+   friends** box on the right.
+2. Press **Invite** beside your friend's name (or use **Steam invite window**, which only works where the Steam
+   overlay shows).
+3. On the second computer, accept the invite in Steam. If Quest is open it joins by itself; if it isn't, Steam
+   starts it and it joins. Both names show in the lobby.
+4. Play as on LAN: pick different classes, lock in, vote, fight. Then try closing the second game mid-fight
+   (its hero leaves the run) and closing the host (the other player goes back to the menu with "The host left
+   the game."). A friend who accepts an invite after the run started is told "The run has already started."
+5. For the full check (PLAN.md M8), put the second computer on another network, such as a phone hotspot.
+
+Steam closed? **Host on Steam** is greyed out and says so; solo and LAN work as before. The log (F1) shows each
+Steam step: started, lobby made, in lobby, connecting, connected. Your friends see you playing "Spacewar"; that's
+normal with app 480.
+
 ### Controls
 
 Move with WASD or the arrow keys. Basic attack: J, Space or the left mouse button (hold to repeat).
@@ -166,14 +187,16 @@ Rules (pure C#):
 | `scripts/Campaign` | `CampaignGenerator` (builds a run's 13 stops from a seed), `CampaignRun` (where the party is, story votes, fight results, the vote log) |
 | `scripts/Story` | `VoteSession` and `VoteCounter` (collecting and counting votes, tie-breaks), `EventResolver` (applies the winning and outvoted outcomes), the story event model and three registries of small handlers: `Effects/` (stat, heal, spawn, if...), `Conditions/` (votes, share, chance...), `Targets/` (voters, weakest, a class...) |
 | `scripts/Combat/Net` | `HostedCombatSession` and `RemoteCombatSession` (the host's and a client's side of a shared fight), `CombatWire` (JSON for snapshots, events, commands) |
-| `scripts/Net` | Online co-op rules (plain C#, unit tested): `INetTransport` (the swappable pipe) with `LoopbackNetwork` for tests, `NetHub` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetPacket`, `NetMessages`, `LobbySync` (joining, refusals, picks, leaving), `RunSync` (the shared run: seed, votes, outcomes, fight results, leavers), `CombatLink` (puts a fight on the network), `CoopWiring` (the co-op rules between lobby and run) |
+| `scripts/Net` | Online co-op rules (plain C#, unit tested): `INetTransport` (the swappable pipe) with `LoopbackNetwork` for tests, `PlayerNames` (lobby names), `NetHub` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetPacket`, `NetMessages`, `LobbySync` (joining, refusals, picks, leaving), `RunSync` (the shared run: seed, votes, outcomes, fight results, leavers), `CombatLink` (puts a fight on the network), `CoopWiring` (the co-op rules between lobby and run) |
 | `scripts/Combat` | `CombatSim`, the whole fight as data, advanced by `Step(dt)`. `Units/` (heroes, enemies), `Heroes/` (one kit per class with its abilities), `Enemies/` (the enemy registry and shared moves), `Waves/` (fight plans and the wave director), `Prompts/` (arrow prompts) |
 
 Godot code:
 
 | Folder | What's in it |
 |---|---|
-| `scripts/Autoload` | Nodes that live for the whole game: `Settings` (input actions), `Look` (puts the shared theme on the root window), `Tuning` (loads tuning.json), `GameSession` (opens connections for `LobbySync` and changes screens), `RunState` (loads the story, owns `RunSync`, switches screens for each stop), `NetSession` (owns the `NetHub`, opens ENet connections and polls them each frame), `ENetTransport` (LAN / direct-IP packets), `SmokeRun` (the self-playing check), `Screenshot` (`--screenshot`) |
+| `scripts/Net/Steam` | Steam play as plain C#, tested on a fake Steam: `SteamTransport` (an `INetTransport` over Steam's peer-to-peer connections), `SteamLobbyFlow` (making and joining the friends-only Steam lobby that tells guests the host's Steam id), `SteamPeerIds`, and the `ISteamSockets` / `ISteamLobbies` interfaces |
+| `scripts/Platform` | The thin Steamworks.NET adapters behind those interfaces: `SteamworksSockets`, `SteamworksLobbies` (need Steam running, so they're checked by playing) |
+| `scripts/Autoload` | Nodes that live for the whole game: `SteamService` (starts Steam as the app in data/steam.json, runs its callbacks each frame, friends and invites; fails soft without Steam), `Settings` (input actions), `Look` (puts the shared theme on the root window), `Tuning` (loads tuning.json), `GameSession` (opens connections for `LobbySync` and changes screens), `RunState` (loads the story, owns `RunSync`, switches screens for each stop), `NetSession` (owns the `NetHub` and the `SteamLobbyFlow`, opens ENet connections and polls both each frame), `ENetTransport` (LAN / direct-IP packets), `SmokeRun` (the self-playing check), `Screenshot` (`--screenshot`) |
 | `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `RunEndScreen`, `Gallery` |
 | `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `ClassInfo`, `ClassCard`, `HeroPortrait`), `Menu/` (the main menu's castle backdrop and drifting clouds), `Story/` (run map, scene strip, scene motion shader settings, choices, outcomes, party panel) and `Combat/` views: fight backdrop, grid, heroes, enemies, shots, prompts, `GroundMarks` (warning squares, rubble, the lich's crystal links), `Effects/` (explosions and the frost beam as `Flipbook`s, the `TideSweep`, `ScreenShake`), and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: party frames, player panel, ability bar, fight info) |
 
@@ -242,5 +265,6 @@ event from each twin pair (49 events), and the UI has the black and teal theme w
 
 **Online co-op:** the networking code for M7 (local network) is in with unit tests, on a swappable transport,
 and the smoke runs play whole runs over ENet with two and three windows; it still needs a four-window playtest by
-a person. M8 (Steam) is still to do: it is a new transport behind `INetTransport`, planned step by step in STEAM_PLAN.md. Facing up and down (M6.6) was dropped; its unused sprites stay in the assets. Next offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
+a person. M8 (Steam) is built (STEAM_PLAN.md): a Steam transport and Steam lobbies with invites and Steam names, unit
+tested on a fake Steam; it needs the two-computer playtest in "Playing over Steam" above. Facing up and down (M6.6) was dropped; its unused sprites stay in the assets. Next offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
 See PLAN.md section 16.

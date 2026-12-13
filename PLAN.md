@@ -511,6 +511,7 @@ networking stays behind `ICombatSession` and `NetSession`. M9 (polish) and M10 (
 
 **M8 – Steam**
 - The Steam transport, lobbies, invites, Steam names (planned step by step in STEAM_PLAN.md). The transport is a new class implementing `INetTransport` (send a packet to a peer or to all, reliable or fast, poll, connected / disconnected / failed events), with the Steam lobby giving the host's id to join; nothing else in the game needs to change.
+- Built (2026-12-13, see STEAM_PLAN.md): Steamworks.NET.AnyCPU; `SteamTransport` and `SteamLobbyFlow` in `scripts/Net/Steam`, tested on a fake Steam (the lobby, run and fight tests run over it too); `SteamService` autoload, Host on Steam, invites (Steam's window and an in-game friends list), `+connect_lobby`, Steam names. Left: the two-PC playtest below.
 - Acceptance: two PCs on different networks, on different Steam accounts, can host, invite, join and finish a run using app id 480; solo still works with Steam closed.
 
 **M9 – HUD, polish and settings**
@@ -569,4 +570,4 @@ Items marked confirmed or decided are settled. The rest are still guesses to con
 42. **Parry length (asked by the designer 2026-12-12):** the Paladin's parry needs 8 arrows. **Guess:** its timer is 4 s, half a second per arrow as before and the same as the Cleric's 8-arrow heal (`paladin.parryWindow`).
 43. **Refused joins (guess, 2026-12-13):** a player turned away (the game is full, or the run has started) is told why and then disconnected by the host. ENet takes one more connection than the lobby has seats, so a fifth player hears "The game is full." instead of timing out.
 44. **No coming back (guess):** a player who drops mid-run can't rejoin that run (it counts as joining once the run has started); they can join the next one from the lobby.
-45. **Player names (guess):** joiners are "Player 2" to "Player 4", taking the lowest number nobody in the lobby has, until Steam names arrive with M8.
+45. **Player names (guess):** players show their Steam name (cut to 20 letters, " (2)" added to a repeat); without one, joiners are "Player 2" to "Player 4", taking the lowest number nobody in the lobby has.

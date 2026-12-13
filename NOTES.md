@@ -34,6 +34,8 @@ focus from a mouse click, so WASD can't type into it by accident. Debug keys:
 - `scripts/Core`, `Data`, `Story`, `Campaign`, `Combat`, `Net`: pure C# rules with no Godot types. They are
   compiled into the game and also into the test project, so rules tests run with plain `dotnet test`.
 - `scripts/Autoload`, `UI`, `Scenes`: Godot nodes (and `ENetTransport`, the one transport that needs Godot).
+- `scripts/Platform`: the Steamworks.NET adapters (`SteamworksSockets`, `SteamworksLobbies`). They need the Steam
+  client, so they stay out of the test project; the logic they serve (`scripts/Net/Steam`) is tested on a fake.
 - `tests/Quest.Tests`: rules tests (xUnit). Run `dotnet test tests/Quest.Tests` from the project folder.
   The plan suggested a runner inside Godot such as GdUnit4; a plain .NET test project was chosen instead
   because the rules code has no Godot types, so tests run fast from Rider or the command line without the editor.
@@ -41,6 +43,11 @@ focus from a mouse click, so WASD can't type into it by accident. Debug keys:
 ## Exporting
 
 Add `*.json` to the export preset's "non-resource files" filter so data/ and the sprite JSON ship with the game.
+Steam: the Steamworks.NET.AnyCPU package brings `steam_api` for each platform in the build's `runtimes/` folder,
+and its loader finds it in Godot's exported `data_Quest_<platform>` folder (check an export on each platform before
+relying on it). Outside the Steam client, `SteamService` writes `steam_appid.txt` (from data/steam.json) into the
+game's user:// folder and starts Steam from there, so no file needs to sit next to the game. For a store release
+with a real app id, Mac builds will also need `libsteam_api.dylib` signed with the app.
 
 ## Guesses taken while building
 
@@ -97,7 +104,12 @@ These are in addition to PLAN.md section 17. Each sits behind one tuning value o
 | A burrowed grave worm and a faded wraith or admiral are drawn at 35% opacity; a 0-damage hit floats no number, a blocked lich hit floats "immune" | `EnemyView.SeeThroughPoses`, `CombatPresenter.ShowEnemyHit` |
 | Effect timings not in effects.json: the tide sweeps the grid in 0.6 s, a screen shake lasts 0.35 s (3 px at full strength, half for a boulder landing), warnings blink every 0.05 s in their last 0.3 s | `TideSweep`, `ScreenShake`, `GroundMarks` |
 | A refused joiner is told why, then disconnected (ENet's "disconnect later", so the refusal still arrives); ENet allows one connection more than the lobby's seats so a fifth player hears "full" | `LobbySync.Refuse`, `NetSession.OpenHost` |
-| A dropped player can't rejoin the same run; joiners take the lowest free "Player N" name | `LobbySync.RefusalFor`, `LobbySync.FreePlayerName` |
+| A dropped player can't rejoin the same run; joiners without a name take the lowest free "Player N" | `LobbySync.RefusalFor`, `PlayerNames.Pick` |
+| Lobby names are the Steam name (on LAN too when Steam is open), trimmed and cut to 20 letters; a repeated name gets " (2)" | `PlayerNames.Limit`, `PlayerNames.Pick` |
+| On Steam a player's id is their Steam account number (host 1), so host and client agree without a handshake | `SteamPeerIds.PeerIdFor` |
+| The Steam lobby stops taking friends while a run is under way and opens again after | `SteamLobbyFlow.KeepJoinable` |
+| The lobby screen lists up to 7 online friends with Invite buttons, refreshed every 5 s, besides Steam's own invite window | `SteamInvitePanel` |
+| A second connection from a Steam user who is already in is closed | `SteamTransport.HandleOnHost` |
 | The vote timer is sent with the run start (0 in solo), so every machine counts the same one | `RunSync.RunStart` |
 | The host sends each stop's ending (on to the next stop, a fight's result) once, however often its button is pressed | `RunSync.FinishStoryNode`, `RunSync.FinishFight` |
 | A message whose payload isn't valid JSON is logged and dropped rather than crashing the host | `NetHub.Deliver` |

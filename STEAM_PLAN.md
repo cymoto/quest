@@ -108,6 +108,10 @@ The others:
 
 ### Steps, in order
 
+**Status (2026-12-13): steps 1 to 8 are built.** Commits: 0319ab1 (steps 1 to 4), 8ce4af7 (step 5), 5b462fe
+(step 6), e1a07e6 (step 7), then the docs. What's left is the playtests under "How it's tested". Where the build
+differs from this plan, the step says so below.
+
 Each step is its own commit. For every rules step, the test comes first and is seen to fail, then the code, and
 `dotnet build` and `dotnet test tests/Quest.Tests` pass.
 
@@ -120,6 +124,9 @@ Each step is its own commit. For every rules step, the test comes first and is s
 - New `scripts/Net/Steam/SteamPeerIds.cs`. The host is always 1. A client's Steam id gets the lowest free number
   from 2 up, the same number when it's looked up again, and the number is freed when it leaves.
 - Test `SteamPeerIdsTests`.
+- *As built:* a client's id is its Steam account number (the low part of its Steam id) instead of a handed-out
+  number. A client can't learn a number the host picks without an extra message, and both sides already know the
+  account number, so they agree with no handshake. Ids are still unique and stable, and the host is still 1.
 
 **Step 3: the socket interface and its fake**
 - New `scripts/Net/Steam/ISteamSockets.cs`. It covers only the calls we use:
@@ -176,15 +183,17 @@ Each step is its own commit. For every rules step, the test comes first and is s
 - Tests `SteamLobbyFlowTests` with a fake `ISteamLobbies`, including the command-line parsing.
 
 **Step 7: the Godot side (checked by playing; Steam can't run in tests)**
-- **`scripts/Steam/SteamworksSockets.cs` and `SteamworksLobbies.cs`:** the two adapters, each a few dozen lines of
+- **`scripts/Platform/SteamworksSockets.cs` and `SteamworksLobbies.cs`:** the two adapters, each a few dozen lines of
   calls to `SteamNetworkingSockets`, `SteamMatchmaking` and `SteamFriends` plus Steamworks.NET's `Callback<T>` and
-  `CallResult<T>`. They sit outside the rules folders, so the tests never load Steam.
+  `CallResult<T>`. They sit outside the rules folders, so the tests never load Steam. (*As built:* the folder is
+  `scripts/Platform`, because a `Steam` namespace would clash with Steamworks.NET's own names.)
 - **New `scripts/Autoload/SteamService.cs` autoload:**
   - Starts Steam with `SteamAPI.InitEx` and keeps the reason if it fails, then sets up relay access early.
   - Calls `SteamAPI.RunCallbacks` every frame in `_Process`, and shuts Steam down in `_ExitTree`.
   - Fails soft: if Steam is closed it logs one line, `IsRunning` is false, and solo and LAN work as before.
   - Registered in project.godot before NetSession.
-- **`NetSession`:** `OpenSteamHost()` and `OpenSteamJoin(lobbyId)`, beside the ENet ones.
+- **`NetSession`:** `OpenSteamHost()` and `OpenSteamJoin(lobbyId)`, beside the ENet ones. (*As built:* NetSession
+  owns a `SteamLobbyFlow`, and `GameSession.HostOnSteam()` / `JoinOnSteam(lobbyId)` drive it.)
 - **`MainMenu`:**
   - A "Host on Steam" button. When Steam isn't running it's disabled, with "Steam isn't running".
   - It joins on its own when Steam reports a join request or the game was started with `+connect_lobby`.
@@ -193,7 +202,8 @@ Each step is its own commit. For every rules step, the test comes first and is s
   - An in-game list of online friends with an Invite button each. Steam's overlay doesn't always show in
     Godot games, especially on Mac, so this list works without it.
 - **`steam_appid.txt`** containing `480` in the project folder, so F5 from the editor runs as app 480. It's kept out
-  of exports.
+  of exports. (*As built:* nothing is committed. `SteamService` writes the file from data/steam.json into the
+  game's user:// folder and starts Steam from there, unless Steam itself launched the game.)
 - Generous comments for Godot and Steam newcomers on all of it: what a callback is, why `RunCallbacks` runs every
   frame, what a lobby is versus a connection, and what the relay is.
 
