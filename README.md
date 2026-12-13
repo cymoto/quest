@@ -242,5 +242,5 @@ event from each twin pair (49 events), and the UI has the black and teal theme w
 
 **Online co-op:** the networking code for M7 (local network) is in with unit tests, on a swappable transport,
 and the smoke runs play whole runs over ENet with two and three windows; it still needs a four-window playtest by
-a person. M8 (Steam) is still to do: it is a new transport behind `INetTransport`. Facing up and down (M6.6) was dropped; its unused sprites stay in the assets. Next offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
+a person. M8 (Steam) is still to do: it is a new transport behind `INetTransport`, planned step by step in STEAM_PLAN.md. Facing up and down (M6.6) was dropped; its unused sprites stay in the assets. Next offline: M9 (HUD polish, settings, audio, the debug log) and M10 (the test checklist).
 See PLAN.md section 16.

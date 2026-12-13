@@ -510,7 +510,7 @@ networking stays behind `ICombatSession` and `NetSession`. M9 (polish) and M10 (
 - Acceptance: four game windows on one PC can host and join, pick four different classes, vote with the timer, and finish a run; each player answers only their own prompts; closing a client mid-fight removes their hero (section 12); closing the host returns everyone to the menu.
 
 **M8 – Steam**
-- The Steam transport, lobbies, invites, Steam names. The transport is a new class implementing `INetTransport` (send a packet to a peer or to all, reliable or fast, poll, connected / disconnected / failed events), with the Steam lobby giving the host's id to join; nothing else in the game needs to change.
+- The Steam transport, lobbies, invites, Steam names (planned step by step in STEAM_PLAN.md). The transport is a new class implementing `INetTransport` (send a packet to a peer or to all, reliable or fast, poll, connected / disconnected / failed events), with the Steam lobby giving the host's id to join; nothing else in the game needs to change.
 - Acceptance: two PCs on different networks, on different Steam accounts, can host, invite, join and finish a run using app id 480; solo still works with Steam closed.
 
 **M9 – HUD, polish and settings**
