@@ -13,6 +13,9 @@ namespace Quest.UI.Combat;
 /// HUD means "heads-up display": the information drawn over the game. It lives on its own CanvasLayer
 /// (see CombatScreen), so it stays on top and doesn't move with the game world.
 /// </summary>
+/// It is a Control rather than a Node2D because it belongs to the UI: it fills the screen with anchors and is
+/// drawn over the game. It draws everything itself in _Draw instead of using Label nodes, which keeps a dense,
+/// fast-changing HUD in a few small files.
 public partial class CombatHud : Control
 {
     private const double BannerSeconds = 1.6;

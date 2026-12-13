@@ -11,6 +11,8 @@ namespace Quest.Scenes;
 /// The Run End screen: victory or defeat, every vote of the run (the split, tie-breaks and who was outvoted),
 /// and each hero's totals from all fights. "Back to lobby" keeps the same group for another run.
 /// Everything shown comes from the run kept in the RunState autoload, which outlives the fight and story scenes.
+/// It's a Control, Godot's base class for UI: controls have a size and anchors and can be laid out by
+/// containers. An autoload is a node Godot creates once at startup and keeps alive across scene changes.
 /// </summary>
 public partial class RunEndScreen : Control
 {
@@ -18,6 +20,7 @@ public partial class RunEndScreen : Control
 
     public override void _Ready()
     {
+        // Anchors pin a control's edges to its parent's edges. FullRect stretches this screen to fill the window.
         SetAnchorsPreset(LayoutPreset.FullRect);
         // Opened on its own from the editor with no finished run: there's nothing to show.
         if (Run == null || !Run.IsOver) { CallDeferred(MethodName.GoToMenu); return; }
@@ -25,6 +28,8 @@ public partial class RunEndScreen : Control
         // ScrollContainer shows a scroll bar when its child is taller than itself.
         var scroll = new ScrollContainer { Position = new Vector2(12, 8), Size = new Vector2(456, 230) };
         AddChild(scroll);
+        // A VBoxContainer stacks its children top to bottom, so labels added to it lay themselves out with no
+        // positions to work out by hand.
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(440, 0) };
         scroll.AddChild(column);
         AddHeader(column);
@@ -70,8 +75,11 @@ public partial class RunEndScreen : Control
         bool host = GameSession.Instance.IsHost;
         var back = Ui.Button(host ? "Back to lobby" : "Leave");
         back.Position = new Vector2(12, 244);
+        // Pressed is a *signal*: Godot's name for an event a node sends out. "+=" subscribes a method to it, like a
+        // C# event, so the method runs whenever the button is clicked or activated with the keyboard.
         back.Pressed += host ? BackToLobby : () => GameSession.Instance.BackToMenu("");
         AddChild(back);
+        // Focus is which control receives keyboard input; grabbing it means Enter presses this button right away.
         back.GrabFocus();
         if (host) return;
         var waiting = Ui.Label("Waiting for the host...", Ui.Normal, Ui.Dim);
@@ -94,6 +102,7 @@ public partial class RunEndScreen : Control
     private static Label Wrapped(string text, int size, Color colour)
     {
         var label = Ui.Label(text, size, colour);
+        // Word wrap needs a width to wrap at, which CustomMinimumSize gives the label.
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         label.CustomMinimumSize = new Vector2(436, 0);
         return label;

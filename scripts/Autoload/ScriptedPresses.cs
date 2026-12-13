@@ -15,6 +15,7 @@ namespace Quest.Autoload;
 /// </summary>
 public sealed class ScriptedPresses
 {
+    // One scheduled press: which action, when it goes down, how long it's held, and how far it has got.
     private sealed class Press
     {
         public string Action;

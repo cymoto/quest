@@ -8,6 +8,8 @@ namespace Quest.UI.Combat.Hud;
 /// shield bars, the class's own meter (faith, cannon) or status, and two pips showing whether skill and ult
 /// are ready.
 /// These are static drawing helpers called from CombatHud._Draw with the HUD node as the canvas.
+/// "Called from _Draw" matters: Godot only lets a node draw inside its own _Draw callback (which runs when the
+/// node asks with QueueRedraw; CombatHud does for every new snapshot), so these helpers never keep state between frames.
 /// </summary>
 public static class PartyFrames
 {
@@ -86,6 +88,8 @@ public static class PartyFrames
         }
     }
 
+    // DrawRect(rect, colour) fills a rectangle; DrawRect(rect, colour, false, 1) draws only its 1-pixel outline.
+    // Grow(-0.5f) shrinks the box by half a pixel so the outline lands exactly on the pixel grid.
     private static void DrawPip(CanvasItem ci, Rect2 box, double readyShare)
     {
         ci.DrawRect(box, Ui.Background);

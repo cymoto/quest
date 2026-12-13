@@ -3,6 +3,7 @@ using Xunit;
 
 namespace Quest.Tests;
 
+/// <summary>How the four stats (STR, DEF, AGI, FAI) turn into damage, protection, recharge speed and max HP.</summary>
 public class StatRulesTests
 {
     private readonly TuningData _tuning = TestData.Tuning();

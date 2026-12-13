@@ -16,6 +16,7 @@ public static class Bars
     {
         ci.DrawRect(new Rect2(topLeft - Vector2.One, new Vector2(width + 2, height + 2)), Outline);
         ci.DrawRect(new Rect2(topLeft, new Vector2(width, height)), Back);
+        // Mathf is Godot's maths helper (like System.Math, with game extras); Clamp keeps the share between 0 and 1.
         float filled = (float)Mathf.Clamp(share, 0, 1) * width;
         if (filled > 0) ci.DrawRect(new Rect2(topLeft, new Vector2(filled, height)), fill);
     }

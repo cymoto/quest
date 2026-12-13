@@ -11,6 +11,8 @@ public partial class DriftingClouds : Control
     private const float PixelsPerSecond = 3f;    // slow, so the menu feels calm
     private readonly Texture2D _clouds;
 
+    // Godot needs a constructor with no parameters for every node class it may create itself (for example when
+    // reloading scripts in the editor), even if the game only ever uses the other one.
     public DriftingClouds() { }
 
     public DriftingClouds(Texture2D clouds)

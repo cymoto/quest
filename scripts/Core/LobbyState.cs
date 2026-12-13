@@ -13,13 +13,13 @@ public sealed class LobbyPlayer
     public bool Locked { get; set; }
 }
 
+/// <summary>What confirming a class card does; see LobbyState.ConfirmOn.</summary>
+public enum ClassConfirm { None, Pick, Lock, Start }
+
 /// <summary>
 /// Who is in the group and which classes they picked (PLAN.md section 11). Nobody can pick a class someone
 /// else has; players can change until they lock; the host starts when everyone has locked.
 /// </summary>
-/// <summary>What confirming a class card does; see LobbyState.ConfirmOn.</summary>
-public enum ClassConfirm { None, Pick, Lock, Start }
-
 public sealed class LobbyState
 {
     public const int MaxPlayers = 4;

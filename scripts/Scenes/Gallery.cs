@@ -10,6 +10,10 @@ namespace Quest.Scenes;
 /// M1 gallery: every hero and enemy sheet animating at game scale on a dark background, with names.
 /// Each sprite steps through its animations; the current one is written under it.
 /// A handy page for artists: drop a new sheet in assets/sprites and it appears here.
+/// It's a Node2D: the basic 2D node with a position, rotation and scale, used for game-world things like
+/// sprites (a Control is the other kind, for UI that lays itself out). Classes that extend a Godot node are
+/// "partial" because Godot's C# tooling generates the other half of the class (glue so the engine can call
+/// _Ready, _Process and so on).
 /// </summary>
 public partial class Gallery : Node2D
 {
@@ -22,6 +26,8 @@ public partial class Gallery : Node2D
     private double _timer;
     private int _step;
 
+    // _Ready runs once, when this node and all its children have entered the scene tree (Godot's tree of every
+    // live node). It's the place to build things, like a constructor that can safely touch other nodes.
     public override void _Ready()
     {
         AddBackdrop();
@@ -43,6 +49,8 @@ public partial class Gallery : Node2D
         ShowStep();
     }
 
+    // _UnhandledInput gets key and mouse events that no UI control used first. "ui_cancel" is one of Godot's
+    // built-in input actions (Escape by default). ChangeSceneToFile swaps the whole screen for another scene file.
     public override void _UnhandledInput(InputEvent e)
     {
         if (e.IsActionPressed("ui_cancel") && ResourceLoader.Exists(Screens.MainMenu))
@@ -51,6 +59,8 @@ public partial class Gallery : Node2D
 
     private void AddBackdrop()
     {
+        // A CanvasLayer draws its children on its own layer, in front of or behind the rest. Layer -1 puts the dark
+        // backdrop behind everything else, and AddChild puts a node into the tree under this one so it appears.
         var layer = new CanvasLayer { Layer = -1 };
         AddChild(layer);
         layer.AddChild(Ui.Backdrop());

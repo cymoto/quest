@@ -11,9 +11,11 @@ public partial class AngelWings : Sprite2D
 {
     public static AngelWings Make(bool flipped)
     {
+        // A Sprite2D is a node that draws one texture (image). FlipH mirrors it left to right, for a Cleric facing left.
         var wings = new AngelWings { Texture = EffectSprites.WingsFrame(0), FlipH = flipped, ShowBehindParent = true };
         var offset = EffectSprites.WingsFeetOffset;
         wings.Offset = flipped ? new Vector2(-offset.X, offset.Y) : offset;
+        // Modulate tints the node and its children; alpha 0 starts the wings fully see-through, ready to fade in.
         wings.Modulate = new Color(1, 1, 1, 0);
         return wings;
     }

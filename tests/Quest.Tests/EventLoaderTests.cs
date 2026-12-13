@@ -5,6 +5,7 @@ using Xunit;
 
 namespace Quest.Tests;
 
+/// <summary>Loading the story event files: every starter event loads, and broken events are reported.</summary>
 public class EventLoaderTests
 {
     [Fact]

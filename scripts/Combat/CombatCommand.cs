@@ -3,6 +3,10 @@ using Quest.Combat.Units;
 
 namespace Quest.Combat;
 
+/// <summary>
+/// The kinds of request a player can send to the fight: step to a square, start an ability, let go of a held
+/// (charged) ability, press an arrow in a prompt, or report how a prompt ended.
+/// </summary>
 public enum CombatCommandKind { Move, Ability, Release, Arrow, PromptResult }
 
 /// <summary>

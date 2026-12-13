@@ -7,8 +7,15 @@ namespace Quest.UI.Combat.Hud;
 /// The local player's three abilities as boxes along the bottom: key, ability name, and either "READY" with a
 /// bright teal border or the seconds left with the box filling up as it recharges.
 /// </summary>
+/// How the HUD draws (true of every file in this folder): Godot has no "HUD widget" here; instead the CombatHud
+/// node overrides _Draw(), Godot's hook for custom drawing, and calls these static helpers with itself as the
+/// CanvasItem. A CanvasItem is any 2D thing Godot can draw on, and its Draw* methods (DrawRect, DrawString...)
+/// queue shapes for this frame. Positions are Vector2 pixels from the top-left of the 480x270 game screen, with y
+/// growing downwards; a Rect2 is a position plus a size.
 public static class AbilityBar
 {
+    // The input action names (set up in Project Settings > Input Map) for the three slots, so the key labels follow
+    // whatever keys the player has bound.
     private static readonly string[] Actions = { "basic", "skill", "ult" };
     private static readonly Vector2 SlotSize = new(52, BottomBar.Height);
     private const float Gap = 2;
@@ -24,6 +31,7 @@ public static class AbilityBar
     {
         if (hero.Down) return 0;
         if (slot == 0 && hero.Loaded == false) return 0;
+        // Clamp to 0.99 so a nearly-recharged ability never looks READY a frame early.
         double left = hero.CooldownLeft[slot], length = hero.CooldownLength[slot];
         if (left <= 0 || length <= 0) return 1;
         return Mathf.Clamp(1 - left / length, 0, 0.99);

@@ -11,6 +11,9 @@ namespace Quest.UI.Combat;
 /// </summary>
 public sealed class HitReaction
 {
+    // A *shader* is a small program the graphics card runs for every pixel of the sprite; hit_flash.gdshader
+    // mixes the sprite's colours toward white by its "flash" value (0 = normal, 1 = pure white).
+    // This class is plain C# (not a node): it only drives the sprite it is given.
     // The same shader file is shared by every unit; each unit gets its own ShaderMaterial so their flashes
     // are independent (a material holds the shader's uniform values).
     private static readonly Shader FlashShader = GD.Load<Shader>("res://assets/shaders/hit_flash.gdshader");

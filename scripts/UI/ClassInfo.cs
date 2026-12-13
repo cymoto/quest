@@ -11,6 +11,8 @@ namespace Quest.UI;
 /// </summary>
 public static class ClassInfo
 {
+    // One entry per class: lines in slot order (basic, skill, ult, then any extra such as the Paladin's parry).
+    // The text before each colon is the short name the HUD shows.
     private static readonly Dictionary<string, string[]> Abilities = new()
     {
         [HeroClasses.Paladin] = new[]

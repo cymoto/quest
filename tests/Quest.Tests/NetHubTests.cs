@@ -9,6 +9,7 @@ public abstract class NetHubTests
 {
     protected abstract ITestNetwork NewNetwork();
 
+    /// <summary>A made-up message type for these tests.</summary>
     private sealed record Ping(string Text);
 
     [Fact]
@@ -183,8 +184,10 @@ public abstract class NetHubTests
     }
 }
 
+/// <summary>The hub copes with bad input (garbled or unexpected messages) without crashing the host.</summary>
 public class NetHubSafetyTests
 {
+    /// <summary>A made-up message type for these tests.</summary>
     private sealed record Ping(int Number);
 
     [Fact]

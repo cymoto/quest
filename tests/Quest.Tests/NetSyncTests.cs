@@ -147,6 +147,7 @@ public class NetSyncTests
     }
 }
 
+/// <summary>The lobby can be sent over the network and arrives unchanged.</summary>
 public class LobbyWireTests
 {
     [Fact]

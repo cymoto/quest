@@ -13,6 +13,8 @@ public static class EffectSprites
     private const string Folder = "res://assets/sprites/effects/";
     private const int SmokeFrameSize = 4;
     private const int SmokeFrameCount = 4;
+    // GD.Load already shares one copy of each resource, but keeping our own dictionary skips the path lookup
+    // for effects that are made many times a second (arrows, smoke).
     private static readonly Dictionary<string, Texture2D> Cache = new();
 
     public static readonly Color EnemyArrowTint = new(1f, 0.35f, 0.35f);

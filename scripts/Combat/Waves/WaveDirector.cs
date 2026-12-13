@@ -10,6 +10,8 @@ namespace Quest.Combat.Waves;
 /// </summary>
 public sealed class WaveDirector
 {
+    // Where the director is in the wave cycle: waiting before a wave, sending its enemies in, waiting for the
+    // field to clear, or finished with every wave.
     private enum Phase { Pause, Spawning, Clearing, Done }
 
     private readonly FightPlan _plan;

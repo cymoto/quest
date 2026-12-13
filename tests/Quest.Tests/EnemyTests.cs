@@ -6,6 +6,7 @@ using Xunit;
 
 namespace Quest.Tests;
 
+/// <summary>The shield spearman: its shield soaks damage first, and it only strikes from the next square.</summary>
 public class SpearmanTests
 {
     [Fact]
@@ -46,6 +47,7 @@ public class SpearmanTests
     }
 }
 
+/// <summary>Enemy archers: they keep to the last column, aim and shoot at rows with a hero, and how many can spawn.</summary>
 public class ArcherTests
 {
     [Fact]
@@ -134,6 +136,7 @@ public class ArcherTests
     }
 }
 
+/// <summary>Boss fights: the boss arrives with wave one, calls in skeletons, and must die before the fight is won.</summary>
 public class BossTests
 {
     [Fact]
@@ -187,6 +190,7 @@ public class BossTests
     }
 }
 
+/// <summary>Enemy kinds with no rules of their own yet still spawn, drawn as tinted skeletons.</summary>
 public class PlaceholderEnemyTests
 {
     [Theory]

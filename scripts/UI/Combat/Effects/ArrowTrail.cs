@@ -6,6 +6,8 @@ namespace Quest.UI.Combat.Effects;
 /// A short sparkling trail behind the Elf's arrows. It is a particle emitter riding on the arrow that
 /// leaves its particles behind where they were born, so they form a line that fades out behind the arrow.
 /// </summary>
+// CpuParticles2D is Godot's particle emitter: it spawns many tiny dots ("particles") over time, each moving,
+// changing colour and dying after Lifetime seconds. Amount is how many are alive at once.
 public partial class ArrowTrail : CpuParticles2D
 {
     private static readonly Color Leaf = new(0.75f, 1f, 0.7f);

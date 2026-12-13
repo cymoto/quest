@@ -21,6 +21,7 @@ namespace Quest.Autoload;
 /// </summary>
 public partial class SmokeRun : Node
 {
+    // Which part this copy of the game plays in the smoke test, read from the command line in _Ready.
     private enum Role { Off, Solo, Host, Client }
 
     private const double StepSeconds = 0.3;
@@ -40,6 +41,7 @@ public partial class SmokeRun : Node
 
     public override void _Ready()
     {
+        // GetCmdlineUserArgs returns only what comes after "--" on Godot's command line, the part meant for the game.
         var args = OS.GetCmdlineUserArgs();
         _role = args.Contains("--smoke-run") ? Role.Solo : args.Contains("--smoke-host") ? Role.Host
               : args.Contains("--smoke-join") ? Role.Client : Role.Off;
@@ -58,6 +60,7 @@ public partial class SmokeRun : Node
         if (_elapsed > GiveUpSeconds) Finish($"SMOKE FAILED ({_role}): stuck on {GetTree().CurrentScene?.Name}");
         if (_timer < StepSeconds) return;
         _timer = 0;
+        // GetTree() is the SceneTree, Godot's object that runs the game loop; CurrentScene is the screen showing now.
         Step(GetTree().CurrentScene);
     }
 
@@ -141,6 +144,7 @@ public partial class SmokeRun : Node
     {
         Log.Info(message);
         _role = Role.Off;
+        // Quit closes the game at the end of this frame, so the smoke test ends with the log line above.
         GetTree().Quit();
     }
 }

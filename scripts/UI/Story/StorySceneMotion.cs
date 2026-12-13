@@ -30,6 +30,7 @@ public static class StorySceneMotion
     public static ShaderMaterial MakeMaterial() => new() { Shader = GD.Load<Shader>(ShaderPath) };
 
     /// <summary>Sets the fog and lightning for this picture and scenery.</summary>
+    // A "uniform" is a setting a shader reads from outside (from C#), here fog_amount and lightning_every.
     public static void Apply(ShaderMaterial material, string picture, Scenery scenery)
     {
         material.SetShaderParameter("fog_amount", FogFor(picture, scenery));

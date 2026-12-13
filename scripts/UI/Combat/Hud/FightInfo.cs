@@ -5,6 +5,9 @@ using Quest.Combat;
 namespace Quest.UI.Combat.Hud;
 
 /// <summary>Bottom right: which fight this is, the clock, the wave and the next one, enemies left and the boss's HP.</summary>
+/// Like the other HUD pieces it is a static helper: CombatHud's _Draw passes itself in as the CanvasItem to draw
+/// on (see AbilityBar for how that works). Everything it shows comes from the latest CombatSnapshot, the
+/// read-only copy of the fight that screens draw from, so online clients see the same as the host.
 public static class FightInfo
 {
     public static void Draw(CanvasItem ci, CombatSnapshot snapshot, string fightTitle)
@@ -37,10 +40,13 @@ public static class FightInfo
         DrawRight(ci, topLeft + new Vector2(width, 6), HudText.Hp(boss.Hp, boss.MaxHp), Ui.Gold);
     }
 
+    // Right-aligned text: measure the string in the pixel font, then start that many pixels left of the edge.
     private static void DrawRight(CanvasItem ci, Vector2 rightBaseline, string text, Color colour) =>
         Ui.DrawText(ci, rightBaseline - new Vector2(Ui.TextWidth(text, Ui.Small), 0), text, Ui.Small, colour);
 
     /// <summary>One line of controls under the panels, with the keys read from the (remappable) input map.</summary>
+    // Ui.KeyName looks up which key is bound to an input action (Godot's InputMap), so the hint stays right if
+    // the controls are ever remapped.
     public static void DrawControlsHint(CanvasItem ci)
     {
         string move = Ui.KeyName("move_up") + Ui.KeyName("move_left") + Ui.KeyName("move_down") + Ui.KeyName("move_right");

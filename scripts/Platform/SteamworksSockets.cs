@@ -18,6 +18,10 @@ namespace Quest.Platform;
 ///   SteamAPI.RunCallbacks(), which SteamService calls once a frame. Here the status callback only writes
 ///   the change down; SteamTransport picks it up in its own Poll.
 /// - Messages wait inside Steam until we take them. A poll group lets us take them from every connection at
+/// - Steam hands out "handles" (HSteamNetConnection, HSteamListenSocket...): small numbers that stand for an
+///   object living inside Steam, the way a file handle stands for an open file. We pass them back to name it.
+/// This folder (scripts/Platform) is the only code that talks to Steam itself, and it isn't loaded by the unit
+/// tests, which run SteamTransport over a fake ISteamSockets instead.
 ///   once. Each message is memory owned by Steam: we copy the bytes out, then Release it.
 /// </summary>
 public sealed class SteamworksSockets : ISteamSockets, IDisposable
@@ -74,6 +78,8 @@ public sealed class SteamworksSockets : ISteamSockets, IDisposable
     /// </summary>
     public void Send(uint connection, byte[] data, bool reliable)
     {
+        // Reliable: Steam resends until it arrives, in order (lobby and story messages). UnreliableNoDelay: sent once,
+        // straight away, and fine to lose (snapshots 20 times a second, where only the newest matters).
         int flags = reliable ? Constants.k_nSteamNetworkingSend_Reliable : Constants.k_nSteamNetworkingSend_UnreliableNoDelay;
         var pinned = GCHandle.Alloc(data, GCHandleType.Pinned);
         try
@@ -138,6 +144,8 @@ public sealed class SteamworksSockets : ISteamSockets, IDisposable
         _open.Add(connection.m_HSteamNetConnection);
     }
 
+    // Called by Steam (from inside RunCallbacks) whenever a connection changes state: someone knocking, a
+    // connection becoming usable, or one closing.
     private void OnStatusChanged(SteamNetConnectionStatusChangedCallback_t status)
     {
         var state = StateOf(status.m_info.m_eState);

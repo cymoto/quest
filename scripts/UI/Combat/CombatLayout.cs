@@ -5,6 +5,7 @@ namespace Quest.UI.Combat;
 /// <summary>Where the grid sits on the 480 by 270 screen, and how squares map to pixels.</summary>
 public static class CombatLayout
 {
+    // Sizes are in screen pixels of the 480x270 base screen (Godot scales the whole picture up to the window).
     public const float SquareWidth = 40;
     public const float SquareHeight = 32;
     public static readonly Vector2 Origin = new(40, 38);

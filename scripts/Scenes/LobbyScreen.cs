@@ -13,6 +13,8 @@ namespace Quest.Scenes;
 /// The lobby data lives in the GameSession autoload, not here: this screen is a scene and is freed when
 /// you leave it, while the group must last the whole session. Online, the host changes options and
 /// everyone else sees them when the host shares the lobby.
+/// Like every screen in Scenes/, it builds its controls in code in _Ready instead of laying them out in the
+/// Godot editor, so the whole screen can be read in one file.
 /// </summary>
 public partial class LobbyScreen : Control
 {
@@ -42,11 +44,15 @@ public partial class LobbyScreen : Control
         column.AddChild(_hint);
         AddSteamInvites();
         // Redraw whenever the lobby changes. Unsubscribed in _ExitTree, since the autoload outlives this screen.
+        // LobbyChanged is a plain C# event on the GameSession autoload (Godot signals and C# events work the same
+        // way from the reader's side: subscribe with +=, unsubscribe with -=).
         Session.LobbyChanged += Refresh;
         Refresh();
         _start.GrabFocus();
     }
 
+    // _ExitTree runs when the node leaves the scene tree, for example when the game changes to another screen.
+    // Unsubscribing here stops the long-lived autoload from calling into a screen that no longer exists.
     public override void _ExitTree() => Session.LobbyChanged -= Refresh;
 
     /// <summary>In a Steam game, the friends box sits on the right so anyone in the lobby can invite more.</summary>
@@ -58,6 +64,7 @@ public partial class LobbyScreen : Control
 
     private Control HostOptions()
     {
+        // A GridContainer places its children in rows of Columns cells: here label, control, label, control.
         var grid = new GridContainer { Columns = 2 };
         grid.AddChild(Ui.Label("Vote timer", Ui.Normal));
         // An OptionButton is a drop-down list. Each item has a label and an id (here the seconds).
@@ -89,6 +96,7 @@ public partial class LobbyScreen : Control
 
     private Control Buttons()
     {
+        // HBoxContainer: like VBoxContainer but left to right.
         var row = new HBoxContainer();
         _start = Ui.Button("Choose classes");
         _start.Pressed += () => Session.OpenForEveryone(Screens.ClassSelect);
@@ -124,6 +132,8 @@ public partial class LobbyScreen : Control
         if (!Session.IsOnline) return "";
         if (!host) return "Waiting for the host to choose classes...";
         if (Session.SteamLobbyId != 0) return $"{Lobby.Players.Count}/{LobbyState.MaxPlayers} players. Invite friends on the right.";
+        // IP is Godot's networking helper; this lists this computer's own network addresses (dropping the IPv6 ones,
+        // which have no dots), so the host can tell friends on the same network what to type.
         var addresses = IP.GetLocalAddresses().Where(a => a.Contains('.') && !a.StartsWith("127.")).Take(2);
         return $"{Lobby.Players.Count}/{LobbyState.MaxPlayers} players. Others join with: {string.Join(" or ", addresses.Append("127.0.0.1"))}";
     }

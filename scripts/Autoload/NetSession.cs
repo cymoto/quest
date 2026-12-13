@@ -8,8 +8,9 @@ namespace Quest.Autoload;
 /// <summary>
 /// Autoload: this machine's connection (PLAN.md section 12). It owns the NetHub that every networked feature
 /// talks to (the lobby, the run, fights) and plugs a transport into it: ENet for LAN / direct-IP play, or
-/// Steam's peer-to-peer connections, found through a Steam lobby (SteamLobby). The rules of who sends what live in plain C# (scripts/Net) and are unit tested; this node only
-/// opens connections and pumps them once a frame.
+/// Steam's peer-to-peer connections, found through a Steam lobby (SteamLobby). The rules of who sends what
+/// live in plain C# (scripts/Net) and are unit tested; this node only opens connections and pumps them once a
+/// frame.
 ///
 /// Godot ideas used here:
 /// - An autoload is a node Godot creates at startup and keeps for the whole game (see Tuning.cs). The

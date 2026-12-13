@@ -24,6 +24,8 @@ public partial class SteamInvitePanel : PanelContainer
     private readonly ulong _lobbyId;
     private VBoxContainer _friends;
 
+    // A node made in code can take constructor arguments; its children are still built in _Ready, once it is in
+    // the scene tree.
     public SteamInvitePanel(ulong lobbyId) => _lobbyId = lobbyId;
 
     private static SteamService Steam => SteamService.Instance;

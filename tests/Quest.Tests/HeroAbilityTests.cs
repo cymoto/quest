@@ -6,6 +6,7 @@ using Xunit;
 
 namespace Quest.Tests;
 
+/// <summary>Melee attacks: they hit every enemy in the square in front, harder with more STR.</summary>
 public class MeleeAbilityTests
 {
     [Theory]
@@ -34,6 +35,7 @@ public class MeleeAbilityTests
     }
 }
 
+/// <summary>Hero shots (arrows, cannonballs, the piercing arrow and the volley): what they hit and where they stop.</summary>
 public class ShotTests
 {
     [Fact]
@@ -96,6 +98,7 @@ public class ShotTests
     }
 }
 
+/// <summary>The Pirate: loading the cannon, the reload that roots him, and the fire that burns a row.</summary>
 public class PirateTests
 {
     private static PirateKit Kit(HeroUnit hero) => (PirateKit)hero.Kit;
@@ -160,6 +163,7 @@ public class PirateTests
     }
 }
 
+/// <summary>The Cleric: the charged holy arrow, the faith meter, and the healing ultimate with its prompt.</summary>
 public class ClericTests
 {
     private static ClericKit Kit(HeroUnit hero) => (ClericKit)hero.Kit;
@@ -341,6 +345,7 @@ public class ClericTests
     }
 }
 
+/// <summary>The Paladin: shields, the holy lance, the holy wave and the parry prompt.</summary>
 public class PaladinTests
 {
     private static double LanceDamage(CombatSim sim, HeroUnit paladin) => sim.Stats.DamageDealt(22, paladin.Stats.STR);

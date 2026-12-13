@@ -22,6 +22,8 @@ public partial class Tuning : Node
 {
     public const string Path = "res://data/tuning.json";
 
+    // TuningData is plain C# (scripts/Core) that reads numbers by dotted path, such as "paladin.hp"; this node only
+    // loads the file and hands the text over.
     public static TuningData Data { get; private set; }
 
     /// <summary>Raised after a successful reload so open screens can pick up new numbers.</summary>

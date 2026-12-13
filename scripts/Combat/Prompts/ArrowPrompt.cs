@@ -5,8 +5,13 @@ using Quest.Core;
 
 namespace Quest.Combat.Prompts;
 
+/// <summary>One arrow in a prompt (the arrow keys, or W, S, A and D).</summary>
 public enum Arrow { Up, Down, Left, Right }
 
+/// <summary>
+/// What one key press did to a prompt: the right next arrow, a wrong one (which fails the prompt), the last
+/// arrow (prompt done), or nothing because the prompt had already ended.
+/// </summary>
 public enum PromptPress { Correct, Wrong, Completed, Ignored }
 
 /// <summary>

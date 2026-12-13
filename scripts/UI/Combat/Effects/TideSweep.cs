@@ -22,6 +22,7 @@ public partial class TideSweep : Sprite2D
         new()
         {
             Texture = EffectSprites.TideSheet,
+            // Hframes tells the Sprite2D its texture is a row of this many frames; setting Frame (in _Process) picks one.
             Hframes = EffectSprites.TideFrames,
             // Centered = false puts the picture's top-left corner on Position, which makes edges easy to line up.
             Centered = false,

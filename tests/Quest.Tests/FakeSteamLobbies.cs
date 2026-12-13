@@ -7,6 +7,7 @@ namespace Quest.Tests;
 /// <summary>Steam's lobby servers, in memory: lobbies with seats, members, data and a joinable switch.</summary>
 public sealed class FakeSteamLobbyServer
 {
+    /// <summary>One fake lobby: its seats, members, key/value data and whether others may join.</summary>
     public sealed class Lobby
     {
         public int Seats;

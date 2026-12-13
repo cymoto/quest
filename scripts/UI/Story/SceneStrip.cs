@@ -99,6 +99,7 @@ public partial class SceneStrip : Control
         if (_bubbles.TryGetValue(playerId, out var letter)) DrawBubble(feet + new Vector2(10, -38), letter);
     }
 
+    // DrawColoredPolygon fills the shape made by joining these points in order: a little five-point crown.
     private void DrawCrown(Vector2 at) => DrawColoredPolygon(new[]
     {
         at + new Vector2(-4, 2), at + new Vector2(-4, -2), at + new Vector2(-2, 0), at + new Vector2(0, -3),

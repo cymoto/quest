@@ -55,6 +55,8 @@ public partial class GroundMarks : Node2D
     private void DrawDangerTile(DangerTileState tile)
     {
         double period = tile.TimeLeft < FastBlinkFrom ? FastBlinkSeconds : BlinkSeconds;
+        // The blink is driven by the clock, not by a stored counter, so it needs no state and looks the same on every
+        // machine.
         int frame = (int)(Time.GetTicksMsec() / 1000.0 / period) % EffectSprites.DangerTileFrames;
         var square = CombatLayout.SquareRect(tile.Row, tile.Col);
         // DrawTextureRectRegion draws one part (the frame) of a picture into a rectangle.

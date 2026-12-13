@@ -12,6 +12,7 @@ public static class RunMapIcons
     private static readonly Color Moon = new(0.85f, 0.88f, 0.98f);
 
     /// <summary>A sun for a stop met by day, a crescent moon for one met at night.</summary>
+    // "CanvasItem c" is the node whose _Draw is running (the RunMap); every shape is drawn onto it.
     public static void TimeOfDay(CanvasItem c, Vector2 at, bool night)
     {
         if (!night) { c.DrawCircle(at, 2.5f, Sun); return; }

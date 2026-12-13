@@ -4,6 +4,8 @@ using Quest.Combat;
 namespace Quest.UI.Combat;
 
 /// <summary>Draws one enemy: sprite (swapping sheets when a shield breaks), tint, size, HP and shield bars.</summary>
+/// It inherits the sprite, gliding and one-off animations from UnitView and adds what only enemies have. Like
+/// all views it only ever reads an EnemyState from the snapshot, never the enemy object in the simulation.
 public partial class EnemyView : UnitView
 {
     private static readonly Color SlowTint = new(1f, 0.92f, 0.55f);
@@ -67,6 +69,8 @@ public partial class EnemyView : UnitView
         Sprite.FlipH = state.Facing > 0;
         // Scale grows the drawing (the boss is drawn bigger); it doesn't change which square it stands on.
         Sprite.Scale = Vector2.One * (float)state.DrawScale;
+        // Modulate multiplies the sprite's colours by this colour: white leaves it unchanged, other colours tint it,
+        // and a lower alpha makes it see-through.
         Sprite.Modulate = Tint(state);
         if (state.Frozen) Hold("windup");
         else PlayResting();
@@ -101,6 +105,9 @@ public partial class EnemyView : UnitView
         QueueRedraw();
         if (Sheet != null && Sheet.HasAnimation("death")) Sprite.Play("death");
         // A tween: wait half a second, fade the alpha to 0 over 0.4 s, then delete the node.
+        // A *tween* animates a property from its current value to a target over time, so you don't have to write
+        // per-frame code. Its steps run one after another; "modulate:a" means the alpha part of the Modulate colour.
+        // Callable.From wraps a C# method so Godot can call it when the tween reaches that step.
         var tween = CreateTween();
         tween.TweenInterval(0.5);
         tween.TweenProperty(this, "modulate:a", 0.0, 0.4);

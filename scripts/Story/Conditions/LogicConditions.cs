@@ -29,6 +29,7 @@ public sealed class NotCondition : ICondition
     public bool Test(JsonObject c, StoryContext ctx) => !ctx.Rules.Conditions.Test(c["not"], ctx);
 }
 
+/// <summary>Checks that "all" and "any" were given a list, and checks each condition in it.</summary>
 internal static class ListCheck
 {
     public static void Run(JsonNode node, EventChecker check, string where)

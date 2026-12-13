@@ -18,6 +18,7 @@ public partial class ShotView : Sprite2D
 
     private Vector2 _target;
     private Vector2? _chainFrom;
+    // Pixels per second, worked out from the last two snapshots, so the shot can keep moving between them.
     private Vector2 _velocity;
     private double _sinceSync;
 

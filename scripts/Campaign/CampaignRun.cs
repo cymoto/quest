@@ -6,6 +6,7 @@ using Quest.Story;
 
 namespace Quest.Campaign;
 
+/// <summary>Whether the run is still going, or was won (the last fight beaten) or lost (the party wiped).</summary>
 public enum RunOutcome { Ongoing, Won, Lost }
 
 /// <summary>

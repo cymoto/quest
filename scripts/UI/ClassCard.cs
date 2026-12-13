@@ -19,6 +19,8 @@ public partial class ClassCard : PanelContainer
     private bool _focused;
 
     public string ClassKey { get; private set; }
+    // A plain C# event the class select screen subscribes to; the card only says "I was confirmed" and the screen
+    // decides what that means.
     public event Action<string> Confirmed;
 
     public static ClassCard Make(string classKey)
@@ -101,6 +103,7 @@ public partial class ClassCard : PanelContainer
 
     private string StatText()
     {
+        // Tuning is the autoload that loaded data/tuning.json; every number shown here comes from there.
         var stats = HeroClasses.BaseStats(Tuning.Data, ClassKey);
         var maxHp = new StatRules(Tuning.Data).MaxHp(HeroClasses.BaseHp(Tuning.Data, ClassKey), stats.FAI);
         return $"HP {maxHp:0}\n{ClassInfo.StatLine(stats)}";

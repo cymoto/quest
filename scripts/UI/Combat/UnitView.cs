@@ -45,6 +45,7 @@ public abstract partial class UnitView : Node2D
         PlayResting();
     }
 
+    // Used when a view is first made, so a new unit appears on its square instead of gliding in from (0, 0).
     public void SnapToTarget() => Position = Target;
 
     // Every frame, move a little toward the target. speed is pixels per second, so multiplying by delta
@@ -52,6 +53,7 @@ public abstract partial class UnitView : Node2D
     public override void _Process(double delta)
     {
         float speed = GlideSquaresPerSecond * CombatLayout.SquareWidth;
+        // MoveToward steps at most that distance and never overshoots, so the glide stops exactly on the square.
         Position = Position.MoveToward(Target, speed * (float)delta);
     }
 

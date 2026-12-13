@@ -24,6 +24,7 @@ public partial class RunState : Node
     private const string StoryFolder = "res://data/story/";
     private const string MainEventsFile = "events.json";
 
+    // Set in _EnterTree, so any script can reach the one RunState as RunState.Instance (see GameSession for why).
     public static RunState Instance { get; private set; }
 
     public StoryRules Rules { get; } = StoryRules.CreateDefault();

@@ -16,5 +16,6 @@ public partial class Look : Node
 {
     // _EnterTree runs when this node joins the scene tree, before any _Ready, so the theme is in place before
     // the first screen builds its buttons.
+    // GetTree().Root is the root viewport: the window everything is drawn in, and the top of the scene tree.
     public override void _EnterTree() => GetTree().Root.Theme = QuestTheme.Build();
 }

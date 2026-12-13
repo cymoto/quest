@@ -22,6 +22,7 @@ public sealed class RunSync
 {
     /// <summary>Who plays which class, and the vote timer, sent when the run starts.</summary>
     public sealed record RunStart(string Seed, List<RunPlayer> Players, int HostId, int VoteTimerSeconds);
+    /// <summary>A player's story vote, sent to the host: who voted, and for which choice (0 is A).</summary>
     public sealed record CastVote(int PlayerId, int Choice);
 
     private readonly NetHub _hub;

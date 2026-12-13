@@ -20,6 +20,7 @@ namespace Quest.Net;
 /// </summary>
 public sealed class NetHub
 {
+    /// <summary>Offline: solo, everything handled here. Host: runs the rules for everyone. Client: asks the host.</summary>
     public enum Role { Offline, Host, Client }
 
     /// <summary>The host's id on every transport.</summary>

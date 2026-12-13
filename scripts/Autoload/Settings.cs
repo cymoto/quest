@@ -95,7 +95,7 @@ public partial class Settings : Node
         {
             bool isNew = !InputMap.HasAction(action);
             // 0.4 is the dead zone: how far a stick must tilt before it counts as pressed.
-        if (isNew) InputMap.AddAction(action, 0.4f);
+            if (isNew) InputMap.AddAction(action, 0.4f);
             if (isNew || resetToDefaults) ApplyDefaultBindings(action);
         }
     }
@@ -107,6 +107,8 @@ public partial class Settings : Node
     }
 
     // A physical keycode is the key's position on the keyboard, so W/A/S/D stay in the same place on AZERTY keyboards.
+    // These helpers build the InputEvent objects that describe one binding: a key, a mouse button, a controller
+    // button or a stick direction.
     private static InputEventKey Key(Godot.Key k) => new() { PhysicalKeycode = k };
     private static InputEventMouseButton Mouse(MouseButton b) => new() { ButtonIndex = b };
     // Device -1 means "any controller".

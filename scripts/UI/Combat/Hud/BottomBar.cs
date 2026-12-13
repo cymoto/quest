@@ -3,6 +3,8 @@ using Godot;
 namespace Quest.UI.Combat.Hud;
 
 /// <summary>Where the panels of the bottom strip sit, below the grid (the grid ends at y 230).</summary>
+/// These are plain numbers in screen pixels: the game draws at 480x270 and Godot scales that up to the window
+/// (stretch mode canvas_items with whole-number scaling, set in project.godot), so the layout never needs to know the real window size.
 public static class BottomBar
 {
     public const float Top = 232;

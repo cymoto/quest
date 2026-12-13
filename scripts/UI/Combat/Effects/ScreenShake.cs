@@ -6,6 +6,8 @@ namespace Quest.UI.Combat.Effects;
 /// Shakes a node (the combat arena: grid, units and effects) for a moment after a heavy blow: a slam, a
 /// roar, an explosion. Each frame the node is nudged to a random spot near home, less and less as the
 /// shake runs out, and put back exactly home at the end. The HUD lives on its own CanvasLayer, so it stays still.
+/// It is a plain Node (no position, nothing drawn): a node used only for its _Process callback, which is a
+/// common Godot way to give some code a per-frame update.
 /// </summary>
 public partial class ScreenShake : Node
 {

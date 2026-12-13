@@ -6,6 +6,9 @@ namespace Quest.UI;
 /// <summary>
 /// Builds a SheetInfo from a sheet's JSON: slices the 1x sheet left to right into frames and turns the
 /// JSON's suggested animations into a SpriteFrames.
+/// A "sheet" (sprite sheet) is one image holding every animation frame side by side, which is how pixel-art
+/// animations are usually stored. A SpriteFrames is the Godot resource that an AnimatedSprite2D plays: named
+/// animations, each a list of frames with a speed and whether it loops.
 /// </summary>
 public static class SheetLoader
 {
@@ -14,6 +17,8 @@ public static class SheetLoader
 
     public static SheetInfo Load(string folderPath, string jsonPath)
     {
+        // Godot's FileAccess reads files through Godot's paths ("res://..." for files in the project), which also
+        // works inside an exported game where the files are packed into one archive.
         var json = JsonNode.Parse(FileAccess.GetFileAsString(jsonPath))!.AsObject();
         var info = ReadBasics(json);
         info.Feet = ReadPoint(json["feet_anchor"]);
@@ -52,6 +57,8 @@ public static class SheetLoader
     {
         var frames = new AtlasTexture[count];
         for (int i = 0; i < count; i++)
+            // An AtlasTexture shows only one rectangle (Region) of a bigger texture, so each frame is a cheap view onto
+            // the one sheet image instead of a separate copy.
             frames[i] = new AtlasTexture
             {
                 Atlas = sheet,

@@ -35,6 +35,7 @@ public sealed class DebugFightTools
     public static FightSetup DefaultSetup(string classKey) => new()
     {
         FightKey = "fight1",
+        // Time.GetTicksMsec is milliseconds since the game started, so each debug fight gets a different seed.
         Seed = $"debug-{Time.GetTicksMsec()}",
         Heroes = { HeroSetup.Fresh(1, classKey, Tuning.Data) },
     };
@@ -59,6 +60,8 @@ public sealed class DebugFightTools
     }
 
     /// <summary>True when the event was one of our debug actions (then the screen marks it as handled).</summary>
+    // Each debug key is an input action (debug_switch_hero is F2 and so on), set in project.godot's Input Map.
+    // IsActionPressed is true only on the event where that key went down, not while it's held or released.
     public bool Handle(InputEvent e)
     {
         if (e.IsActionPressed("debug_switch_hero")) { SwitchHero(); return true; }

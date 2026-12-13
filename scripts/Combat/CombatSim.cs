@@ -9,6 +9,7 @@ using Quest.Core;
 
 namespace Quest.Combat;
 
+/// <summary>Whether the fight is still going, won (every wave cleared) or lost (every hero down).</summary>
 public enum FightOutcome { Ongoing, Won, Lost }
 
 /// <summary>

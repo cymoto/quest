@@ -81,7 +81,11 @@ public partial class MuzzleBlast : Node2D
     {
         var puff = new Sprite2D { Texture = EffectSprites.SmokeFrame(0), Modulate = SmokeGrey };
         float forward = 3 + index * 2;
+        // GD.RandRange gives a random number in a range, so no two puffs drift exactly alike (looks only; the fight
+        // itself uses its own seeded random numbers so every machine agrees).
         var drift = new Vector2((forward + (float)GD.RandRange(0, 4)) * _direction, -6 - (float)GD.RandRange(0, 6));
+        // SetParallel makes this tween's steps run at the same time instead of one after another, so the puff drifts,
+        // fades and swells all at once. SetDelay starts a step later.
         var tween = puff.CreateTween().SetParallel();
         tween.TweenProperty(puff, "position", drift, 0.7).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
         tween.TweenProperty(puff, "modulate:a", 0.0, 0.7).SetDelay(0.15);

@@ -15,11 +15,16 @@ namespace Quest.UI.Combat;
 /// events are things that just happened (an enemy died, a hero was hit). The snapshot keeps views in the
 /// right place; events trigger one-off effects such as an attack animation or a "-12" floating up.
 /// Online clients receive exactly these two things from the host, so this class works for them unchanged.
+/// It's a Node2D whose children are the unit views (HeroView, EnemyView, ShotView, each a Node2D too). In Godot
+/// a node's children move and draw with it, so adding a view as a child is all it takes to put it on screen,
+/// and freeing the child removes it.
 /// </summary>
 public partial class CombatPresenter : Node2D
 {
     private static readonly Color FireColour = new(1f, 0.45f, 0.1f, 0.45f);
     private const float FanSpacing = 5;
+    // Sheet JSON can name extra points on a sprite ("anchors"), such as where the hand is, so effects can attach
+    // to the right pixel.
     private const string AnchorHand = "anchor_hand";
     private const double ExplosionSeconds = 0.4;
     private const double FrostBeamSeconds = 0.4;
@@ -37,6 +42,8 @@ public partial class CombatPresenter : Node2D
     private static readonly Color BuffRowTint = new(0.6f, 0.3f, 0.8f, 0.12f);
 
     /// <summary>Raised for big messages such as "Wave 2 of 5".</summary>
+    // Plain C# events: the presenter doesn't know about the HUD or the camera, it just announces "show a banner" or
+    // "shake", and CombatScreen, which owns all three, connects them.
     public event Action<string> Banner;
 
     /// <summary>Raised when the screen should shake (a slam, a roar, an explosion); 1 is a full-strength shake.</summary>
@@ -261,6 +268,8 @@ public partial class CombatPresenter : Node2D
 
     private void AddExplosion(int row, int col)
     {
+        // Flipbook: a small sprite node that plays a strip of frames once and then frees itself. ZIndex decides draw
+        // order among siblings (higher draws on top); CombatLayout picks it from the row so lower rows overlap higher ones.
         var blast = Flipbook.Make(EffectSprites.ExplosionSheet, EffectSprites.ExplosionFrames,
             ExplosionSeconds / EffectSprites.ExplosionFrames, ExplosionSeconds,
             CombatLayout.Centre(row, col), CombatLayout.ZIndex(row, CombatLayout.LayerOverlay));

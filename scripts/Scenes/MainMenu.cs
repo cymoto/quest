@@ -26,6 +26,7 @@ namespace Quest.Scenes;
 public partial class MainMenu : Control
 {
     private const string DefaultAddress = "127.0.0.1";
+    // static: survives the scene being freed and rebuilt, so coming back to the menu doesn't re-run --host or --join.
     private static bool _commandLineUsed;
 
     private VBoxContainer _buttons;
@@ -110,6 +111,7 @@ public partial class MainMenu : Control
         var join = Ui.Button("Join game");
         join.Pressed += () => JoinGame(_address.Text.Trim());
         row.AddChild(join);
+        // A LineEdit is Godot's one-line text box.
         _address = new LineEdit { Text = DefaultAddress, CustomMinimumSize = new Vector2(90, 0) };
         _address.AddThemeFontSizeOverride("font_size", Ui.Normal);
         row.AddChild(_address);
@@ -186,6 +188,8 @@ public partial class MainMenu : Control
         var args = OS.GetCmdlineUserArgs();
         int join = Array.IndexOf(args, "--join");
         int fight = Array.IndexOf(args, "--fight");
+        // The scene can't be changed while _Ready is still running, so CallDeferred waits until the end of the frame.
+        // Callable.From wraps a C# lambda so Godot can call it; MethodName.HostGame names one of our own methods.
         if (fight >= 0 && fight + 1 < args.Length) Callable.From(() => StartQuickFight(args[fight + 1])).CallDeferred();
         else if (Array.IndexOf(args, "--host") >= 0) CallDeferred(MethodName.HostGame);
         else if (join >= 0) JoinGame(join + 1 < args.Length && !args[join + 1].StartsWith("--") ? args[join + 1] : DefaultAddress);

@@ -4,6 +4,8 @@ using Quest.Combat;
 namespace Quest.UI.Combat.Hud;
 
 /// <summary>Bottom left: the local player's hero in more detail (bigger HP bar, shield, faith or cannon).</summary>
+/// A static helper drawn from CombatHud's _Draw like the rest of the HUD (see AbilityBar for how Godot's
+/// custom drawing works). It only reads the HeroState snapshot, never the live fight.
 public static class PlayerPanel
 {
     private const float BarWidth = 90;

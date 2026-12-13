@@ -8,6 +8,8 @@ namespace Quest.UI.Story;
 /// <summary>
 /// Up to four lettered choices. Each player's vote shows as a small class-coloured marker on the choice they
 /// picked. Clicking (or pressing 1-4 or A-D on the Story screen) votes.
+/// It is a VBoxContainer, so the choice buttons stack top to bottom by themselves; the buttons are rebuilt each
+/// time a new event's choices are shown.
 /// </summary>
 public partial class ChoiceList : VBoxContainer
 {

@@ -3,6 +3,7 @@ using System.Linq;
 
 namespace Quest.Campaign;
 
+/// <summary>How a stop on the run map looks: already passed, where the party stands now, or still to come.</summary>
 public enum StopState { Visited, Here, Ahead }
 
 /// <summary>Where the party is among the run's stops, for the run map: the stop number and the next fight.</summary>

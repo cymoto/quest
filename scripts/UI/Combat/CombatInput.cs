@@ -25,6 +25,8 @@ public sealed class CombatInput
         ("move_right", 0, 1, Arrow.Right),
     };
 
+    // Called once a frame by the Combat screen. It never changes the fight itself: it only sends commands to the
+    // session, which applies them here (solo, host) or sends them to the host (online client).
     public void Poll(ICombatSession session, bool promptIsUp)
     {
         int player = session.LocalPlayerId;

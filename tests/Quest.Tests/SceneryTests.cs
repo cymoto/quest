@@ -78,6 +78,7 @@ public class SceneryTests
     }
 }
 
+/// <summary>Reading a scenery from text such as "forest/night".</summary>
 public class SceneryParseTests
 {
     [Theory]

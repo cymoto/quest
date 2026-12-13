@@ -7,8 +7,8 @@ namespace Quest.Autoload;
 
 /// <summary>
 /// The LAN / direct-IP transport (PLAN.md section 12, milestone 7): sends NetPackets over ENet, the UDP
-/// networking library built into Godot. It is one of the swappable INetTransports, so a SteamTransport can
-/// later take its place without the rest of the game noticing.
+/// networking library built into Godot. It is one of the swappable INetTransports: SteamTransport is the
+/// other one, and the rest of the game can't tell which of the two it is talking through.
 ///
 /// Godot ideas used here:
 /// - ENetMultiplayerPeer is Godot's ENet wrapper. Games usually plug it into Godot's "high-level multiplayer"

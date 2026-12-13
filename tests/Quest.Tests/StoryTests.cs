@@ -46,6 +46,7 @@ public static class StoryKit
     """;
 }
 
+/// <summary>Story votes: which choice wins, how ties break, and what happens to the players who were outvoted.</summary>
 public class VotingTests
 {
     [Fact]
@@ -180,6 +181,7 @@ public class VotingTests
     }
 }
 
+/// <summary>Whole runs: their shape, twin events, the same seed giving the same run, and what fights do to the run.</summary>
 public class CampaignTests
 {
     private static CampaignRun Generate(string seed, params string[] classes)

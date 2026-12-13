@@ -6,6 +6,8 @@ namespace Quest.UI;
 /// <summary>
 /// Finds sprite sheets in assets/sprites by name (e.g. "paladin", "archer"), loads each once,
 /// and makes sprite nodes whose origin sits on the sheet's feet anchor.
+/// "res://" is Godot's path for the project folder: res://assets/sprites is assets/sprites in the repo, and in
+/// an exported game it points inside the packed game files instead. The cache makes each sheet load only once.
 /// </summary>
 public static class SpriteLibrary
 {
@@ -17,6 +19,7 @@ public static class SpriteLibrary
     public static IEnumerable<string> AllSheetNames()
     {
         foreach (var folder in Folders)
+            // DirAccess is Godot's folder browser; GetFilesAt lists the file names in one folder.
             foreach (var file in DirAccess.GetFilesAt(Root + folder))
                 if (file.EndsWith(SheetSuffix)) yield return file[..^SheetSuffix.Length];
     }
@@ -41,6 +44,7 @@ public static class SpriteLibrary
             var jsonPath = folderPath + name + SheetSuffix;
             if (FileAccess.FileExists(jsonPath)) return SheetLoader.Load(folderPath, jsonPath);
         }
+        // PushWarning prints a yellow warning to Godot's Output and Debugger panels without stopping the game.
         GD.PushWarning($"SpriteLibrary: no sheet named '{name}' in assets/sprites.");
         return null;
     }

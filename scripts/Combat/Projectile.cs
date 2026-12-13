@@ -3,6 +3,10 @@ using Quest.Combat.Units;
 
 namespace Quest.Combat;
 
+/// <summary>
+/// Every kind of shot. The kind decides what a shot hits and how it is drawn; Parried* are enemy shots the
+/// Paladin sent back, which now hurt enemies instead.
+/// </summary>
 public enum ProjectileKind { Arrow, PierceArrow, Cannonball, EnemyArrow, ParriedArrow, HolyArrow, Rock, ParriedRock, Anchor }
 
 /// <summary>

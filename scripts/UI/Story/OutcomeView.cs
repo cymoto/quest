@@ -8,11 +8,15 @@ namespace Quest.UI.Story;
 /// <summary>
 /// The result of a vote: the winning outcome first, then each outvoted outcome, each with effect chips.
 /// An HFlowContainer lays its children left to right and wraps to a new line when full, like words in text.
+/// The class itself is a VBoxContainer (stacks children top to bottom), so it only adds labels and rows and
+/// Godot positions them.
 /// </summary>
 public partial class OutcomeView : VBoxContainer
 {
     public void ShowResolution(StoryResolution resolution, RunData run)
     {
+        // QueueFree deletes a node safely at the end of the frame (deleting it mid-frame could break code still using
+        // it). Clearing and re-adding the children is the simplest way to show a new result.
         foreach (var child in GetChildren()) child.QueueFree();
         if (!string.IsNullOrEmpty(resolution.Vote.TieBreak))
             AddChild(Ui.Label($"Tie broken by {resolution.Vote.TieBreak}.", Ui.Small, Ui.Dim));

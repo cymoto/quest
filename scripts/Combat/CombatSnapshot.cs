@@ -30,6 +30,7 @@ public sealed class CombatSnapshot
     public List<int> BuffedRows { get; set; } = new();
 }
 
+/// <summary>One marked square in a snapshot: a warning of an attack about to land, or a square of rubble.</summary>
 public sealed class DangerTileState
 {
     public int Row { get; set; }
@@ -40,12 +41,14 @@ public sealed class DangerTileState
     public double TimeLeft { get; set; }
 }
 
+/// <summary>The Paladin's holy wave as it sweeps across the grid, pushing enemies to the right.</summary>
 public sealed class HolyWaveState
 {
     /// <summary>The wave front in columns; -0.5 is the grid's left edge.</summary>
     public double Front { get; set; }
 }
 
+/// <summary>One hero as the screen should draw it: square, facing, HP, shield, cooldowns and what it is busy with.</summary>
 public sealed class HeroState
 {
     public int Id { get; set; }
@@ -78,6 +81,7 @@ public sealed class HeroState
     public double ChargeMax { get; set; }
 }
 
+/// <summary>One enemy as the screen should draw it: kind, square, facing, HP, shield and what it is doing.</summary>
 public sealed class EnemyState
 {
     public int Id { get; set; }
@@ -106,6 +110,7 @@ public sealed class EnemyState
     public int Phase { get; set; } = 1;
 }
 
+/// <summary>One shot in flight (arrow, cannonball, rock, anchor...), with its position along its row.</summary>
 public sealed class ShotState
 {
     public int Id { get; set; }
@@ -119,6 +124,7 @@ public sealed class ShotState
     public int ShooterId { get; set; }
 }
 
+/// <summary>A stretch of burning squares along one row, and how long the fire has left.</summary>
 public sealed class FireState
 {
     public int Row { get; set; }
@@ -127,6 +133,7 @@ public sealed class FireState
     public double TimeLeft { get; set; }
 }
 
+/// <summary>An arrow prompt a player is entering (the Paladin's parry or the Cleric's heal) and how far they are.</summary>
 public sealed class PromptState
 {
     public int Id { get; set; }

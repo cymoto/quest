@@ -6,6 +6,8 @@ namespace Quest.UI.Combat;
 /// The Paladin's holy lance: a beam three squares long from his lance tip. Frames 0, 1, 2 show for 50, 50 and
 /// 200 ms (the damage lands as frame 2 shows, in the rules), then it fades out over 150 ms and frees itself.
 /// Timings come from effects.json and are visual only.
+/// It is a Sprite2D (a node that shows one texture) that deletes itself when its tween ends, so the presenter
+/// can add one and forget it.
 /// </summary>
 public partial class HolyLanceBeam : Sprite2D
 {

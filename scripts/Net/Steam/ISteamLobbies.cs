@@ -17,6 +17,7 @@ public enum SteamLobbyEventKind
     JoinRequested,
 }
 
+/// <summary>One lobby event from Steam: what happened, and to which lobby.</summary>
 public readonly record struct SteamLobbyEvent(SteamLobbyEventKind Kind, ulong LobbyId);
 
 /// <summary>

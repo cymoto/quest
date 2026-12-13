@@ -20,6 +20,7 @@ public partial class Screenshot : Node
     {
         var args = OS.GetCmdlineUserArgs();
         int at = Array.IndexOf(args, "--screenshot");
+        // SetProcess(false) switches off this node's _Process calls, so with no --screenshot option it costs nothing.
         if (at < 0 || at + 1 >= args.Length) { SetProcess(false); return; }
         _path = args[at + 1];
         int after = Array.IndexOf(args, "--screenshot-after");

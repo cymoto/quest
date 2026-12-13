@@ -11,6 +11,8 @@ namespace Quest.UI.Combat;
 /// </summary>
 public partial class ResultPanel : PanelContainer
 {
+    // A static factory instead of a constructor: Godot nodes are made with "new" like any C# object, and Make
+    // fills in the children in one place.
     public static ResultPanel Make(FightResult result, string continueHint)
     {
         var panel = new ResultPanel();

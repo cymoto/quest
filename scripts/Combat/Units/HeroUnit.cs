@@ -5,6 +5,7 @@ using Quest.Core;
 
 namespace Quest.Combat.Units;
 
+/// <summary>A hero's three abilities: basic attack (left click), skill (right click) and ultimate (Q).</summary>
 public enum AbilitySlot { Basic, Skill, Ult }
 
 /// <summary>Totals for the end screen.</summary>

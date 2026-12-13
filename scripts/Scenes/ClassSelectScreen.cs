@@ -12,6 +12,8 @@ namespace Quest.Scenes;
 /// and the host starts the run once everyone has locked. WASD or the arrows move between cards; J, Enter or
 /// a click on a card picks it, then locks in, then (for the host) starts. Keys 1-4 also pick; K or Esc goes back.
 /// The picks are stored in the lobby (GameSession autoload); this screen only shows and changes them.
+/// In an online game nothing here changes the lobby directly: Session.Pick and LockIn send a request, the host
+/// checks it, and the screen redraws when the updated lobby comes back (LobbyChanged).
 /// </summary>
 public partial class ClassSelectScreen : Control
 {
@@ -119,6 +121,8 @@ public partial class ClassSelectScreen : Control
     // Input events reach _UnhandledInput only if no focused control (like a button) used them first.
     public override void _UnhandledInput(InputEvent e)
     {
+        // An InputEvent is one thing that happened on a device: a key press, a mouse click, a mouse move. Here a raw
+        // number key picks a class directly; the rest goes through named input actions.
         if (e is InputEventKey { Pressed: true } key && key.Keycode is >= Key.Key1 and <= Key.Key4)
             Pick(HeroClasses.All[(int)(key.Keycode - Key.Key1)]);
         else if (e.IsActionPressed("ui_accept")) { if (!_lock.Disabled) Lock(); else StartRun(); }

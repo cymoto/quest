@@ -62,6 +62,8 @@ public partial class HeroView : UnitView
         if (_state.BusyProgress >= 0) Bars.Draw(this, new Vector2(-BarWidth / 2, -31), BarWidth, 2, _state.BusyProgress, Ui.Gold);
     }
 
+    // DrawArc draws part of a circle outline: centre, radius, start and end angle in radians, how many straight
+    // segments to use, colour and line width. This one is the half-circle in front of the hero.
     private void DrawShieldGlow()
     {
         float side = _state.Facing;

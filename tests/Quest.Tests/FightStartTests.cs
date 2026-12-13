@@ -89,6 +89,7 @@ public class FightStartTests
     }
 }
 
+/// <summary>Picking, locking and starting in the lobby (PLAN.md section 11).</summary>
 public class LobbyTests
 {
     private static LobbyState TwoPlayers()
@@ -161,6 +162,7 @@ public class LobbyTests
     }
 }
 
+/// <summary>A story vote: when it closes (everyone voted, or the timer ran out), leavers, and refused choices.</summary>
 public class VoteSessionTests
 {
     [Fact]

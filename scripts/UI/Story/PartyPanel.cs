@@ -27,6 +27,7 @@ public partial class PartyPanel : VBoxContainer
     private void AddMember(PartyMember member)
     {
         AddChild(Ui.Label($"{member.DisplayName}  {member.Hp:0}/{member.MaxHp:0} HP", Ui.Small));
+        // CustomMinimumSize is the smallest size a container may give a control; here it sets the bar's length.
         AddChild(new HpBar { Share = member.HpShare, CustomMinimumSize = new Vector2(130, 3) });
         AddChild(Wrapped(ClassInfo.StatLine(member.Stats, member.BaseStats), Ui.Dim));
     }

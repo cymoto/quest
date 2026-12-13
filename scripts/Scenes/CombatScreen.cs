@@ -157,6 +157,7 @@ public partial class CombatScreen : Node2D
         _presenter.Apply(_lastApplied);
     }
 
+    // The snapshot object last given to the views; a new object means the session has a new snapshot.
     private CombatSnapshot _lastApplied;
 
     private void ShowResult(FightResult result)
@@ -165,6 +166,7 @@ public partial class CombatScreen : Node2D
         string hint = FightLauncher.IsRemote ? "Waiting for the host to continue..."
                     : FightLauncher.HasCampaign ? "Enter: continue" : "Enter: fight again   Esc: menu";
         _resultPanel = ResultPanel.Make(result, hint);
+        // Layer 5 is above the HUD's layer (1, the default), so the result panel covers everything.
         var layer = new CanvasLayer { Layer = 5 };
         AddChild(layer);
         layer.AddChild(_resultPanel);

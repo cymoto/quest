@@ -47,6 +47,7 @@ public partial class GameSession : Node
         Sync.Accepted += () => ChangeScene(Screens.Lobby);
         Sync.ScreenOpened += OnScreenOpened;
         Sync.Ended += ShowMenu;
+        // An event can have several subscribers; both run, in the order they were added.
         Sync.Ended += _ => Net.SteamLobby?.Leave();
         ListenToSteam(Net.SteamLobby);
     }

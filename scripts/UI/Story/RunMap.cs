@@ -57,6 +57,7 @@ public partial class RunMap : Control
         QueueRedraw();
     }
 
+    // Size is this Control's width and height in pixels, given by its parent; the stops are spread evenly across it.
     private float StopX(float index) => Size.X / _nodes.Count * (index + 0.5f);
 
     public override void _Draw()

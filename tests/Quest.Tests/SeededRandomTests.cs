@@ -4,6 +4,7 @@ using Xunit;
 
 namespace Quest.Tests;
 
+/// <summary>The seeded random numbers: the same seed always gives the same run.</summary>
 public class SeededRandomTests
 {
     [Fact]

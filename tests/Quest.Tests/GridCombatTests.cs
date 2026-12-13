@@ -4,6 +4,7 @@ using Xunit;
 
 namespace Quest.Tests;
 
+/// <summary>Heroes moving on the grid: every square is reachable, the edges and other units block, moves take time.</summary>
 public class HeroMovementTests
 {
     [Fact]
@@ -65,6 +66,7 @@ public class HeroMovementTests
     }
 }
 
+/// <summary>The basic skeleton: how often and where it walks, and how it attacks the hero in front of it.</summary>
 public class SkeletonTests
 {
     [Fact]
@@ -146,6 +148,7 @@ public class SkeletonTests
     }
 }
 
+/// <summary>Waves of enemies: their size for the party, where they spawn, and winning or losing the fight.</summary>
 public class WaveTests
 {
     [Fact]

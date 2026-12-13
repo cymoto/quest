@@ -4,6 +4,8 @@ using Quest.Core;
 namespace Quest.UI.Combat.Hud;
 
 /// <summary>Short strings the HUD pieces share: names, numbers and hero status words.</summary>
+/// Plain C# with no Godot calls: keeping the words in one place means the HUD drawing code stays short, and
+/// changing a label never means hunting through drawing code.
 public static class HudText
 {
     /// <summary>"Fight 1", "Boss fight", "Mixed test fight"... from a fight key in tuning.json.</summary>

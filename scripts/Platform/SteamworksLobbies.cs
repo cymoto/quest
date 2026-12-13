@@ -14,6 +14,9 @@ namespace Quest.Platform;
 ///   SteamAPI.RunCallbacks. A Callback hears every report of one kind (here "entered a lobby" and
 ///   "the player wants to join a friend's lobby", which Steam sends when an invite is accepted or
 ///   "Join game" is picked in the friends list).
+/// - A lobby is Steam's meeting room for players: it holds who's in, a few text key/value pairs (we store the
+///   host's Steam id there) and invites. It carries no game traffic; that goes over SteamworksSockets.
+/// - CSteamID wraps the 64-bit number Steam uses for players and lobbies alike.
 /// </summary>
 public sealed class SteamworksLobbies : ISteamLobbies, IDisposable
 {
@@ -30,6 +33,8 @@ public sealed class SteamworksLobbies : ISteamLobbies, IDisposable
         _joinRequested = Callback<GameLobbyJoinRequested_t>.Create(OnJoinRequested);
     }
 
+    // CreateLobby returns a "call handle" at once; Set ties it to _created so OnCreated hears the answer later.
+    // CreateLobby returns a "call handle" at once; Set ties it to _created so OnCreated hears the answer later.
     public void Create(int seats) => _created.Set(SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, seats));
     public void Join(ulong lobbyId) => SteamMatchmaking.JoinLobby(new CSteamID(lobbyId));
     public void Leave(ulong lobbyId) => SteamMatchmaking.LeaveLobby(new CSteamID(lobbyId));
