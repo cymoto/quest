@@ -1,4 +1,4 @@
-namespace Quest.Autoload;
+namespace Quest.Net;
 
 /// <summary>Every network message type, in one place. "→ host" are requests; "→ all" are the host's results.</summary>
 public static class NetMessages

@@ -1,9 +1,9 @@
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Quest.Autoload;
 using Quest.Combat;
 using Quest.Combat.Net;
+using Quest.Net;
 using Quest.Core;
 using Quest.UI;
 using Quest.UI.Combat;
@@ -49,12 +49,11 @@ public partial class CombatScreen : Node2D
     // since NetSession and RunState live on after the screen is gone.
     public override void _ExitTree()
     {
-        foreach (var type in new[] { NetMessages.Command, NetMessages.Snapshot, NetMessages.Events, NetMessages.FightOver })
-            Net.Off(type);
+        CombatLink.Unlink(Hub);
         RunState.Instance.PlayerRemoved -= OnPlayerRemoved;
     }
 
-    private static NetSession Net => NetSession.Instance;
+    private static NetHub Hub => NetSession.Instance.Hub;
 
     private void BuildScene()
     {
@@ -89,41 +88,22 @@ public partial class CombatScreen : Node2D
 
     /// <summary>
     /// Starts (or restarts) a fight run on this machine. Hosting online, the fight is wrapped in a
-    /// HostedCombatSession that shares it with the clients and takes their commands.
+    /// HostedCombatSession that shares it with the clients and takes their commands (CombatLink).
     /// </summary>
     public void StartFight(FightSetup setup)
     {
         var sim = new CombatSim(setup, Tuning.Data);
-        var local = setup.Heroes.FirstOrDefault(h => h.PlayerId == Net.MyId)
+        var local = setup.Heroes.FirstOrDefault(h => h.PlayerId == Hub.MyId)
                     ?? setup.Heroes.FirstOrDefault(h => h.PlayerControlled) ?? setup.Heroes.First();
         var session = new LocalCombatSession(sim, local.PlayerId);
         _hud.FightTitle = HudText.FightTitle(setup.FightKey);
         _ground.Show(setup.Scenery);
-        UseSession(Net.IsOnline ? Share(session) : session);
+        UseSession(Hub.IsOnline ? CombatLink.Host(Hub, session) : session);
         _debug = new DebugFightTools(this, session);
     }
 
-    /// <summary>Host: everyone else's hero is remote (their prompts get the lag allowance).</summary>
-    private HostedCombatSession Share(LocalCombatSession session)
-    {
-        foreach (var hero in session.Sim.Heroes.Where(h => h.PlayerId != Net.MyId)) session.Sim.RemotePlayers.Add(hero.PlayerId);
-        var hosted = new HostedCombatSession(session,
-            events => Net.ToClients(NetMessages.Events, events),
-            snapshot => Net.ToClients(NetMessages.Snapshot, snapshot, fast: true),
-            result => Net.ToClients(NetMessages.FightOver, result));
-        Net.On<CombatCommand>(NetMessages.Command, hosted.Receive);
-        return hosted;
-    }
-
     /// <summary>Client: draw the host's fight from the snapshots and events it sends; send our commands to it.</summary>
-    private void WatchHostsFight()
-    {
-        var remote = new RemoteCombatSession(Net.MyId, command => Net.ToHost(NetMessages.Command, command));
-        Net.On<CombatSnapshot>(NetMessages.Snapshot, (_, snapshot) => remote.ReceiveSnapshot(snapshot));
-        Net.On<List<CombatEvent>>(NetMessages.Events, (_, events) => remote.ReceiveEvents(events));
-        Net.On<FightResult>(NetMessages.FightOver, (_, result) => remote.ReceiveResult(result));
-        UseSession(remote);
-    }
+    private void WatchHostsFight() => UseSession(CombatLink.Watch(Hub));
 
     /// <summary>A player left mid-fight: on the host their hero leaves the grid; clients see it in the next snapshot.</summary>
     private void OnPlayerRemoved(int playerId)
