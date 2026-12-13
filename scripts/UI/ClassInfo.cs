@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Quest.Autoload;
 using Quest.Core;
 
 namespace Quest.UI;
@@ -13,14 +14,19 @@ public static class ClassInfo
 {
     // One entry per class: lines in slot order (basic, skill, ult, then any extra such as the Paladin's parry).
     // The text before each colon is the short name the HUD shows.
-    private static readonly Dictionary<string, string[]> Abilities = new()
+    // Built the first time it is needed rather than when the class loads, so the Tuning autoload has already
+    // read data/tuning.json by then (the parry line takes its arrow count from there).
+    private static Dictionary<string, string[]> _abilities;
+    private static Dictionary<string, string[]> Abilities => _abilities ??= BuildAbilities();
+
+    private static Dictionary<string, string[]> BuildAbilities() => new()
     {
         [HeroClasses.Paladin] = new[]
         {
             "Lance: hits the square in front",
             "Holy lance: hits every enemy 1-3 squares ahead",
             "Holy wave: sweeps every enemy to the far right",
-            "Parry: enter 4 arrows to block a hit",
+            ParryLine(),
         },
         [HeroClasses.Cleric] = new[]
         {
@@ -41,6 +47,9 @@ public static class ClassInfo
             "Fire: burns the whole row ahead",
         },
     };
+
+    /// <summary>The parry line, with the number of arrows from tuning.json (paladin.parryArrows).</summary>
+    private static string ParryLine() => $"Parry: enter {Tuning.Data.Int("paladin.parryArrows")} arrows to block a hit";
 
     public static IReadOnlyList<string> AbilityLines(string classKey) => Abilities[classKey];
 
