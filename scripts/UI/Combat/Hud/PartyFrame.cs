@@ -53,20 +53,14 @@ public partial class PartyFrame : Control
         _portrait = PortraitBox.Make(new Vector2(3, (Height - HeroPortrait.BoxSize) / 2));
         AddChild(_portrait);
         float nameWidth = Width - TextLeft - 4 - PipsWidth;
-        _name = Add(Ui.Line(TextLeft, 8, nameWidth, Ui.Text));
-        _player = Add(Ui.Line(TextLeft, 8, nameWidth, Ui.Dim, HorizontalAlignment.Right));
-        _hp = Add(LabelledMeter.Make(new Vector2(TextLeft, 11), new Vector2(BarWidth, 4), Ui.Good, Ui.Text));
-        _shield = Add(LabelledMeter.Make(new Vector2(TextLeft, 17), new Vector2(BarWidth, 2), Ui.Shield, Ui.Shield));
-        _faith = Add(LabelledMeter.Make(new Vector2(TextLeft, 23), new Vector2(BarWidth - 8, 3), Ui.Gold, Ui.Gold));
-        _status = Add(Ui.Line(TextLeft, 29, Width - TextLeft, Ui.Text));
-        _skillPip = Add(ReadyPip.Make(new Vector2(Width - 20, 3)));
-        _ultPip = Add(ReadyPip.Make(new Vector2(Width - 11, 3)));
-    }
-
-    private T Add<T>(T node) where T : Node
-    {
-        AddChild(node);
-        return node;
+        _name = this.Attach(Ui.Line(TextLeft, 8, nameWidth, Ui.Text));
+        _player = this.Attach(Ui.Line(TextLeft, 8, nameWidth, Ui.Dim, HorizontalAlignment.Right));
+        _hp = this.Attach(LabelledMeter.Make(new Vector2(TextLeft, 11), new Vector2(BarWidth, 4), Ui.Good, Ui.Text));
+        _shield = this.Attach(LabelledMeter.Make(new Vector2(TextLeft, 17), new Vector2(BarWidth, 2), Ui.Shield, Ui.Shield));
+        _faith = this.Attach(LabelledMeter.Make(new Vector2(TextLeft, 23), new Vector2(BarWidth - 8, 3), Ui.Gold, Ui.Gold));
+        _status = this.Attach(Ui.Line(TextLeft, 29, Width - TextLeft, Ui.Text));
+        _skillPip = this.Attach(ReadyPip.Make(new Vector2(Width - 20, 3)));
+        _ultPip = this.Attach(ReadyPip.Make(new Vector2(Width - 11, 3)));
     }
 
     public void Show(HeroState hero, bool isLocal)

@@ -79,9 +79,7 @@ public partial class HeroView : UnitView
 
     private Meter AddBar(float top, float height, Color colour)
     {
-        var bar = Meter.Make(new Vector2(-BarWidth / 2, top), new Vector2(BarWidth, height), colour);
-        AddChild(bar);
-        return bar;
+        return this.Attach(Meter.Make(new Vector2(-BarWidth / 2, top), new Vector2(BarWidth, height), colour));
     }
 
     private void ShowMarks(HeroState state)

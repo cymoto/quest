@@ -20,7 +20,6 @@ public sealed class SheetInfo
     /// <summary>Godot's container of named animations (each a list of frames with timings) for an AnimatedSprite2D.</summary>
     public SpriteFrames Frames;
     public Texture2D Sheet1x;
-    public Texture2D Sheet3x;
     public readonly Dictionary<string, Vector2> Anchors = new();
     public readonly List<string> AnimationNames = new();
 
@@ -37,14 +36,4 @@ public sealed class SheetInfo
         if (flipped) fromFeet.X = -fromFeet.X;
         return fromFeet;
     }
-
-    /// <summary>
-    /// A 3x crop of one frame, for portraits and class cards. An AtlasTexture shows only a rectangle (Region)
-    /// of a bigger texture (Atlas), so one image can serve many frames without copying pixels.
-    /// </summary>
-    public AtlasTexture Portrait(int frameIndex = 0) => new()
-    {
-        Atlas = Sheet3x,
-        Region = new Rect2(frameIndex * FrameWidth * 3, 0, FrameWidth * 3, FrameHeight * 3),
-    };
 }

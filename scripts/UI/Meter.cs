@@ -54,20 +54,14 @@ public partial class Meter : TextureProgressBar
         set => Value = Mathf.Clamp(value, 0, 1);
     }
 
-    public Color Colour
-    {
-        get => TintProgress;
-        set => TintProgress = value;
-    }
-
     /// <summary>Green above half, gold above a quarter, red below: the colour of an HP bar at this share.</summary>
-    public static Color HpColour(double share) =>
+    private static Color HpColour(double share) =>
         share > 0.5 ? Ui.Good : share > 0.25 ? Ui.Gold : Ui.Bad;
 
     /// <summary>Shows an HP share, colouring the bar to match.</summary>
     public void ShowHp(double share)
     {
         Share = share;
-        Colour = HpColour(share);
+        TintProgress = HpColour(share);
     }
 }

@@ -38,8 +38,6 @@ public partial class PromptView : Node2D
 
     private PromptBadge NewBadge()
     {
-        var badge = new PromptBadge();
-        AddChild(badge);
-        return badge;
+        return this.Attach(new PromptBadge());
     }
 }

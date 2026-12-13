@@ -29,18 +29,12 @@ public partial class CombatHud : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         // The HUD covers the whole screen but shouldn't eat mouse clicks meant for what's underneath.
         MouseFilter = MouseFilterEnum.Ignore;
-        _player = Add(PlayerPanel.Make());
-        for (int slot = 0; slot < 3; slot++) _abilities[slot] = Add(AbilitySlot.Make(slot));
-        _fight = Add(FightInfo.Make("Fight"));
-        Add(Ui.Line(0, BottomBar.HintBaseline, 480, Ui.Dim, HorizontalAlignment.Center)).Text = FightInfo.ControlsHint();
-        _debug = Add(Ui.Line(42, 228, 400, Ui.Dim));
-        _banner = Add(new WaveBanner());
-    }
-
-    private T Add<T>(T node) where T : Node
-    {
-        AddChild(node);
-        return node;
+        _player = this.Attach(PlayerPanel.Make());
+        for (int slot = 0; slot < 3; slot++) _abilities[slot] = this.Attach(AbilitySlot.Make(slot));
+        _fight = this.Attach(FightInfo.Make("Fight"));
+        this.Attach(Ui.Line(0, BottomBar.HintBaseline, 480, Ui.Dim, HorizontalAlignment.Center)).Text = FightInfo.ControlsHint();
+        _debug = this.Attach(Ui.Line(42, 228, 400, Ui.Dim));
+        _banner = this.Attach(new WaveBanner());
     }
 
     /// <summary>The debug tools' status line, shown just above the bottom panels.</summary>
@@ -74,7 +68,7 @@ public partial class CombatHud : Control
     /// <summary>One frame per hero; frames are added when heroes join (F6) and hidden when they leave.</summary>
     private void ShowParty(CombatSnapshot snapshot, int localPlayer)
     {
-        while (_party.Count < snapshot.Heroes.Count) _party.Add(Add(PartyFrame.Make(_party.Count)));
+        while (_party.Count < snapshot.Heroes.Count) _party.Add(this.Attach(PartyFrame.Make(_party.Count)));
         for (int i = 0; i < _party.Count; i++)
         {
             _party[i].Visible = i < snapshot.Heroes.Count;

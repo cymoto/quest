@@ -29,7 +29,6 @@ public static class SheetLoader
         // caches it, so loading the same path twice returns the same object.
         var sheet1x = GD.Load<Texture2D>(folderPath + files["1x"]!.GetValue<string>());
         info.Sheet1x = sheet1x;
-        info.Sheet3x = GD.Load<Texture2D>(folderPath + files["3x"]!.GetValue<string>());
 
         var frames = SliceFrames(sheet1x, info, json["frame_count"]!.GetValue<int>());
         info.Frames = BuildAnimations(json["animations"]!.AsObject(), frames, info);

@@ -32,18 +32,12 @@ public partial class FightInfo : Control
     {
         float inner = Size.X - 8;
         AddChild(UiArt.Box("box_panel", new Rect2(Vector2.Zero, Size)));
-        _title = Add(Ui.Line(4, 8, inner, Ui.Accent));
-        _clock = Add(Ui.Line(4, 8, inner, Ui.Dim, HorizontalAlignment.Right));
-        _wave = Add(Ui.Line(4, 17, inner, Ui.Text));
-        _enemies = Add(Ui.Line(4, 17, inner, Ui.Text, HorizontalAlignment.Right));
-        _bossBar = Add(Meter.Make(new Vector2(4, 23), new Vector2(inner - BossTextWidth, 3), Ui.Bad));
-        _bossHp = Add(Ui.Line(4, 27, inner, Ui.Gold, HorizontalAlignment.Right));
-    }
-
-    private T Add<T>(T node) where T : Node
-    {
-        AddChild(node);
-        return node;
+        _title = this.Attach(Ui.Line(4, 8, inner, Ui.Accent));
+        _clock = this.Attach(Ui.Line(4, 8, inner, Ui.Dim, HorizontalAlignment.Right));
+        _wave = this.Attach(Ui.Line(4, 17, inner, Ui.Text));
+        _enemies = this.Attach(Ui.Line(4, 17, inner, Ui.Text, HorizontalAlignment.Right));
+        _bossBar = this.Attach(Meter.Make(new Vector2(4, 23), new Vector2(inner - BossTextWidth, 3), Ui.Bad));
+        _bossHp = this.Attach(Ui.Line(4, 27, inner, Ui.Gold, HorizontalAlignment.Right));
     }
 
     public string Title

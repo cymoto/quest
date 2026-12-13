@@ -42,19 +42,13 @@ public partial class AbilitySlot : Control
 
     private void Build()
     {
-        _box = Add(UiArt.Box("box_panel", new Rect2(Vector2.Zero, Size)));
-        _recharge = Add(Meter.Rising(new Rect2(Vector2.Zero, Size), RechargeColour));
-        _charge = Add(Meter.Make(new Vector2(2, 2), new Vector2(Size.X - 4, 2), Ui.Gold));
-        _key = Add(Ui.Line(3, 8, Size.X - 6, Ui.Dim));
+        _box = this.Attach(UiArt.Box("box_panel", new Rect2(Vector2.Zero, Size)));
+        _recharge = this.Attach(Meter.Rising(new Rect2(Vector2.Zero, Size), RechargeColour));
+        _charge = this.Attach(Meter.Make(new Vector2(2, 2), new Vector2(Size.X - 4, 2), Ui.Gold));
+        _key = this.Attach(Ui.Line(3, 8, Size.X - 6, Ui.Dim));
         _key.Text = Ui.KeyName(Actions[_slot]);
-        _name = Add(Ui.Line(0, 17, Size.X, Ui.Text, HorizontalAlignment.Center));
-        _state = Add(Ui.Line(0, 26, Size.X, Ui.Dim, HorizontalAlignment.Center));
-    }
-
-    private T Add<T>(T node) where T : Node
-    {
-        AddChild(node);
-        return node;
+        _name = this.Attach(Ui.Line(0, 17, Size.X, Ui.Text, HorizontalAlignment.Center));
+        _state = this.Attach(Ui.Line(0, 26, Size.X, Ui.Dim, HorizontalAlignment.Center));
     }
 
     /// <summary>0 just used, 1 ready. Down heroes have nothing ready; a Pirate's empty cannon isn't ready.</summary>

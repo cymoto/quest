@@ -21,7 +21,6 @@ namespace Quest.UI.Combat;
 /// </summary>
 public partial class CombatPresenter : Node2D
 {
-    private static readonly Color FireColour = new(1f, 0.45f, 0.1f, 0.45f);
     private const float FanSpacing = 5;
     // Sheet JSON can name extra points on a sprite ("anchors"), such as where the hand is, so effects can attach
     // to the right pixel.
@@ -36,10 +35,6 @@ public partial class CombatPresenter : Node2D
     private readonly Dictionary<int, EnemyView> _enemies = new();
     private readonly Dictionary<int, ShotView> _shots = new();
     private readonly GroundMarks _marks = new();
-    private List<FireState> _fires = new();
-    private CombatSnapshot _snapshot;
-    private static readonly Color SlowRowTint = new(0.55f, 0.8f, 1f, 0.12f);
-    private static readonly Color BuffRowTint = new(0.6f, 0.3f, 0.8f, 0.12f);
 
     /// <summary>Raised for big messages such as "Wave 2 of 5".</summary>
     // Plain C# events: the presenter doesn't know about the HUD or the camera, it just announces "show a banner" or
@@ -62,9 +57,6 @@ public partial class CombatPresenter : Node2D
         SyncShots(snapshot.Shots);
         LinkAnchorChains(snapshot.Shots);
         _marks.Show(snapshot);
-        _fires = snapshot.Fires;
-        _snapshot = snapshot;
-        QueueRedraw();
     }
 
     // ---- views ----
@@ -298,43 +290,4 @@ public partial class CombatPresenter : Node2D
 
     private void Float(GridPos pos, string text, Color colour, float weight = 0) =>
         AddChild(FloatingText.Make(text, CombatLayout.Feet(pos.Row, pos.Col) - new Vector2(0, 34), colour, weight));
-
-    // The presenter is the parent of every unit view, and a parent draws before its children, so what is
-    // drawn here (row tints, fire, the holy wave) appears under the units.
-    public override void _Draw()
-    {
-        if (_snapshot != null) DrawRowTints();
-        foreach (var fire in _fires) DrawFire(fire);
-        if (_snapshot != null) foreach (var wave in _snapshot.HolyWaves) DrawHolyWave(wave);
-    }
-
-    /// <summary>Pale blue on rows an ice wizard slows; purple on rows a necromancer buffs.</summary>
-    private void DrawRowTints()
-    {
-        foreach (int row in _snapshot.SlowedRows) DrawRect(RowRect(row), SlowRowTint);
-        foreach (int row in _snapshot.BuffedRows) DrawRect(RowRect(row), BuffRowTint);
-    }
-
-    private Rect2 RowRect(int row) =>
-        CombatLayout.SquareRect(row, 0).Merge(CombatLayout.SquareRect(row, GridCols - 1));
-
-    /// <summary>The wall of light, its bright right edge on the front, its top on the grid's top; frames loop every 80 ms.</summary>
-    private void DrawHolyWave(HolyWaveState wave)
-    {
-        int frame = (int)(Time.GetTicksMsec() / 80 % EffectSprites.WaveFrames);
-        var size = EffectSprites.WaveFrameSize;
-        float frontX = CombatLayout.Origin.X + (float)(wave.Front + 0.5) * CombatLayout.SquareWidth;
-        DrawTexture(EffectSprites.HolyWaveFrame(frame), new Vector2(frontX - size.X, CombatLayout.Origin.Y));
-    }
-
-    private void DrawFire(FireState fire)
-    {
-        for (int col = fire.FromCol; col <= fire.ToCol; col++)
-        {
-            var rect = CombatLayout.SquareRect(fire.Row, col).Grow(-2);
-            // Time.GetTicksMsec is milliseconds since the game started; a sine of it makes a cheap flicker.
-            float flicker = 0.75f + 0.25f * Mathf.Sin((float)Time.GetTicksMsec() / 60f + col);
-            DrawRect(rect, FireColour * new Color(1, 1, 1, flicker));
-        }
-    }
 }

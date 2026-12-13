@@ -59,31 +59,22 @@ public partial class CombatScreen : Node2D
     {
         // A CanvasLayer is a separate drawing layer: -1 draws behind everything, higher numbers on top.
         // The HUD gets its own layer so it never sits under units or shots.
-        var backdrop = new CanvasLayer { Layer = -1 };
-        AddChild(backdrop);
+        var backdrop = this.Attach(new CanvasLayer { Layer = -1 });
         backdrop.AddChild(Ui.Backdrop());
         // The ground picture sits on the same back layer, above the plain colour; it is chosen per fight.
-        _ground = new FightBackdrop();
-        backdrop.AddChild(_ground);
-        // AddChild puts a node into the scene tree under this one. Only nodes in the tree are drawn and get
-        // _Process calls. Children draw after (on top of) their parent and earlier siblings.
-        _grid = new GridView();
-        AddChild(_grid);
-        _presenter = new CombatPresenter();
-        AddChild(_presenter);
-        _prompt = new PromptView();
-        AddChild(_prompt);
-        var hudLayer = new CanvasLayer();
-        AddChild(hudLayer);
-        _hud = new CombatHud();
-        hudLayer.AddChild(_hud);
+        _ground = backdrop.Attach(new FightBackdrop());
+        // Attach (our helper) is AddChild that also returns the node. AddChild puts a node into the scene tree
+        // under this one. Only nodes in the tree are drawn and get _Process calls. Children draw after (on top of)
+        // their parent and earlier siblings.
+        _grid = this.Attach(new GridView());
+        _presenter = this.Attach(new CombatPresenter());
+        _prompt = this.Attach(new PromptView());
+        _hud = this.Attach(new CanvasLayer()).Attach(new CombatHud());
         // A plain C# event: when the presenter raises Banner (wave started, boss), the HUD shows it.
         _presenter.Banner += _hud.ShowBanner;
         // Shakes move this whole screen node (grid, units, effects). The backdrop and the HUD sit on
         // CanvasLayers, which ignore their parent's position, so they stay still.
-        var shake = ScreenShake.For(this);
-        AddChild(shake);
-        _presenter.Shake += shake.Shake;
+        _presenter.Shake += this.Attach(ScreenShake.For(this)).Shake;
     }
 
     /// <summary>

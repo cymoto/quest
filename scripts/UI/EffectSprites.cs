@@ -106,7 +106,6 @@ public static class EffectSprites
     /// <summary>The admiral's tide: a 24x192 wall of water, three frames; its front is the left edge (x 3).</summary>
     public static Texture2D TideSheet => Load("tide_wave_1x.png");
     public const int TideFrames = 3;
-    public static readonly Vector2 TideFrameSize = new(24, 192);
 
     /// <summary>One frame of a sheet whose frames sit side by side.</summary>
     private static AtlasTexture Frame(string file, Vector2 size, int index, int count) => new()

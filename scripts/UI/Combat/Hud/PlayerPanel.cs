@@ -26,19 +26,13 @@ public partial class PlayerPanel : Control
     private void Build()
     {
         float inner = Size.X - 8;
-        _box = Add(UiArt.Box("box_panel_lit", new Rect2(Vector2.Zero, Size)));
-        _name = Add(Ui.Line(4, 8, inner, Ui.AccentBright));
-        _status = Add(Ui.Line(4, 8, inner, Ui.Dim, HorizontalAlignment.Right));
-        _hp = Add(LabelledMeter.Make(new Vector2(4, 11), new Vector2(90, 5), Ui.Good, Ui.Text));
-        _shield = Add(LabelledMeter.Make(new Vector2(4, 21), new Vector2(40, 3), Ui.Shield, Ui.Shield));
-        _faith = Add(LabelledMeter.Make(new Vector2(74, 21), new Vector2(30, 3), Ui.Gold, Ui.Gold));
-        _cannon = Add(Ui.Line(74, 26, 60, Ui.Good));
-    }
-
-    private T Add<T>(T node) where T : Node
-    {
-        AddChild(node);
-        return node;
+        _box = this.Attach(UiArt.Box("box_panel_lit", new Rect2(Vector2.Zero, Size)));
+        _name = this.Attach(Ui.Line(4, 8, inner, Ui.AccentBright));
+        _status = this.Attach(Ui.Line(4, 8, inner, Ui.Dim, HorizontalAlignment.Right));
+        _hp = this.Attach(LabelledMeter.Make(new Vector2(4, 11), new Vector2(90, 5), Ui.Good, Ui.Text));
+        _shield = this.Attach(LabelledMeter.Make(new Vector2(4, 21), new Vector2(40, 3), Ui.Shield, Ui.Shield));
+        _faith = this.Attach(LabelledMeter.Make(new Vector2(74, 21), new Vector2(30, 3), Ui.Gold, Ui.Gold));
+        _cannon = this.Attach(Ui.Line(74, 26, 60, Ui.Good));
     }
 
     public void Show(HeroState hero)
