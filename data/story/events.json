@@ -6,6 +6,14 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "shrine",
+      "kind": "discovery",
+      "tags": [
+        "holy",
+        "treasure"
+      ],
+      "needs": [
+        "road"
+      ],
       "text": "A moss-covered shrine stands where three roads meet. Its offering bowl is full of old coins, and nobody is watching.",
       "choices": [
         {
@@ -82,6 +90,14 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "shrine",
+      "kind": "discovery",
+      "tags": [
+        "holy",
+        "treasure"
+      ],
+      "needs": [
+        "road"
+      ],
       "text": "A moss-covered shrine stands where three roads meet. Its offering bowl is full of old coins, and nobody is watching.",
       "choices": [
         {
@@ -162,6 +178,13 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "ferry",
+      "kind": "obstacle",
+      "tags": [
+        "person"
+      ],
+      "needs": [
+        "crossing"
+      ],
       "text": "A grey river blocks the road to {place}. An old ferryman wants a silver piece from each of you before he will cast off.",
       "choices": [
         {
@@ -253,6 +276,14 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "stranger",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help"
+      ],
+      "needs": [
+        "travelled"
+      ],
       "text": "A man in a torn cloak lies against a milestone, clutching his side. He says skeletons took his cart an hour ago.",
       "choices": [
         {
@@ -287,6 +318,7 @@
         {
           "label": "Keep moving",
           "tags": [
+            "leave",
             "cautious",
             "greed"
           ],
@@ -343,6 +375,14 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "stranger",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help"
+      ],
+      "needs": [
+        "travelled"
+      ],
       "text": "A man in a torn cloak lies against a milestone, clutching his side. He says skeletons took his cart an hour ago.",
       "choices": [
         {
@@ -391,6 +431,7 @@
         {
           "label": "Keep moving",
           "tags": [
+            "leave",
             "cautious",
             "greed"
           ],
@@ -435,6 +476,13 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "bridge",
+      "kind": "obstacle",
+      "tags": [
+        "cursed"
+      ],
+      "needs": [
+        "high"
+      ],
       "text": "The only bridge over the chasm is built from ribs and thigh bones lashed together with old rope. It creaks in the wind.",
       "choices": [
         {
@@ -503,6 +551,13 @@
       "mood": "night",
       "timeOfDay": "night",
       "image": "tavern",
+      "kind": "discovery",
+      "tags": [
+        "person"
+      ],
+      "needs": [
+        "settlement"
+      ],
       "text": "A tavern sits at the edge of {place}, its windows bright. Sailors are dicing in the corner and the stew smells good.",
       "choices": [
         {
@@ -591,6 +646,14 @@
       "mood": "crypt",
       "timeOfDay": "night",
       "image": "crypt",
+      "kind": "obstacle",
+      "tags": [
+        "undead",
+        "holy"
+      ],
+      "needs": [
+        "has_entrance"
+      ],
       "text": "Stairs lead down to a crypt door sealed with a holy sigil. Something on the other side is scratching.",
       "choices": [
         {
@@ -667,6 +730,14 @@
       "mood": "forest",
       "timeOfDay": "night",
       "image": "orchard",
+      "kind": "discovery",
+      "tags": [
+        "magic",
+        "cursed"
+      ],
+      "needs": [
+        "trees"
+      ],
       "text": "Every apple in this orchard glows a soft green. The trees are planted in perfect rows over what looks like old graves.",
       "choices": [
         {
@@ -724,6 +795,7 @@
         {
           "label": "Walk past",
           "tags": [
+            "leave",
             "cautious"
           ],
           "chosen": [
@@ -755,6 +827,14 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "merchant",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help"
+      ],
+      "needs": [
+        "travelled"
+      ],
       "text": "A merchant's cart is stuck to the axles in mud. The merchant waves you over, sweating.",
       "choices": [
         {
@@ -836,6 +916,14 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "merchant",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help"
+      ],
+      "needs": [
+        "travelled"
+      ],
       "text": "A merchant's cart is stuck to the axles in mud. The merchant waves you over, sweating.",
       "choices": [
         {
@@ -923,6 +1011,14 @@
       "mood": "night",
       "timeOfDay": "night",
       "image": "fog",
+      "kind": "obstacle",
+      "tags": [
+        "weather",
+        "undead"
+      ],
+      "needs": [
+        "wild"
+      ],
       "text": "A cold fog rolls off the marsh and swallows the road. Somewhere inside it, bones are clicking.",
       "choices": [
         {
@@ -1005,7 +1101,14 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "herald",
-      "text": "A skeleton in a rotted tabard steps into the road and unrolls a scroll. {villain} challenges you to come and fight.",
+      "kind": "obstacle",
+      "tags": [
+        "undead"
+      ],
+      "forbids": [
+        "underground"
+      ],
+      "text": "A skeleton in a rotted tabard steps into {path} and unrolls a scroll. {villain} challenges you to come and fight.",
       "choices": [
         {
           "label": "Accept the challenge",
@@ -1073,6 +1176,14 @@
       "mood": "night",
       "timeOfDay": "night",
       "image": "cove",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "treasure"
+      ],
+      "needs": [
+        "sea"
+      ],
       "text": "Lanterns bob in a hidden cove below the cliffs. Smugglers are unloading crates in the dark.",
       "choices": [
         {
@@ -1158,6 +1269,14 @@
       "mood": "crypt",
       "timeOfDay": "night",
       "image": "chapel",
+      "kind": "discovery",
+      "tags": [
+        "holy",
+        "treasure"
+      ],
+      "needs": [
+        "holy_ground"
+      ],
       "text": "Half the chapel roof has fallen in. The altar is still standing and a reliquary glints on top of it.",
       "choices": [
         {
@@ -1239,6 +1358,13 @@
       "mood": "forest",
       "timeOfDay": "day",
       "image": "wolves",
+      "kind": "obstacle",
+      "tags": [
+        "beast"
+      ],
+      "needs": [
+        "wild"
+      ],
       "text": "A pack of thin grey wolves blocks the forest path. They are not attacking yet, but they are very interested in your packs.",
       "choices": [
         {
@@ -1272,6 +1398,9 @@
             "The wolves follow you at a distance afterward and harry the skeletons from behind.",
             {
               "fight": "slow"
+            },
+            {
+              "addTag": "wolf_friends"
             }
           ],
           "outvoted": [
@@ -1303,7 +1432,15 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "coin",
-      "text": "A gold coin lies in the middle of the road, perfectly clean. The grass around it is dead in a neat circle.",
+      "kind": "discovery",
+      "tags": [
+        "cursed",
+        "treasure"
+      ],
+      "forbids": [
+        "underground"
+      ],
+      "text": "A gold coin lies in the middle of {path}, perfectly clean. The grass around it is dead in a neat circle.",
       "choices": [
         {
           "label": "Pick it up",
@@ -1391,6 +1528,12 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "bell",
+      "kind": "discovery",
+      "tags": [],
+      "forbids": [
+        "underground",
+        "water"
+      ],
       "text": "An abandoned bell tower overlooks the valley toward {place}. The bell rope is still there.",
       "choices": [
         {
@@ -1478,6 +1621,16 @@
       "mood": "night",
       "timeOfDay": "night",
       "image": "gravedigger",
+      "kind": "discovery",
+      "tags": [
+        "person"
+      ],
+      "needs": [
+        "graves"
+      ],
+      "forbids": [
+        "underground"
+      ],
       "text": "An old gravedigger is filling in fresh graves by lantern light. He says they keep climbing back out.",
       "choices": [
         {
@@ -1545,6 +1698,16 @@
       "mood": "night",
       "timeOfDay": "night",
       "image": "gravedigger",
+      "kind": "discovery",
+      "tags": [
+        "person"
+      ],
+      "needs": [
+        "graves"
+      ],
+      "forbids": [
+        "underground"
+      ],
       "text": "An old gravedigger is filling in fresh graves by lantern light. He says they keep climbing back out.",
       "choices": [
         {
@@ -1625,6 +1788,13 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "caravan",
+      "kind": "obstacle",
+      "tags": [
+        "undead"
+      ],
+      "needs": [
+        "travelled"
+      ],
       "text": "A wagon rolls toward {place}, stacked with cages of rattling bones. A hooded driver hums to himself.",
       "choices": [
         {
@@ -1708,6 +1878,13 @@
       "mood": "crypt",
       "timeOfDay": "day",
       "image": "mine",
+      "kind": "discovery",
+      "tags": [
+        "needs_help"
+      ],
+      "needs": [
+        "high"
+      ],
       "text": "The entrance to an old mine has caved in. A single beam holds up the rubble, and someone is knocking from the other side.",
       "choices": [
         {
@@ -1770,6 +1947,7 @@
         {
           "label": "Leave it",
           "tags": [
+            "leave",
             "greed",
             "cautious"
           ],
@@ -1792,6 +1970,13 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "pitfighter",
+      "kind": "obstacle",
+      "tags": [
+        "person"
+      ],
+      "needs": [
+        "settlement"
+      ],
       "text": "A huge pit fighter blocks the bridge into {place} and bellows for your strongest to come and wrestle.",
       "choices": [
         {
@@ -1887,6 +2072,13 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "troll_toll",
+      "kind": "obstacle",
+      "tags": [
+        "troll"
+      ],
+      "needs": [
+        "crossing"
+      ],
       "text": "A grey troll the size of a cottage sits on the only bridge to {place}, juggling boulders. He wants something to eat before anyone crosses.",
       "choices": [
         {
@@ -1977,6 +2169,18 @@
       "mood": "night",
       "timeOfDay": "night",
       "image": "frozen_lake",
+      "kind": "obstacle",
+      "tags": [
+        "magic",
+        "undead"
+      ],
+      "needs": [
+        "water"
+      ],
+      "forbids": [
+        "sea",
+        "crossing"
+      ],
       "text": "A lake has frozen solid in the middle of summer. Under the ice, a skeleton in a blue robe stares up at you, still holding a crystal staff.",
       "choices": [
         {
@@ -2072,6 +2276,14 @@
       "mood": "crypt",
       "timeOfDay": "night",
       "image": "candle_circle",
+      "kind": "obstacle",
+      "tags": [
+        "undead",
+        "magic"
+      ],
+      "needs": [
+        "underground"
+      ],
       "text": "In a burial vault, a hooded skeleton stands inside a ring of green candles, chanting. The bones on the floor around it are starting to twitch.",
       "choices": [
         {
@@ -2172,6 +2384,14 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "spear_wall",
+      "kind": "obstacle",
+      "tags": [
+        "undead",
+        "guarded"
+      ],
+      "needs": [
+        "high"
+      ],
       "text": "A line of skeleton spearmen has locked shields across the pass to {place}. They haven't seen you yet.",
       "choices": [
         {
@@ -2256,7 +2476,18 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "watchtower",
-      "text": "A crumbling watchtower overlooks the road. Bony archers line the top, waiting for something to walk into range.",
+      "kind": "obstacle",
+      "tags": [
+        "undead",
+        "guarded"
+      ],
+      "needs": [
+        "open"
+      ],
+      "forbids": [
+        "settlement"
+      ],
+      "text": "A crumbling watchtower overlooks {path}. Bony archers line the top, waiting for something to walk into range.",
       "choices": [
         {
           "label": "Sneak past in the long grass",
@@ -2343,6 +2574,13 @@
       "mood": "forest",
       "timeOfDay": "day",
       "image": "sleeping_giant",
+      "kind": "obstacle",
+      "tags": [
+        "troll"
+      ],
+      "needs": [
+        "trees"
+      ],
       "text": "A mossy troll with a club as big as a tree is asleep across the forest path, snoring loud enough to shake the leaves.",
       "choices": [
         {
@@ -2427,6 +2665,11 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "forge",
+      "kind": "discovery",
+      "tags": [],
+      "needs": [
+        "travelled"
+      ],
       "text": "An abandoned smithy by the road still has coal, a whetstone and an anvil. There is time for one job before dark.",
       "choices": [
         {
@@ -2515,6 +2758,14 @@
       "mood": "forest",
       "timeOfDay": "day",
       "image": "hedge_witch",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "magic"
+      ],
+      "needs": [
+        "trees"
+      ],
       "text": "An old woman stirs a bubbling pot in a clearing. She offers each of you a cup and swears it will make you stronger.",
       "choices": [
         {
@@ -2581,6 +2832,14 @@
       "mood": "forest",
       "timeOfDay": "day",
       "image": "hedge_witch",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "magic"
+      ],
+      "needs": [
+        "trees"
+      ],
       "text": "An old woman stirs a bubbling pot in a clearing. She offers each of you a cup and swears it will make you stronger.",
       "choices": [
         {
@@ -2646,6 +2905,13 @@
       "mood": "night",
       "timeOfDay": "night",
       "image": "storm",
+      "kind": "obstacle",
+      "tags": [
+        "weather"
+      ],
+      "needs": [
+        "high"
+      ],
       "text": "Lightning splits the sky over the mountain pass. Rain comes down sideways, and there's a dark cave just off the trail.",
       "choices": [
         {
@@ -2723,7 +2989,16 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "pilgrims",
-      "text": "A line of pilgrims in white robes is walking the wrong way. They are heading straight for the land {villain} rules.",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help",
+        "holy"
+      ],
+      "forbids": [
+        "underground"
+      ],
+      "text": "A line of pilgrims in white robes is walking the wrong way along {path}. They are heading straight for the land {villain} rules.",
       "choices": [
         {
           "label": "Escort them to safety",
@@ -2754,6 +3029,7 @@
         {
           "label": "Point them the right way and move on",
           "tags": [
+            "leave",
             "cautious"
           ],
           "chosen": [
@@ -2807,7 +3083,16 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "pilgrims",
-      "text": "A line of pilgrims in white robes is walking the wrong way. They are heading straight for the land {villain} rules.",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help",
+        "holy"
+      ],
+      "forbids": [
+        "underground"
+      ],
+      "text": "A line of pilgrims in white robes is walking the wrong way along {path}. They are heading straight for the land {villain} rules.",
       "choices": [
         {
           "label": "Escort them to safety",
@@ -2836,6 +3121,7 @@
         {
           "label": "Point them the right way and move on",
           "tags": [
+            "leave",
             "cautious"
           ],
           "chosen": [
@@ -2894,6 +3180,14 @@
       "mood": "night",
       "timeOfDay": "night",
       "image": "ghost_ship",
+      "kind": "discovery",
+      "tags": [
+        "undead",
+        "treasure"
+      ],
+      "needs": [
+        "sea"
+      ],
       "text": "A ship with tattered sails has run aground on the beach near {place}. Its lanterns are lit, but nobody alive is aboard.",
       "choices": [
         {
@@ -2976,6 +3270,13 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "wishing_well",
+      "kind": "discovery",
+      "tags": [
+        "magic"
+      ],
+      "needs": [
+        "settlement"
+      ],
       "text": "A stone well in an empty village square. A sign reads: one wish, if everyone wishes for the same thing.",
       "choices": [
         {
@@ -3076,6 +3377,13 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "deserter",
+      "kind": "discovery",
+      "tags": [
+        "undead"
+      ],
+      "needs": [
+        "travelled"
+      ],
       "text": "A lone skeleton in a broken helmet is hiding behind a hay cart. It holds up its empty hands and clacks its jaw, as if begging.",
       "choices": [
         {
@@ -3135,6 +3443,9 @@
             {
               "remove": "skeleton_archer",
               "count": 1
+            },
+            {
+              "addTag": "skeleton_scout"
             }
           ],
           "outvoted": [
@@ -3150,6 +3461,13 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "deserter",
+      "kind": "discovery",
+      "tags": [
+        "undead"
+      ],
+      "needs": [
+        "travelled"
+      ],
       "text": "A lone skeleton in a broken helmet is hiding behind a hay cart. It holds up its empty hands and clacks its jaw, as if begging.",
       "choices": [
         {
@@ -3225,6 +3543,13 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "rockslide",
+      "kind": "obstacle",
+      "tags": [
+        "troll"
+      ],
+      "needs": [
+        "high"
+      ],
       "text": "Boulders crash down the cliff above the road. At the top, a stone-grey troll is picking up the next one.",
       "choices": [
         {
@@ -3319,6 +3644,15 @@
       "mood": "crypt",
       "timeOfDay": "night",
       "image": "frost_altar",
+      "kind": "discovery",
+      "tags": [
+        "magic",
+        "undead",
+        "treasure"
+      ],
+      "needs": [
+        "underground"
+      ],
       "text": "Deep in a cold vault, a crystal staff rests on an altar covered in frost. The walls are lined with frozen skeletons in blue robes.",
       "choices": [
         {
@@ -3371,6 +3705,7 @@
         {
           "label": "Leave the vault quietly",
           "tags": [
+            "leave",
             "cautious"
           ],
           "chosen": [
@@ -3392,6 +3727,17 @@
       "mood": "night",
       "timeOfDay": "night",
       "image": "singing_graves",
+      "kind": "obstacle",
+      "tags": [
+        "undead",
+        "magic"
+      ],
+      "needs": [
+        "graves"
+      ],
+      "forbids": [
+        "underground"
+      ],
       "text": "A graveyard is singing. A purple-hooded skeleton conducts from the top of a tomb while the graves hum along.",
       "choices": [
         {
@@ -3485,6 +3831,13 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "tournament",
+      "kind": "obstacle",
+      "tags": [
+        "undead"
+      ],
+      "needs": [
+        "castle"
+      ],
       "text": "Skeleton knights are holding a tournament in a ruined castle yard. Their champion, in rusted armor, points a lance at your party.",
       "choices": [
         {
@@ -3553,6 +3906,7 @@
         {
           "label": "Decline politely and leave",
           "tags": [
+            "leave",
             "cautious"
           ],
           "chosen": [
@@ -3575,6 +3929,13 @@
       "mood": "dusk",
       "timeOfDay": "day",
       "image": "hermit",
+      "kind": "obstacle",
+      "tags": [
+        "person"
+      ],
+      "needs": [
+        "high"
+      ],
       "text": "A hermit who once trained the kings of {place} offers to teach you one thing before nightfall. You'll have to agree on what.",
       "choices": [
         {
@@ -3725,6 +4086,14 @@
       "mood": "forest",
       "timeOfDay": "day",
       "image": "troll_child",
+      "kind": "discovery",
+      "tags": [
+        "troll",
+        "needs_help"
+      ],
+      "needs": [
+        "trees"
+      ],
       "text": "A baby troll, already bigger than the paladin, is stuck in a hunter's net and crying. Something very large is crashing through the trees nearby.",
       "choices": [
         {
@@ -3752,6 +4121,7 @@
         {
           "label": "Get out of here, fast",
           "tags": [
+            "leave",
             "cautious"
           ],
           "chosen": [
@@ -3791,6 +4161,14 @@
       "mood": "forest",
       "timeOfDay": "day",
       "image": "troll_child",
+      "kind": "discovery",
+      "tags": [
+        "troll",
+        "needs_help"
+      ],
+      "needs": [
+        "trees"
+      ],
       "text": "A baby troll, already bigger than the paladin, is stuck in a hunter's net and crying. Something very large is crashing through the trees nearby.",
       "choices": [
         {
@@ -3832,6 +4210,7 @@
         {
           "label": "Get out of here, fast",
           "tags": [
+            "leave",
             "cautious"
           ],
           "chosen": [
@@ -3874,7 +4253,16 @@
       "mood": "dusk",
       "timeOfDay": "night",
       "image": "knight_grave",
-      "text": "On a hill above the road, a sword stands in a mound of stones. A worn plaque names a knight who died fighting {villain} long ago.",
+      "kind": "discovery",
+      "tags": [
+        "holy",
+        "treasure"
+      ],
+      "forbids": [
+        "underground",
+        "settlement"
+      ],
+      "text": "On a hill above {path}, a sword stands in a mound of stones. A worn plaque names a knight who died fighting {villain} long ago.",
       "choices": [
         {
           "label": "Kneel and pay your respects",
@@ -3953,6 +4341,14 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "beggar",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help"
+      ],
+      "needs": [
+        "travelled"
+      ],
       "text": "A ragged old man sits against a wall on the road to {place}, holding out a wooden bowl. He says he hasn't eaten in three days, and he blesses everyone who passes.",
       "choices": [
         {
@@ -4014,6 +4410,7 @@
         {
           "label": "Walk past him",
           "tags": [
+            "leave",
             "cautious"
           ],
           "chosen": [
@@ -4059,6 +4456,14 @@
       "mood": "day",
       "timeOfDay": "day",
       "image": "beggar",
+      "kind": "discovery",
+      "tags": [
+        "person",
+        "needs_help"
+      ],
+      "needs": [
+        "travelled"
+      ],
       "text": "A ragged old man sits against a wall on the road to {place}, holding out a wooden bowl. He says he hasn't eaten in three days, and he blesses everyone who passes.",
       "choices": [
         {
@@ -4117,6 +4522,7 @@
         {
           "label": "Walk past him",
           "tags": [
+            "leave",
             "cautious"
           ],
           "chosen": [

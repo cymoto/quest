@@ -138,3 +138,16 @@ Takeaways for tuning: the Cleric alone (90 HP, 9 damage) can't clear even fight 
 ally in front; fight 2 is out of reach solo for every class, matching the demo's note that one hero lost in
 wave 1 or 2. `fights.partyScale.base` (the solo wave size) is the obvious knob; a real player will do better
 than this script, so play-test before changing numbers.
+
+## Tagged story events (2026-12-16, PLAN.md 9.4)
+
+- Generation stays eager: `EventPicker` picks every story stop's event and location when the run starts, from
+  `run.Rng.Fork("campaign")`, so co-op clients rebuild the same run from the seed exactly as before. Choices
+  that need a run tag are composed in at the start and hidden by their `requires` until the tag is earned.
+- Weighted pick: share = weight × (fitBoost if the event's tags or needs meet the villain's tags); one
+  `NextDouble()` × total picks the event. Locations: weight × locationRepeatCut for the last stop's location;
+  if that leaves nothing, the cut is ignored. Weight 0 turns an event or location off.
+- Tag checks run after every story file is loaded (`EventLoader.Finish`), so pieces.json and events.json can load
+  in any order. A library with no pieces.json skips those checks and puts events "anywhere".
+- Guesses are PLAN.md section 17, items 46 to 52 (weights, kinds, location fits, run tags, the AGI roll).
+- There is no save file yet; the seed lives on `RunData.Seed` and is what clients are sent.

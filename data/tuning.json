@@ -527,6 +527,11 @@
       0
     ],
     "voteTimerDefault": 20,
+    "generator": {
+      "_note": "Random story events (PLAN 9.4). fitBoost multiplies the weight of an event that shares a tag with the run's villain; locationRepeatCut multiplies the weight of the location the last story stop used (0 = never twice in a row). Guesses.",
+      "fitBoost": 3,
+      "locationRepeatCut": 0.25
+    },
     "fightStart": {
       "ambushSquares": 2,
       "headstartSeconds": 2,

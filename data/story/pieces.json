@@ -1,0 +1,115 @@
+{
+  "_about": "The pieces a run's story events are built from (PLAN.md 9.4, EVENT_FORMAT.md 'Tags and locations'). Every story stop picks an event from events.json by weight, puts it in a location it fits, fills the {spot}, {path} and {cover} slots with that location's words, and adds the shared choices (rules) that fit. Only tags on this list may be used anywhere; the loader reports any other tag.",
+  "tags": {
+    "location": {
+      "road": "on or beside a road",
+      "travelled": "people pass through here",
+      "open": "open ground, easy to be seen",
+      "wild": "wild country, far from people",
+      "trees": "woodland",
+      "high": "cliffs, ridges and mountain trails",
+      "rocky": "stony ground",
+      "cover": "plenty of places to hide",
+      "water": "a river, lake, marsh or the sea",
+      "crossing": "a river that has to be crossed",
+      "sea": "the coast",
+      "settlement": "a village or town",
+      "has_entrance": "doors, stairs or gates leading somewhere",
+      "graves": "the dead are buried here",
+      "holy_ground": "consecrated ground",
+      "castle": "the walls of an old castle",
+      "underground": "below the earth",
+      "dark": "no daylight reaches here"
+    },
+    "thing": {
+      "person": "someone to talk to",
+      "beast": "an animal",
+      "undead": "the walking dead",
+      "troll": "a troll",
+      "magic": "spells, witches and wonders",
+      "holy": "something sacred (also a way to act: pray, bless, consecrate)",
+      "cursed": "something wrong or unclean",
+      "treasure": "something worth taking",
+      "weather": "fog, storms and cold",
+      "needs_help": "someone in trouble",
+      "guarded": "watched or defended"
+    },
+    "kind": {
+      "obstacle": "stands in the way and must be dealt with",
+      "discovery": "can be left alone"
+    },
+    "approach": {
+      "bold": "rush in",
+      "cautious": "play it safe",
+      "mercy": "help or spare",
+      "brave": "fight head on",
+      "honor": "keep your word, fight fair",
+      "sneaky": "go quietly",
+      "greed": "take what you can",
+      "nature": "use the land and its animals",
+      "leave": "walk away",
+      "call": "call on a friend made earlier",
+      "scout": "send someone ahead"
+    },
+    "run": {
+      "wolf_friends": "the party fed the hungry wolves",
+      "skeleton_scout": "the honest deserter scouts for the party"
+    }
+  },
+  "locations": [
+    { "id": "road", "weight": 1.5, "tags": ["road", "travelled", "open"],
+      "words": { "spot": ["beside the road", "at a bend in the road"], "path": ["the road"], "cover": ["hedgerows", "ditches"] } },
+    { "id": "forest", "weight": 1.5, "tags": ["wild", "trees", "cover"],
+      "words": { "spot": ["under the old pines", "in a mossy clearing"], "path": ["the forest path"], "cover": ["ferns", "undergrowth"] } },
+    { "id": "pass", "tags": ["high", "rocky", "wild", "cover"],
+      "words": { "spot": ["below the cliffs", "on a narrow ledge"], "path": ["the mountain trail"], "cover": ["boulders"] } },
+    { "id": "river", "tags": ["water", "crossing", "travelled", "cover"],
+      "words": { "spot": ["on the riverbank", "by the old ford"], "path": ["the river road"], "cover": ["reeds", "willows"] } },
+    { "id": "coast", "tags": ["sea", "water", "open", "rocky"],
+      "words": { "spot": ["on the shingle beach", "under the sea cliffs"], "path": ["the coast road"], "cover": ["dunes"] } },
+    { "id": "village", "tags": ["settlement", "travelled", "cover", "has_entrance"],
+      "words": { "spot": ["in the empty square", "behind the inn"], "path": ["the village lane"], "cover": ["back alleys"] } },
+    { "id": "graveyard", "tags": ["graves", "holy_ground", "has_entrance", "cover"],
+      "words": { "spot": ["among the headstones", "by the lychgate"], "path": ["the cemetery path"], "cover": ["headstones", "yew trees"] } },
+    { "id": "ruins", "tags": ["castle", "holy_ground", "has_entrance", "open", "rocky"],
+      "words": { "spot": ["in a fallen courtyard", "under a broken arch"], "path": ["the old causeway"], "cover": ["rubble"] } },
+    { "id": "marsh", "tags": ["wild", "water", "cover"],
+      "words": { "spot": ["on a hummock in the marsh", "beside a black pool"], "path": ["the marsh causeway"], "cover": ["reeds"] } },
+    { "id": "catacombs", "weight": 0.75, "tags": ["underground", "dark", "graves", "has_entrance", "cover"],
+      "words": { "spot": ["in a burial vault", "deep under the hills"], "path": ["the dark tunnels"], "cover": ["shadows"] } }
+  ],
+  "rules": [
+    { "id": "leave_it", "needs": ["discovery"],
+      "label": "Leave it be", "tags": ["leave"],
+      "chosen": [ "You leave it be and press on along {path}." ],
+      "outvoted": [ "{voter} looks back over their shoulder as you go." ] },
+    { "id": "slip_past", "needs": ["obstacle", "cover"], "forbids": ["weather"],
+      "label": "Slip through the {cover}", "tags": ["sneaky"],
+      "chosen": [
+        { "if": { "statChance": "AGI", "base": 0.2, "perPoint": 0.08, "who": "voters" },
+          "then": [ "{voters} slip through the {cover} without a sound.", { "fight": "headstart" } ],
+          "else": [ "Something snaps in the {cover}. They know you're coming.", { "fight": "ambush" } ] }
+      ],
+      "outvoted": [ "{voter} keeps one eye on the {cover} anyway." ] },
+    { "id": "wolf_pack", "needs": ["wild"],
+      "label": "Howl for the wolves", "tags": ["call", "nature"], "requires": { "hasTag": "wolf_friends" },
+      "chosen": [ "Grey shapes come loping out of the {cover}. The wolves remember your rations.", { "fight": "slow" }, { "remove": "skeleton", "count": 1 } ],
+      "outvoted": [ "{voter} hears a howl somewhere far off." ] },
+    { "id": "skeleton_scout", "needs": ["obstacle"],
+      "label": "Send your skeleton scout ahead", "tags": ["scout", "sneaky"], "requires": { "hasTag": "skeleton_scout" },
+      "chosen": [ "The deserter clacks off ahead and comes back with a way around.", { "fight": "headstart" } ],
+      "outvoted": [ "{voter} pats the scout on its helmet." ] },
+    { "id": "pray_here", "needs": ["holy_ground"],
+      "label": "Pray on the holy ground", "tags": ["holy"], "requires": "cleric",
+      "chosen": [ "The Cleric kneels and the old blessing here wakes for a moment.", { "heal": 15, "to": "party" } ],
+      "outvoted": [ "The Cleric murmurs a short prayer anyway." ] }
+  ],
+  "villainTags": {
+    "the Bone Abbot": ["undead", "holy"],
+    "Lady Marrow": ["undead", "magic"],
+    "the Grave Admiral": ["undead", "sea"],
+    "King Ossian the Hollow": ["troll"],
+    "the Rattling Bishop": ["undead", "cursed"],
+    "Mother Ossuary": ["undead", "graves"]
+  }
+}

@@ -333,7 +333,7 @@ A drowned ghost captain with a tricorn hat, a cutlass and an anchor on a chain (
 
 - The run shape is in tuning.json: story, story, story, fight1, story, story, story, fight2, story, story, story, story, boss.
 - The host picks a seed string and shares it. Every random roll in a run (which events appear, `chance` conditions, `random` targets, tie coin flips) comes from one generator seeded with it, so every machine builds the same run.
-- Each run picks a place, a villain (the boss) and a quest line from the lists in events.json, then 10 different events from the pool.
+- Each run picks a place, a villain (the boss) and a quest line from the lists in events.json, then 10 different events from the pool, each placed in a location by tags and weights (9.4).
 - Events whose `requires` the party can't meet are left out of the pool. Choices whose `requires` isn't met are hidden.
 - Within a run, HP and stat changes carry forward. Nothing carries over between runs.
 - Add a debug option to start a run from a typed seed.
@@ -366,6 +366,17 @@ A drowned ghost captain with a tricorn hat, a cutlass and an anchor on a chain (
 - The story text and up to 4 lettered choices, with each player's vote shown on the choice.
 - A side panel: each hero's HP bar and stats (with plus or minus against their base), and a preview of the next fight's enemies and start-state changes.
 - After the boss, an end screen with a log of every vote: the split, tie-breaks, and who was outvoted.
+
+### 9.4 Tags and random events (added 2026-12-16)
+
+The designer asked for the story events to use tags with random generation. Each event in events.json is now a piece: it has a `kind` (`obstacle` or `discovery`), thing `tags` (undead, person, treasure...), and `needs`/`forbids` lists of location tags. data/story/pieces.json holds the rest:
+
+- **Allowed tags**, grouped (location, thing, kind, approach, run). The loader reports any tag that isn't on the list and skips that event, so typos can't make dead ends.
+- **Locations** (road, forest, pass, river, coast, village, graveyard, ruins, marsh, catacombs), each with a weight, tags, and words for the slots `{spot}`, `{path}` and `{cover}` that event and choice text can use.
+- **Shared choices (rules)** that join any event whose scene fits: "Leave it be" for discoveries, "Slip through the {cover}" for obstacles with cover (its outcome rolls on the voters' best AGI), "Howl for the wolves" and "Send your skeleton scout ahead" (only shown once an earlier choice gave the run that tag), and a Cleric prayer on holy ground. An event never goes past 4 choices and never gets a second choice with the same approach.
+- **Villain tags**: events that share a tag with the run's villain are likelier.
+
+How a run picks (all from the run's seed, so every machine builds the same run): for each story stop, weigh every unused event the party can meet by its `weight` (default 1, 0 turns it off) times `story.generator.fitBoost` if it fits the villain; roll a number between 0 and the total and take the event whose share the roll lands in. Then do the same over the locations the event fits, with the last stop's location cut to `story.generator.locationRepeatCut` of its weight. Twins still count as one group. Run tags come from the `addTag` effect and are read by the `hasTag` condition.
 
 ## 10. No bot companions
 
@@ -571,3 +582,10 @@ Items marked confirmed or decided are settled. The rest are still guesses to con
 43. **Refused joins (guess, 2026-12-13):** a player turned away (the game is full, or the run has started) is told why and then disconnected by the host. ENet takes one more connection than the lobby has seats, so a fifth player hears "The game is full." instead of timing out.
 44. **No coming back (guess):** a player who drops mid-run can't rejoin that run (it counts as joining once the run has started); they can join the next one from the lobby.
 45. **Player names (guess):** players show their Steam name (cut to 20 letters, " (2)" added to a repeat); without one, joiners are "Player 2" to "Player 4", taking the lowest number nobody in the lobby has.
+46. **Tag generation (guess, 2026-12-16):** a run still picks all its events when it starts (the map hides unvisited stops), so choices that need a run tag are added then and stay hidden until the tag is earned; they take one of the 4 choice slots even while hidden.
+47. **Weights (guess):** every event and most locations weigh 1; road and forest 1.5, catacombs 0.75. `fitBoost` 3, `locationRepeatCut` 0.25. Villain tags: Bone Abbot undead and holy, Lady Marrow undead and magic, Grave Admiral undead and sea, King Ossian troll, Rattling Bishop undead and cursed, Mother Ossuary undead and graves.
+48. **Kinds and locations (guess):** which events are obstacles or discoveries and which locations each fits were chosen to match the existing text (the bridge needs high ground, the ferry a river crossing, the frozen lake the marsh, the tournament the castle ruins). The Mountain hermit counts as an obstacle because its four choices leave no room for "Leave it be".
+49. **Event text (guess):** only five texts changed, to use a slot: the cursed coin, the skeleton herald, the watchtower, the lost pilgrims and the knight's grave now name the location's path. Everything else reads as before.
+50. **Run tags (guess):** feeding the hungry wolves gives `wolf_friends`, recruiting the honest deserter (not its spy twin) gives `skeleton_scout`. Nothing on screen says a tag was earned.
+51. **Slip through the cover (guess):** succeeds with chance 0.2 + 0.08 × the best AGI among its voters (an elf with 8 AGI has 84%); success gives a head start, failure an ambush.
+52. **Running out (guess):** if a party could meet fewer events than a run has stops, used events come back and a warning is logged, as before.

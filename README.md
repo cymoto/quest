@@ -43,7 +43,9 @@ then a tide). Their big attacks are warned by blinking red squares; step off the
 Between fights, story events give the party up to four choices. Everyone votes at the same time and the most
 votes wins (ties go to the host). Losing choices that got votes can still have their own effects, such as stat
 boosts for the players who voted that way. Some outcomes only happen when enough of the party agrees, and
-those thresholds are hidden. Events can change stats and HP, add or remove enemies in the next fight, start
+those thresholds are hidden. Each run picks its events at random by tags and weights and places each one in a
+location that fits it (a road, forest, river, graveyard...), which can add shared choices like "Leave it be" or
+"Slip through the reeds". Events can change stats and HP, add or remove enemies in the next fight, start
 the next fight with an ambush or a shield, and make the boss stronger or weaker.
 
 ### Co-op
@@ -185,9 +187,9 @@ Rules (pure C#):
 | Folder | What's in it |
 |---|---|
 | `scripts/Core` | `LobbyState` (players and class picks), `TuningData` (reads tuning.json by path, e.g. `Num("paladin.basicDmg")`), `SeededRandom`, `StatRules` (the four stat formulas), `PartyMember` (a hero across a run), `RunData`, `NextFightChanges` |
-| `scripts/Data` | `EventLoader` and `EventParser`: read story JSON, check every event, skip bad ones with a clear message |
-| `scripts/Campaign` | `CampaignGenerator` (builds a run's 13 stops from a seed), `CampaignRun` (where the party is, story votes, fight results, the vote log) |
-| `scripts/Story` | `VoteSession` and `VoteCounter` (collecting and counting votes, tie-breaks), `EventResolver` (applies the winning and outvoted outcomes), the story event model and three registries of small handlers: `Effects/` (stat, heal, spawn, if...), `Conditions/` (votes, share, chance...), `Targets/` (voters, weakest, a class...) |
+| `scripts/Data` | `EventLoader`, `EventParser` and `PieceParser`: read story JSON (events and pieces.json), `LibraryChecks` checks tags and locations once every file is in; bad ones are skipped with a clear message |
+| `scripts/Campaign` | `CampaignGenerator` (builds a run's 13 stops from a seed), `EventPicker` and `WeightedPicker` (pick each story stop's event and location by tags and weights), `CampaignRun` (where the party is, story votes, fight results, the vote log) |
+| `scripts/Story` | `VoteSession` and `VoteCounter` (collecting and counting votes, tie-breaks), `EventResolver` (applies the winning and outvoted outcomes), the story event model, `EventComposer` (puts an event in a location: fills `{spot}`, `{path}` and `{cover}`, adds shared choices) and three registries of small handlers: `Effects/` (stat, heal, spawn, if...), `Conditions/` (votes, share, chance...), `Targets/` (voters, weakest, a class...) |
 | `scripts/Combat/Net` | `HostedCombatSession` and `RemoteCombatSession` (the host's and a client's side of a shared fight), `CombatWire` (JSON for snapshots, events, commands) |
 | `scripts/Net` | Online co-op rules (plain C#, unit tested): `INetTransport` (the swappable pipe) with `LoopbackNetwork` for tests, `PlayerNames` (lobby names), `NetHub` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetPacket`, `NetMessages`, `LobbySync` (joining, refusals, picks, leaving), `RunSync` (the shared run: seed, votes, outcomes, fight results, leavers), `CombatLink` (puts a fight on the network), `CoopWiring` (the co-op rules between lobby and run) |
 | `scripts/Combat` | `CombatSim`, the whole fight as data, advanced by `Step(dt)`. `Units/` (heroes, enemies), `Heroes/` (one kit per class with its abilities), `Enemies/` (the enemy registry and shared moves), `Waves/` (fight plans and the wave director), `Prompts/` (arrow prompts) |
@@ -239,7 +241,8 @@ wave, enemies left and the boss's HP (bottom right); and a controls hint that fo
   chances, story fight-start effects and the campaign shape. Change a number, then press **F3** in the game to
   reload it. Keys starting with `_` are notes. Entries marked `_guess` are placeholders nobody has tested yet.
 - **`data/story/events.json`** holds the 49 story events (each names its picture in `assets/story/scenes/` with `image` and is fixed at `timeOfDay` day or night, and look-alike twins share a `twin` group), plus the lists of places, villains, quests and enemy
-  names. **`data/story/EVENT_FORMAT.md`** explains how to write an event: choices, effects, targets, conditions
+  names. **`data/story/pieces.json`** holds the allowed tags, the locations, the shared choices and the villains' tags that runs use to pick and place events.
+  **`data/story/EVENT_FORMAT.md`** explains how to write an event: choices, effects, targets, conditions
   and text placeholders like `{place}` and `{voters}`. A broken event is skipped and reported by its id in
   Godot's Output panel, so a typo never crashes the game.
 
@@ -266,6 +269,7 @@ bosses chosen by the villain (M6.7).
 The Cleric was reworked to her charged holy arrow and faith heal. After the first playtest: shots always hit the
 first enemy they reach, the spearman's reach is 1, melee enemies chase the nearest hero, story runs pick one
 event from each twin pair (49 events), and the UI has the black and teal theme with a fuller combat HUD.
+Story events now use tags with random picks (PLAN.md 9.4): locations, shared choices, villain-weighted picks and run tags.
 
 **Online co-op:** the networking code for M7 (local network) is in with unit tests, on a swappable transport,
 and the smoke runs play whole runs over ENet with two and three windows; it still needs a four-window playtest by

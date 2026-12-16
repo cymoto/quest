@@ -12,6 +12,8 @@ public static class StarterConditions
         registry.Register(new PartySizeCondition());
         registry.Register(new ChanceCondition());
         registry.Register(new StatCondition());
+        registry.Register(new StatChanceCondition());
+        registry.Register(new HasTagCondition());
         registry.Register(new AllCondition());
         registry.Register(new AnyCondition());
         registry.Register(new NotCondition());

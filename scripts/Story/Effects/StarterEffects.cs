@@ -15,5 +15,6 @@ public static class StarterEffects
         registry.Register(new BossEffect());
         registry.Register(new SayEffect());
         registry.Register(new IfEffect());
+        registry.Register(new AddTagEffect());
     }
 }

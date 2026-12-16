@@ -11,7 +11,8 @@ public sealed record RunPlayer(int PlayerId, string ClassKey);
 
 /// <summary>
 /// Builds a run from a seed (PLAN.md section 8): picks a place, a villain and a quest, then fills the story
-/// nodes of the campaign shape with different events the party can meet. Same seed, same run.
+/// nodes of the campaign shape with different events the party can meet, each placed in a location that fits
+/// its tags (EventPicker). Same seed, same run.
 /// </summary>
 public sealed class CampaignGenerator
 {
@@ -57,19 +58,7 @@ public sealed class CampaignGenerator
         }).ToList();
     }
 
-    /// <summary>
-    /// Keeps only the first event of each twin group in an already shuffled list, so each twin is equally likely
-    /// and a run never shows the same scene twice. Events without a twin are their own group.
-    /// </summary>
-    private static List<StoryEvent> OnePerTwinGroup(List<StoryEvent> shuffled) =>
-        shuffled.GroupBy(e => e.Twin ?? e.Id).Select(g => g.First()).ToList();
-
-    /// <summary>Different events the party can meet; if the pool runs short, events repeat (and it is logged).</summary>
-    private List<StoryEvent> PickEvents(RunData data, EventResolver resolver, SeededRandom picker, int needed)
-    {
-        var pool = OnePerTwinGroup(picker.Shuffled(_library.Events.Where(e => resolver.IsAvailable(e, data))));
-        if (pool.Count == 0) throw new System.InvalidOperationException("No story events are available for this party.");
-        if (pool.Count < needed) Log.Warn($"Campaign: only {pool.Count} events fit this party; some will repeat.");
-        return Enumerable.Range(0, needed).Select(i => pool[i % pool.Count]).ToList();
-    }
+    /// <summary>The story stops' events, picked and placed in locations by tags and weights (see EventPicker).</summary>
+    private List<StoryEvent> PickEvents(RunData data, EventResolver resolver, SeededRandom picker, int needed) =>
+        new EventPicker(_library, resolver, _tuning).PickRun(data, picker, needed);
 }

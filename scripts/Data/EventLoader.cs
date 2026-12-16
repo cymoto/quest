@@ -9,8 +9,9 @@ namespace Quest.Data;
 
 /// <summary>
 /// Reads story JSON files into a StoryLibrary. A file may be a list of events or an object with "events"
-/// (plus optional "places", "villains", "quests" and "enemies"). Every event is checked; a bad event is
-/// reported by id and skipped, never a crash.
+/// (plus optional "places", "villains", "quests" and "enemies", and the tag pieces "tags", "locations", "rules"
+/// and "villainTags"). Every event is checked; a bad event is reported by id and skipped, never a crash.
+/// Call Finish once every file is in, for the checks that need all of them (tags, locations).
 /// </summary>
 public sealed class EventLoader
 {
@@ -34,11 +35,18 @@ public sealed class EventLoader
             _library.Problems.Error($"the file is not valid JSON: {e.Message}");
             return;
         }
-        if (root is JsonObject obj) LoadWordLists(obj);
+        if (root is JsonObject obj)
+        {
+            LoadWordLists(obj);
+            new PieceParser(_library, new EventParser(Checker())).Read(obj);
+        }
         var events = root is JsonArray list ? list : root?["events"] as JsonArray;
         if (events == null) return;
         for (int i = 0; i < events.Count; i++) LoadEvent(events[i], $"{sourceName}#{i}");
     }
+
+    /// <summary>The checks that need every file loaded: allowed tags, location words, events with nowhere to go.</summary>
+    public void Finish() => new LibraryChecks(_library).Run();
 
     private void LoadWordLists(JsonObject obj)
     {

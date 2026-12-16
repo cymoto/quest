@@ -17,7 +17,10 @@ public static class TestData
     public static StoryLibrary Story(StoryRules rules = null)
     {
         var library = new StoryLibrary();
-        new EventLoader(rules ?? StoryRules.CreateDefault(), library).LoadFile(Read("data/story/events.json"), "events.json");
+        var loader = new EventLoader(rules ?? StoryRules.CreateDefault(), library);
+        loader.LoadFile(Read("data/story/events.json"), "events.json");
+        loader.LoadFile(Read("data/story/pieces.json"), "pieces.json");
+        loader.Finish();
         return library;
     }
 

@@ -4,10 +4,16 @@ using Quest.Core;
 
 namespace Quest.Story;
 
-/// <summary>Fills {place}, {villain}, {voters} and {voter} in story text.</summary>
+/// <summary>
+/// Fills {place}, {villain}, {voters} and {voter} in story text. The location slots ({spot}, {path}, {cover})
+/// are filled earlier, when the campaign places an event in a location (EventComposer).
+/// </summary>
 public static class TextPlaceholders
 {
-    public static readonly string[] Known = { "place", "villain", "voters", "voter" };
+    /// <summary>Slots every location fills with one of its words: where it is, the way on, and somewhere to hide.</summary>
+    public static readonly string[] LocationSlots = { "spot", "path", "cover" };
+
+    public static readonly string[] Known = { "place", "villain", "voters", "voter", "spot", "path", "cover" };
 
     /// <summary>Who {voters} names when nobody voted for the choice (a random pick won).</summary>
     private const string NobodyName = "The party";

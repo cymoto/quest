@@ -59,7 +59,8 @@ public partial class RunState : Node
 
     // ---- story data ----
 
-    /// <summary>Loads events.json first (it lists the enemies), then every other .json file in data/story.</summary>
+    /// <summary>Loads events.json first (it lists the enemies), then every other .json file in data/story (pieces.json
+    /// holds the tags, locations and shared choices).</summary>
     public void LoadStory()
     {
         Library = new StoryLibrary();
@@ -67,6 +68,8 @@ public partial class RunState : Node
         // FileAccess and DirAccess are Godot's file APIs; they read "res://" paths, which work both in the
         // editor and inside an exported game (where the files are packed into one archive).
         foreach (var file in StoryFiles()) loader.LoadFile(FileAccess.GetFileAsString(StoryFolder + file), file);
+        // Checks that need every file in: tags against pieces.json's allowed list, locations, events with nowhere to go.
+        loader.Finish();
         ReportProblems();
         Log.Info($"Story: loaded {Library.Events.Count} events.");
     }

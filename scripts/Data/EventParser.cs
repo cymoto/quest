@@ -9,7 +9,7 @@ namespace Quest.Data;
 public sealed class EventParser
 {
     public static readonly string[] Moods = Scenery.Moods;
-    public const int MaxChoices = 4;
+    public const int MaxChoices = StoryEvent.MaxChoices;
 
     private readonly EventChecker _check;
 
@@ -29,6 +29,11 @@ public sealed class EventParser
             Image = JsonRead.String(obj, "image"),
             Twin = JsonRead.String(obj, "twin"),
             Requires = obj["requires"]?.DeepClone(),
+            Kind = ReadKind(obj),
+            Tags = JsonRead.Strings(obj["tags"]),
+            Needs = JsonRead.Strings(obj["needs"]),
+            Forbids = JsonRead.Strings(obj["forbids"]),
+            Weight = ReadWeight(obj),
         };
         if (ev.Requires != null) _check.Condition(ev.Requires, "requires");
         ReadChoices(obj, ev);
@@ -61,6 +66,23 @@ public sealed class EventParser
         return Scenery.Day;
     }
 
+    private string ReadKind(JsonObject obj)
+    {
+        var kind = JsonRead.String(obj, "kind");
+        if (kind == null) return StoryEvent.Obstacle;
+        if (StoryEvent.Kinds.Contains(kind)) return kind;
+        Problems.Warning($"unknown kind '{kind}', using '{StoryEvent.Obstacle}'.");
+        return StoryEvent.Obstacle;
+    }
+
+    private double ReadWeight(JsonObject obj)
+    {
+        double weight = JsonRead.Number(obj, "weight", 1);
+        if (weight >= 0) return weight;
+        Problems.Error("'weight' can't be below 0 (use 0 to turn the event off).");
+        return 0;
+    }
+
     private void ReadChoices(JsonObject obj, StoryEvent ev)
     {
         if (obj["choices"] is not JsonArray list || list.Count == 0) { Problems.Error("needs 1 to 4 choices."); return; }
@@ -72,7 +94,8 @@ public sealed class EventParser
         }
     }
 
-    private StoryChoice ReadChoice(JsonNode node, string where)
+    /// <summary>One choice, checked. Shared rules in pieces.json are choices too, so the piece reader uses this.</summary>
+    public StoryChoice ReadChoice(JsonNode node, string where)
     {
         if (node is not JsonObject obj) { Problems.Error($"{where} must be an object."); return null; }
         var choice = new StoryChoice
@@ -83,7 +106,7 @@ public sealed class EventParser
             Outvoted = ListOrEmpty(obj["outvoted"]),
         };
         if (string.IsNullOrWhiteSpace(choice.Label)) Problems.Error($"{where} is missing its label.");
-        if (obj["tags"] is JsonArray tags) choice.Tags.AddRange(tags.Select(JsonRead.String).Where(t => t != null));
+        choice.Tags.AddRange(JsonRead.Strings(obj["tags"]));
         if (choice.Requires != null) _check.Condition(choice.Requires, $"{where}.requires");
         _check.EffectList(obj["chosen"], $"{where}.chosen");
         _check.EffectList(obj["outvoted"], $"{where}.outvoted");

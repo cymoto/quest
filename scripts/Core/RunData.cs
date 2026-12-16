@@ -26,6 +26,9 @@ public sealed class RunData
     public string Villain { get; set; } = "";
     public string Quest { get; set; } = "";
 
+    /// <summary>Tags story outcomes have added this run ({"addTag":"wolf_friends"}); {"hasTag":...} tests them.</summary>
+    public HashSet<string> Tags { get; } = new();
+
     public NextFightChanges NextFight { get; } = new();
     /// <summary>Total boss HP change in percent from story events.</summary>
     public double BossHpPercent { get; set; }
