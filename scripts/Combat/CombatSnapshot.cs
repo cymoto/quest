@@ -63,6 +63,8 @@ public sealed class HeroState
     public bool Down { get; set; }
     public bool PlayerControlled { get; set; }
     public bool Invulnerable { get; set; }
+    /// <summary>The shop weapon in hand ("hammer", "grapeshot"...), or "" for classes without one. Picks the sprite sheet.</summary>
+    public string Weapon { get; set; } = "";
     /// <summary>True while an ice wizard's aura slows this hero.</summary>
     public bool Slowed { get; set; }
     /// <summary>Seconds left and full length for basic, skill and ult, in that order.</summary>

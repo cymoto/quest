@@ -55,7 +55,7 @@ public sealed partial class CombatSim
         shot.X += shot.Dir * shot.Speed * dt;
         foreach (int col in ColumnsPassed(from, shot.X, shot.Dir))
         {
-            if (!Grid.Contains(new GridPos(shot.Row, col))) { EndProjectile(shot); return; }
+            if (!Grid.Contains(new GridPos(shot.Row, col)) || shot.IsOutOfRange(col)) { EndProjectile(shot); return; }
             CheckHitsAt(shot, col);
             if (!shot.IsFlying) return;
         }

@@ -34,6 +34,7 @@ public static class SnapshotBuilder
             Id = h.Id, PlayerId = h.PlayerId, ClassKey = h.ClassKey, Row = h.Pos.Row, Col = h.Pos.Col,
             Facing = h.Facing, Hp = h.Hp, MaxHp = h.MaxHp, Shield = h.Shield, Down = h.IsDown,
             PlayerControlled = h.PlayerControlled, Invulnerable = h.Invulnerable, Slowed = h.AuraRate < 1,
+            Weapon = h.Loadout.Weapon,
         };
         foreach (var slot in new[] { AbilitySlot.Basic, AbilitySlot.Skill, AbilitySlot.Ult })
         {

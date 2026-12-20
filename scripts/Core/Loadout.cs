@@ -16,6 +16,9 @@ public sealed class Loadout
     /// <summary>The weapon in hand, or "" for a class the shop sells nothing to.</summary>
     public string Weapon { get; private set; }
 
+    /// <summary>Nothing bought and nothing in hand: the kits then use the class's starting weapon.</summary>
+    public static Loadout Empty() => new("");
+
     /// <summary>The class's starting weapon from shop.startWeapons, or nothing.</summary>
     public static Loadout Starting(TuningData tuning, string classKey)
     {

@@ -32,6 +32,7 @@ public sealed class HeroUnit : CombatUnit
         ClassKey = setup.ClassKey;
         Stats = setup.Stats.Clone();
         PlayerControlled = setup.PlayerControlled;
+        Loadout = setup.Loadout?.Clone() ?? Loadout.Empty();
         IsDown = setup.Hp <= 0;
     }
 
@@ -39,6 +40,8 @@ public sealed class HeroUnit : CombatUnit
     public string ClassKey { get; }
     public string DisplayName => HeroClasses.DisplayName(ClassKey);
     public StatBlock Stats { get; }
+    /// <summary>The weapon in hand and its upgrade levels, bought in the shop. Fixed for the whole fight.</summary>
+    public Loadout Loadout { get; }
     /// <summary>Player-controlled heroes get arrow prompts; debug idle heroes don't.</summary>
     public bool PlayerControlled { get; set; }
     /// <summary>Debug: HP never drops below 1.</summary>

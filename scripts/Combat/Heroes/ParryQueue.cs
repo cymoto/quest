@@ -8,18 +8,21 @@ namespace Quest.Combat.Heroes;
 /// <summary>
 /// The Paladin's parry queue. Every attack aimed at him waits here: melee attackers freeze in their wind-up
 /// and enemy shots stop on him. He answers one arrow prompt per attack, in order, each with fresh arrows and
-/// a fresh timer. Passing blocks the attack and hits back; missing one lands every queued attack at once.
+/// a fresh timer. Passing blocks the attack and hits back for counterDamage (with the lance; the war hammer's
+/// counterDamage is 0, so its parries only block); missing one lands every queued attack at once.
 /// </summary>
 public sealed class ParryQueue
 {
     private readonly HeroUnit _hero;
     private readonly CombatSim _sim;
     private readonly List<IncomingAttack> _attacks = new();
+    private readonly double _counterDamage;
 
-    public ParryQueue(HeroUnit hero, CombatSim sim)
+    public ParryQueue(HeroUnit hero, CombatSim sim, double counterDamage)
     {
         _hero = hero;
         _sim = sim;
+        _counterDamage = counterDamage;
     }
 
     public ArrowPrompt Prompt { get; private set; }
@@ -84,7 +87,8 @@ public sealed class ParryQueue
         else Fail();
     }
 
-    /// <summary>The first attack is blocked and answered: melee damages the attacker, a shot flies back (an anchor just drops).</summary>
+    /// <summary>The first attack is blocked and answered: melee damages the attacker, a shot flies back (an anchor just drops).
+    /// With no counter damage (the war hammer) it is only blocked.</summary>
     private void Pass()
     {
         var attack = _attacks[0];
@@ -98,7 +102,8 @@ public sealed class ParryQueue
 
     private void CounterAttack(IncomingAttack attack)
     {
-        if (attack.IsMelee) _sim.DamageEnemy(attack.Attacker, Num("parryDmg"), _hero);
+        if (_counterDamage <= 0) return;
+        if (attack.IsMelee) _sim.DamageEnemy(attack.Attacker, _counterDamage, _hero);
         else if (!attack.Projectile.DropsWhenParried) ReturnShot(attack.Projectile);
     }
 
@@ -108,7 +113,7 @@ public sealed class ParryQueue
         _sim.Launch(new Projectile
         {
             Kind = shot.Kind == ProjectileKind.Rock ? ProjectileKind.ParriedRock : ProjectileKind.ParriedArrow, Row = _hero.Pos.Row, Dir = -shot.Dir, X = _hero.Pos.Col,
-            Speed = _sim.Tuning.Num("general.parriedArrowSpeed"), BaseDamage = Num("parryDmg"), Owner = _hero,
+            Speed = _sim.Tuning.Num("general.parriedArrowSpeed"), BaseDamage = _counterDamage, Owner = _hero,
         });
     }
 

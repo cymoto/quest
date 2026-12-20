@@ -26,6 +26,8 @@ public sealed class Projectile
     public HeroUnit Owner;
     public EnemyUnit Shooter;
     public bool Pierces;
+    /// <summary>The last column it can reach before it drops (the Pirate's cannon range), or null to fly to the edge.</summary>
+    public int? LastCol;
     public bool HitsHeroes;
     public bool Ended;
     /// <summary>The hero it is stuck on while its attack waits in a parry queue, or 0.</summary>
@@ -44,5 +46,8 @@ public sealed class Projectile
     public DamageKind DamageKind => Kind == ProjectileKind.HolyArrow ? DamageKind.Holy : DamageKind.Normal;
 
     public bool IsStuck => StuckOnHeroId != 0;
+
+    /// <summary>True for a column beyond the shot's range.</summary>
+    public bool IsOutOfRange(int col) => LastCol is int last && (Dir > 0 ? col > last : col < last);
     public bool IsFlying => !Ended && !IsStuck;
 }

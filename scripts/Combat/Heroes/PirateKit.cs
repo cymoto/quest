@@ -1,11 +1,17 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Quest.Combat.Units;
+using Quest.Core;
 
 namespace Quest.Combat.Heroes;
 
 /// <summary>
 /// Pirate: Cannon (only when loaded; firing empties it), Reload (locks him in place for a while),
 /// Fire (burns the whole row ahead; he can't move or act while it burns).
+/// His long cannon's ball flies pirate.cannon.range squares (more with the shop's "longer barrel").
+/// With the grape shot cannon from the shop, a shot instead blasts every enemy in a small block right in front
+/// of him (pirate.grapeshot); it still needs loading.
 /// </summary>
 public sealed class PirateKit : HeroKit
 {
@@ -23,6 +29,8 @@ public sealed class PirateKit : HeroKit
     public override bool CanMove => !IsReloading && !IsBurning;
     public override bool CanAct => !IsReloading && !IsBurning;
 
+    private bool HasGrapeshot => Hero.Loadout.Holds(Weapons.Grapeshot);
+
     /// <summary>Reload has no cooldown beyond the reload itself.</summary>
     public override double CooldownLength(AbilitySlot slot) => slot == AbilitySlot.Skill ? 0 : base.CooldownLength(slot);
 
@@ -30,8 +38,44 @@ public sealed class PirateKit : HeroKit
     {
         if (!Loaded) return false;
         Loaded = false;
-        Sim.ShootFromHero(Hero, ProjectileKind.Cannonball, Hero.Pos.Row, Num("ballSpeed"), Num("basicDmg"));
+        if (HasGrapeshot) FireGrapeshot();
+        else FireCannonball();
         return true;
+    }
+
+    /// <summary>A heavy ball down his row; it stops at the first enemy or drops at the end of its range.</summary>
+    private void FireCannonball()
+    {
+        var ball = Sim.ShootFromHero(Hero, ProjectileKind.Cannonball, Hero.Pos.Row, Num("ballSpeed"), Num("basicDmg"));
+        ball.LastCol = Hero.Pos.Col + Hero.Facing * CannonRange();
+    }
+
+    private int CannonRange() =>
+        (int)(Num("cannon.range") + Hero.Loadout.Level(Weapons.CannonRange) * Num("cannon.rangePerLevel"));
+
+    /// <summary>Every enemy in the block in front takes the hit at once; the screen shows the spray.</summary>
+    private void FireGrapeshot()
+    {
+        double damage = Num("grapeshot.dmg") + Hero.Loadout.Level(Weapons.GrapeshotDamage) * Num("grapeshot.dmgPerLevel");
+        foreach (var square in GrapeshotBlock())
+            foreach (var enemy in Sim.Grid.EnemiesAt(square).ToList()) Sim.DamageEnemy(enemy, damage, Hero);
+        Sim.Emit(new CombatEvent(CombatEventKind.GrapeShot, Hero.Id, Amount: Hero.Facing, Pos: Hero.Pos));
+    }
+
+    /// <summary>
+    /// The squares grape shot covers: `depth` columns ahead of him, `rows` rows tall. The block starts at his row
+    /// and grows downward, and moves up when it would hang off the bottom of the grid.
+    /// </summary>
+    public IEnumerable<GridPos> GrapeshotBlock()
+    {
+        int rows = (int)Num("grapeshot.rows");
+        int top = Math.Clamp(Hero.Pos.Row, 0, Math.Max(0, Sim.Grid.Rows - rows));
+        for (int row = top; row < top + rows; row++)
+            for (int step = 1; step <= (int)Num("grapeshot.depth"); step++)
+            {
+                var square = new GridPos(row, Hero.Pos.Col + Hero.Facing * step);
+                if (Sim.Grid.Contains(square)) yield return square;
+            }
     }
 
     /// <summary>Takes reloadTime divided by his AGI rate. Fails if he's already loaded.</summary>

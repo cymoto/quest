@@ -9,7 +9,7 @@ public enum CombatEventKind
     EnemyImmune, BossPhaseChanged, ScreenShake, BoulderLanded, FrostBeam, TideWave, HeroPushed,
     ProjectileSpawned, ProjectileHit, ProjectileEnded, ProjectileStuck,
     FireStarted, FireEnded, ChargeStarted, ChargeReleased, FaithChanged, ReloadStarted, ReloadDone,
-    HolyLance, HolyWaveStarted, PromptStarted, PromptProgress, PromptPassed, PromptFailed,
+    HolyLance, HolyWaveStarted, HammerLanded, GrapeShot, PromptStarted, PromptProgress, PromptPassed, PromptFailed,
     WaveStarted, FightWon, FightLost,
 }
 
