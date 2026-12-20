@@ -54,7 +54,7 @@ public partial class SteamInvitePanel : PanelContainer
     private void ShowFriends()
     {
         // QueueFree removes a node at the end of the frame (freeing it straight away mid-frame isn't safe).
-        foreach (var child in _friends.GetChildren()) child.QueueFree();
+        _friends.ClearChildren();
         var online = Steam.OnlineFriends();
         if (online.Count == 0) _friends.AddChild(Ui.Label("No friends online.", Ui.Small, Ui.Dim));
         foreach (var (id, name) in online.Take(MostFriendsShown)) _friends.AddChild(FriendRow(id, name));

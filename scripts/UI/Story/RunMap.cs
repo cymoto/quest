@@ -33,7 +33,7 @@ public partial class RunMap : Control
     {
         _nodes = nodes;
         var progress = new RunProgress(nodes, position);
-        foreach (var child in GetChildren()) child.QueueFree();
+        this.ClearChildren();
         for (int i = 0; i < nodes.Count; i++) AddIcon(nodes[i], i, progress.StateOf(i));
         _face = Face(leaderClass);
         AddChild(_face);

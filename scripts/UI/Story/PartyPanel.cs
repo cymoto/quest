@@ -14,14 +14,17 @@ namespace Quest.UI.Story;
 /// </summary>
 public partial class PartyPanel : VBoxContainer
 {
+    /// <summary>Lines wrap at this width, just inside the panel.</summary>
+    private const float TextWidth = 138;
+
     public void ShowRun(RunData run, RunProgress progress)
     {
-        foreach (var child in GetChildren()) child.QueueFree();
+        this.ClearChildren();
         AddChild(Ui.Label($"Stop {progress.StopNumber} of {progress.TotalStops}", Ui.Small, Ui.Dim));
         AddChild(Ui.Label("Party", Ui.Normal, Ui.Accent));
         foreach (var member in run.Party) AddMember(member);
         AddChild(Ui.Label(NextFightLine(progress), Ui.Normal, Ui.AccentBright));
-        foreach (var line in FightPreview(run)) AddChild(Wrapped(line, Ui.Text));
+        foreach (var line in FightPreview(run)) AddChild(Ui.Wrapped(line, TextWidth, color: Ui.Text));
     }
 
     private void AddMember(PartyMember member)
@@ -32,7 +35,7 @@ public partial class PartyPanel : VBoxContainer
         bar.CustomMinimumSize = bar.Size;
         bar.ShowHp(member.HpShare);
         AddChild(bar);
-        AddChild(Wrapped(ClassInfo.StatLine(member.Stats, member.BaseStats), Ui.Dim));
+        AddChild(Ui.Wrapped(ClassInfo.StatLine(member.Stats, member.BaseStats), TextWidth, color: Ui.Dim));
     }
 
     /// <summary>"Next fight: Fight 1, in 2 stops", or "No fights left".</summary>
@@ -55,13 +58,5 @@ public partial class PartyPanel : VBoxContainer
         foreach (var (classKey, slot) in next.Ready) yield return $"{HeroClasses.DisplayName(classKey)} {slot} ready";
         if (run.BossHpPercent != 0) yield return $"Boss HP {(run.BossHpPercent > 0 ? "+" : "")}{run.BossHpPercent:0}%";
         if (next.IsEmpty && run.BossHpPercent == 0) yield return "No changes yet";
-    }
-
-    private static Label Wrapped(string text, Color colour)
-    {
-        var label = Ui.Label(text, Ui.Small, colour);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(138, 0);
-        return label;
     }
 }

@@ -73,25 +73,17 @@ public partial class StoryScreen : Control
         // Framed backgrounds first, so the story column and the party panel draw on top of them.
         AddChild(Ui.Frame(new Rect2(2, 62, 334, 207)));
         AddChild(Ui.Frame(new Rect2(336, 14, 143, 255)));
-        _map = Place(new RunMap(), new Rect2(4, 2, 472, 12));
-        _strip = Place(new SceneStrip { ClipContents = true }, new Rect2(4, 16, 328, 44));
-        _party = Place(new PartyPanel(), new Rect2(338, 16, 140, 250));
+        _map = this.AttachAt(new RunMap(), new Rect2(4, 2, 472, 12));
+        _strip = this.AttachAt(new SceneStrip { ClipContents = true }, new Rect2(4, 16, 328, 44));
+        _party = this.AttachAt(new PartyPanel(), new Rect2(338, 16, 140, 250));
         BuildStoryColumn();
     }
 
-    /// <summary>Adds a control at a fixed rectangle. Returns it so the caller can keep a reference.</summary>
-    private T Place<T>(T control, Rect2 rect) where T : Control
-    {
-        control.Position = rect.Position;
-        control.Size = rect.Size;
-        AddChild(control);
-        return control;
-    }
 
     /// <summary>The text and choices sit in a ScrollContainer, so long outcomes can scroll.</summary>
     private void BuildStoryColumn()
     {
-        _scroll = Place(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }, new Rect2(6, 64, 328, 204));
+        _scroll = this.AttachAt(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }, new Rect2(6, 64, 328, 204));
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(320, 0) };
         _scroll.AddChild(column);
         _scene = SceneImage();

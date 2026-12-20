@@ -15,4 +15,24 @@ public static class NodeExtensions
         parent.AddChild(child);
         return child;
     }
+
+    /// <summary>
+    /// Adds a control at a fixed rectangle (position and size in the parent's coordinates) and hands it back.
+    /// Screens use this for the big blocks of their layout; inside a block, containers lay things out instead.
+    /// </summary>
+    public static T AttachAt<T>(this Node parent, T control, Rect2 rect) where T : Control
+    {
+        control.Position = rect.Position;
+        control.Size = rect.Size;
+        return parent.Attach(control);
+    }
+
+    /// <summary>
+    /// Removes every child, for lists that are rebuilt from scratch. QueueFree deletes each one safely at the end
+    /// of the frame (deleting a node in the middle of a frame could break code that still holds it).
+    /// </summary>
+    public static void ClearChildren(this Node parent)
+    {
+        foreach (var child in parent.GetChildren()) child.QueueFree();
+    }
 }

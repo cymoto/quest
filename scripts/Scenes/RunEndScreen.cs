@@ -16,6 +16,8 @@ namespace Quest.Scenes;
 /// </summary>
 public partial class RunEndScreen : Control
 {
+    private const float WrapWidth = 436;
+
     private static CampaignRun Run => RunState.Instance.Run;
 
     public override void _Ready()
@@ -44,7 +46,7 @@ public partial class RunEndScreen : Control
         column.AddChild(Ui.Label(won ? "Victory!" : "Defeat", Ui.Title, won ? Ui.Gold : Ui.Bad));
         string story = won ? $"{Run.Data.Villain} is beaten. You recovered {Run.Data.Quest}."
                            : $"The party fell on the way to {Run.Data.Place}.";
-        column.AddChild(Wrapped(story, Ui.Normal, Ui.Text));
+        column.AddChild(Ui.Wrapped(story, WrapWidth, Ui.Normal, Ui.Text));
         column.AddChild(Ui.Label($"Seed: {Run.Data.Seed}", Ui.Small, Ui.Dim));
     }
 
@@ -65,7 +67,7 @@ public partial class RunEndScreen : Control
     private static void AddVoteLog(VBoxContainer column)
     {
         column.AddChild(Ui.Label("Votes", Ui.Large, Ui.Accent));
-        foreach (var entry in Run.VoteLog) column.AddChild(Wrapped(entry.ToString(), Ui.Small, Ui.Text));
+        foreach (var entry in Run.VoteLog) column.AddChild(Ui.Wrapped(entry.ToString(), WrapWidth, Ui.Small, Ui.Text));
         if (Run.VoteLog.Count == 0) column.AddChild(Ui.Label("No votes were cast.", Ui.Small, Ui.Dim));
     }
 
@@ -97,14 +99,5 @@ public partial class RunEndScreen : Control
         session.Lobby.ResetPicks();
         session.ShareLobby();
         session.OpenForEveryone(Screens.Lobby);
-    }
-
-    private static Label Wrapped(string text, int size, Color colour)
-    {
-        var label = Ui.Label(text, size, colour);
-        // Word wrap needs a width to wrap at, which CustomMinimumSize gives the label.
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(436, 0);
-        return label;
     }
 }

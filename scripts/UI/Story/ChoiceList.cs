@@ -21,7 +21,7 @@ public partial class ChoiceList : VBoxContainer
 
     public void ShowChoices(IReadOnlyList<StoryChoice> choices)
     {
-        foreach (var child in GetChildren()) child.QueueFree();
+        this.ClearChildren();
         _buttons.Clear();
         for (int i = 0; i < choices.Count; i++) AddChoice(i, choices[i].Label);
         // Keyboard focus on choice A, so arrow keys and Enter work as well as the mouse.

@@ -112,7 +112,7 @@ public partial class LobbyScreen : Control
     /// <summary>Redraws the player list and enables what the local player may change.</summary>
     public void Refresh()
     {
-        foreach (var child in _playerList.GetChildren()) child.QueueFree();
+        _playerList.ClearChildren();
         foreach (var player in Lobby.Players)
         {
             string tags = (player.IsHost ? "  (host)" : "") + (player.PlayerId == Session.LocalPlayerId ? "  (you)" : "");

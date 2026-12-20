@@ -13,6 +13,9 @@ namespace Quest.UI;
 /// </summary>
 public partial class ClassCard : PanelContainer
 {
+    /// <summary>Ability lines wrap at this width, inside the card.</summary>
+    private const float TextWidth = 104;
+
     private Label _status;
     private StyleBoxFlat _style;
     private bool _mine;
@@ -47,7 +50,7 @@ public partial class ClassCard : PanelContainer
         box.AddChild(TitleRow());
         box.AddChild(SpriteBox());
         box.AddChild(Ui.Label(StatText(), Ui.Small, Ui.Dim));
-        foreach (var line in ClassInfo.AbilityLines(ClassKey)) box.AddChild(Wrapped(line));
+        foreach (var line in ClassInfo.AbilityLines(ClassKey)) box.AddChild(Ui.Wrapped(line, TextWidth));
         _status = Ui.Label("", Ui.Small);
         box.AddChild(_status);
         // GuiInput is a signal every Control sends for mouse and key events over it; we use it to make the
@@ -107,14 +110,6 @@ public partial class ClassCard : PanelContainer
         var stats = HeroClasses.BaseStats(Tuning.Data, ClassKey);
         var maxHp = new StatRules(Tuning.Data).MaxHp(HeroClasses.BaseHp(Tuning.Data, ClassKey), stats.FAI);
         return $"HP {maxHp:0}\n{ClassInfo.StatLine(stats)}";
-    }
-
-    private static Label Wrapped(string text)
-    {
-        var label = Ui.Label(text, Ui.Small);
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(104, 0);
-        return label;
     }
 
     private void OnGuiInput(InputEvent e)

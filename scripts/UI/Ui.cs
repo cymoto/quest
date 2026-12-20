@@ -50,6 +50,18 @@ public static class Ui
         return l;
     }
 
+    /// <summary>
+    /// A label that wraps its words onto new lines to stay within 'width' pixels. Word wrap needs a width to wrap
+    /// at, which CustomMinimumSize gives the label (the smallest size a container may give it).
+    /// </summary>
+    public static Label Wrapped(string text, float width, int size = Small, Color? color = null)
+    {
+        var label = Label(text, size, color);
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.CustomMinimumSize = new Vector2(width, 0);
+        return label;
+    }
+
     public static Button Button(string text, int size = Normal)
     {
         // FocusMode.All: the button can take keyboard/controller focus, so it can be chosen with arrows and Enter.

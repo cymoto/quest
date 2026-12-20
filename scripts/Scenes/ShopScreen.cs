@@ -22,6 +22,7 @@ namespace Quest.Scenes;
 public partial class ShopScreen : Control
 {
     private const float HeroScale = 2;
+    private const float ItemTextWidth = 228;
 
     private VBoxContainer _items;
     private VBoxContainer _party;
@@ -65,30 +66,22 @@ public partial class ShopScreen : Control
         // Framed backgrounds first, so the controls added after them draw on top.
         AddChild(Ui.Frame(new Rect2(2, 16, 334, 253)));
         AddChild(Ui.Frame(new Rect2(336, 16, 143, 253)));
-        var map = Place(new RunMap(), new Rect2(4, 2, 472, 12));
+        var map = this.AttachAt(new RunMap(), new Rect2(4, 2, 472, 12));
         map.Show(Run.Nodes, Run.Position, Me?.ClassKey ?? HeroClasses.Paladin);
-        Place(Ui.Label("Weapon shop", Ui.Large, Ui.Gold), new Rect2(10, 18, 200, 20));
-        _gold = Place(Ui.Label("", Ui.Normal, Ui.Gold), new Rect2(10, 40, 200, 10));
+        this.AttachAt(Ui.Label("Weapon shop", Ui.Large, Ui.Gold), new Rect2(10, 18, 200, 20));
+        _gold = this.AttachAt(Ui.Label("", Ui.Normal, Ui.Gold), new Rect2(10, 40, 200, 10));
         // The hero stands on this spot (a Node2D, so its Position is where the sprite's feet go).
         _heroSpot = new Node2D { Position = new Vector2(48, 132) };
         AddChild(_heroSpot);
-        _items = Place(new VBoxContainer(), new Rect2(96, 56, 232, 180));
-        _party = Place(new VBoxContainer(), new Rect2(340, 18, 136, 248));
-        _done = Place(Ui.Button("Done shopping"), new Rect2(10, 244, 110, 20));
+        _items = this.AttachAt(new VBoxContainer(), new Rect2(96, 56, 232, 180));
+        _party = this.AttachAt(new VBoxContainer(), new Rect2(340, 18, 136, 248));
+        _done = this.AttachAt(Ui.Button("Done shopping"), new Rect2(10, 244, 110, 20));
         // Pressed is a Godot signal (a notification a node sends); += runs our method whenever it fires.
         _done.Pressed += State.LeaveShop;
-        _waiting = Place(Ui.Label("Waiting for the others...", Ui.Normal, Ui.Dim), new Rect2(128, 248, 200, 12));
+        _waiting = this.AttachAt(Ui.Label("Waiting for the others...", Ui.Normal, Ui.Dim), new Rect2(128, 248, 200, 12));
     }
 
-    /// <summary>Adds a control at a fixed rectangle. Returns it so the caller can keep a reference.</summary>
-    private T Place<T>(T control, Rect2 rect) where T : Control
-    {
-        control.Position = rect.Position;
-        control.Size = rect.Size;
-        AddChild(control);
-        return control;
-    }
-
+    
     // ---- showing the shop ----
 
     /// <summary>Redraws everything from the run: called once at the start and whenever the shop changes.</summary>
@@ -113,7 +106,7 @@ public partial class ShopScreen : Control
         if (sheet == _shownSheet) return;
         _shownSheet = sheet;
         // QueueFree deletes the old sprite at the end of the frame.
-        foreach (var child in _heroSpot.GetChildren()) child.QueueFree();
+        _heroSpot.ClearChildren();
         if (sheet == null) return;
         var sprite = SpriteLibrary.MakeSprite(sheet);
         // Scale draws the 1x pixel art bigger; nearest-pixel filtering (the project default) keeps it crisp.
@@ -123,11 +116,11 @@ public partial class ShopScreen : Control
 
     private void ShowItems(PartyMember me, bool done)
     {
-        foreach (var child in _items.GetChildren()) child.QueueFree();
+        _items.ClearChildren();
         var items = me == null ? new() : Shop.ItemsFor(me.ClassKey);
         if (items.Count == 0)
         {
-            _items.AddChild(Wrapped($"Nothing here for the {me?.DisplayName ?? "party"} yet.", Ui.Dim));
+            _items.AddChild(Ui.Wrapped($"Nothing here for the {me?.DisplayName ?? "party"} yet.", ItemTextWidth, color: Ui.Dim));
             return;
         }
         foreach (var item in items) AddItem(me, item, done);
@@ -142,7 +135,7 @@ public partial class ShopScreen : Control
         button.Disabled = done || !offer.CanBuy;
         button.Pressed += () => State.Buy(item.Id);
         _items.AddChild(button);
-        _items.AddChild(Wrapped(item.Text, Ui.Dim));
+        _items.AddChild(Ui.Wrapped(item.Text, ItemTextWidth, color: Ui.Dim));
     }
 
     /// <summary>The item's name, with its level for an upgrade ("Sharper parry 1/3").</summary>
@@ -161,7 +154,7 @@ public partial class ShopScreen : Control
     /// <summary>Each player's hero, weapon, gold and whether they are done.</summary>
     private void ShowParty()
     {
-        foreach (var child in _party.GetChildren()) child.QueueFree();
+        _party.ClearChildren();
         _party.AddChild(Ui.Label("Party", Ui.Normal, Ui.Accent));
         foreach (var member in Run.Data.Party)
         {
@@ -186,14 +179,5 @@ public partial class ShopScreen : Control
         var target = _items.GetChildren().OfType<Button>().FirstOrDefault(b => !b.Disabled && !b.IsQueuedForDeletion());
         if (target != null) target.GrabFocus();
         else if (_done.Visible) _done.GrabFocus();
-    }
-
-    private static Label Wrapped(string text, Color colour)
-    {
-        var label = Ui.Label(text, Ui.Small, colour);
-        // Word wrap needs a width to wrap at, which CustomMinimumSize gives the label.
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(228, 0);
-        return label;
     }
 }
