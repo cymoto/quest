@@ -102,6 +102,7 @@ public partial class Settings : Node
 
     public static void ApplyDefaultBindings(string action)
     {
+        // ActionEraseEvents unbinds every key and button from the action; ActionAddEvent binds one more.
         InputMap.ActionEraseEvents(action);
         foreach (var ev in DefaultBindings[action]()) InputMap.ActionAddEvent(action, ev);
     }

@@ -106,6 +106,8 @@ public partial class GroundMarks : Node2D
     /// <summary>The wall of light, its bright right edge on the front, its top on the grid's top; frames loop every 80 ms.</summary>
     private void DrawHolyWave(HolyWaveState wave)
     {
+        // Time.GetTicksMsec is milliseconds since the game started; the frame follows the clock, so the wave keeps
+        // animating without this node counting time in _Process.
         int frame = (int)(Time.GetTicksMsec() / 1000.0 / WaveFrameSeconds) % EffectSprites.WaveFrames;
         float frontX = CombatLayout.Origin.X + (float)(wave.Front + 0.5) * CombatLayout.SquareWidth;
         DrawTexture(EffectSprites.HolyWaveFrame(frame), new Vector2(frontX - EffectSprites.WaveFrameSize.X, CombatLayout.Origin.Y));

@@ -163,6 +163,8 @@ public partial class CombatScreen : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        // SetInputAsHandled tells the viewport (the window's root, which hands input out) that this key is used up,
+        // so no other node's _UnhandledInput sees it too.
         if (_debug != null && _debug.Handle(e)) { GetViewport().SetInputAsHandled(); return; }
         if (_session?.Result == null) return;
         if (e.IsActionPressed("ui_accept")) Continue();
@@ -179,6 +181,7 @@ public partial class CombatScreen : Node2D
 
     private void GoToMenu()
     {
+        // ResourceLoader.Exists asks whether a project file (here a scene) is there, without logging an error if not.
         var menu = ResourceLoader.Exists(Screens.MainMenu) ? Screens.MainMenu : Screens.Gallery;
         GetTree().ChangeSceneToFile(menu);
     }

@@ -118,6 +118,7 @@ public partial class StoryScreen : Control
         CustomMinimumSize = ScenePictureSize * SceneScale,
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        // Nearest: each pixel of the picture is drawn as a solid block when scaled up, never blurred into its neighbours.
         TextureFilter = TextureFilterEnum.Nearest,
         // Flickering lamps, twinkling stars and drifting fog, drawn by a shader over the still picture.
         Material = StorySceneMotion.MakeMaterial(),

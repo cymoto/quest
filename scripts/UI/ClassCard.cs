@@ -67,9 +67,12 @@ public partial class ClassCard : PanelContainer
     {
         // An HBoxContainer lays its children out left to right; Alignment centres them vertically in the row.
         var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Begin };
+        // "separation" is the container's gap between children, in pixels (a theme constant, overridden here only).
         row.AddThemeConstantOverride("separation", 4);
         row.AddChild(PortraitBox());
         var name = Ui.Label(HeroClasses.DisplayName(ClassKey), Ui.Large, Ui.Accent);
+        // Size flags say how a child uses the space its container gives it: ShrinkCenter keeps the label its own
+        // height and centres it, instead of stretching it to the row's full height.
         name.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         row.AddChild(name);
         return row;

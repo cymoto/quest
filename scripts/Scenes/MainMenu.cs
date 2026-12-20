@@ -182,6 +182,8 @@ public partial class MainMenu : Control
     {
         if (_commandLineUsed) return;
         _commandLineUsed = true;
+        // OS.GetCmdlineArgs is every argument the game was started with. Steam starts the game with
+        // "+connect_lobby <id>" when a friend accepts an invite, and those come before any "--".
         ulong steamLobby = SteamLobbyFlow.LobbyFromCommandLine(OS.GetCmdlineArgs());
         if (steamLobby != 0) { JoinSteamLobby(steamLobby); return; }
         // OS.GetCmdlineUserArgs returns the arguments after "--" on the command line.
