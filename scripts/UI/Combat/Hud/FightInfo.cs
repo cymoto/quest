@@ -68,7 +68,7 @@ public partial class FightInfo : Control
         var boss = snapshot.Enemies.FirstOrDefault(e => e.IsBoss && e.Hp > 0);
         _bossBar.Visible = _bossHp.Visible = boss != null;
         if (boss == null) return;
-        _bossBar.Share = boss.Hp / boss.MaxHp;
+        _bossBar.Fill = boss.Hp / boss.MaxHp;
         _bossHp.Text = HudText.Hp(boss.Hp, boss.MaxHp);
     }
 

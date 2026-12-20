@@ -27,7 +27,7 @@ public partial class LabelledMeter : Control
 
     public void Show(double share, string text)
     {
-        Bar.Share = share;
+        Bar.Fill = share;
         _text.Text = text;
     }
 

@@ -15,10 +15,12 @@ public enum RunStop { Story, Fight, Shop, End }
 /// <summary>
 /// The current run, shared between machines (PLAN.md section 12). Every machine builds the same run from the
 /// host's seed and applies the same results in the same order (votes, story outcomes, fight results, players
-/// leaving), all sent by the host. Clients never resolve a vote or a fight on their own: they only ask.
+/// leaving, shop purchases), all sent by the host. Clients never resolve a vote or a fight on their own: they only ask.
 /// In solo the same calls run on this machine alone.
+/// This file starts and ends the run, opens each stop and applies fight results and leavers; the story votes are in
+/// RunSync.Story.cs and the weapon shop in RunSync.Shop.cs ("partial" lets one class span several files).
 /// </summary>
-public sealed class RunSync
+public sealed partial class RunSync
 {
     /// <summary>Who plays which class, and the vote timer, sent when the run starts.</summary>
     public sealed record RunStart(string Seed, List<RunPlayer> Players, int HostId, int VoteTimerSeconds);
@@ -40,16 +42,11 @@ public sealed class RunSync
         _hub = hub;
         _generator = new CampaignGenerator(library, rules, tuning);
         _hub.On<RunStart>(NetMessages.RunStarted, (_, start) => BeginRun(start));
-        _hub.OnRequest<int>(NetMessages.Vote, OnVoteRequest);
-        _hub.On<CastVote>(NetMessages.VoteCast, (_, vote) => OnVoteCast(vote));
-        _hub.On<Dictionary<int, int>>(NetMessages.StoryResolved, (_, votes) => OnStoryResolved(votes));
         _hub.On<object>(NetMessages.Advance, (_, _) => AdvanceAndOpen());
         _hub.On<FightResult>(NetMessages.FightFinished, (_, result) => OnFightFinished(result));
         _hub.On<int>(NetMessages.PlayerLeft, (_, id) => RemovePlayer(id));
-        _hub.OnRequest<string>(NetMessages.ShopBuy, OnBuyRequest);
-        _hub.On<Purchase>(NetMessages.ShopBought, (_, purchase) => OnBought(purchase));
-        _hub.OnRequest<object>(NetMessages.ShopDone, (from, _) => OnDoneRequest(from));
-        _hub.On<int>(NetMessages.ShopFinished, (_, id) => OnFinishedShopping(id));
+        ListenForVotes();
+        ListenForShopping();
     }
 
     public CampaignRun Run { get; private set; }
@@ -115,20 +112,6 @@ public sealed class RunSync
         else StopOpened?.Invoke(RunStop.Fight);
     }
 
-    private void OpenStory()
-    {
-        Votes = new VoteSession(Run.Data.Party.Select(m => m.PlayerId), Run.VisibleChoices().Count, _voteTimerSeconds);
-        StopOpened?.Invoke(RunStop.Story);
-    }
-
-    /// <summary>Host: the story result was read; everyone moves on.</summary>
-    public void FinishStoryNode()
-    {
-        if (!IsHost || Resolution == null || _stopFinished) return;
-        _stopFinished = true;
-        _hub.ToEveryone(NetMessages.Advance);
-    }
-
     /// <summary>Host: the Combat screen's result was read; everyone applies it and moves on.</summary>
     public void FinishFight(FightResult result)
     {
@@ -149,99 +132,6 @@ public sealed class RunSync
         if (Run?.Current?.IsFight != true) return;
         Run.ApplyFightResult(result);
         AdvanceAndOpen();
-    }
-
-    // ---- voting ----
-
-    /// <summary>This player's vote. It goes to the host, who shares it with everyone if it is allowed.</summary>
-    public void CastLocalVote(int choice) => _hub.ToHost(NetMessages.Vote, choice);
-
-    private void OnVoteRequest(int from, int choice)
-    {
-        if (Votes != null && Resolution == null && Votes.CanCast(from, choice))
-            _hub.ToEveryone(NetMessages.VoteCast, new CastVote(from, choice));
-    }
-
-    private void OnVoteCast(CastVote vote)
-    {
-        Votes?.Cast(vote.PlayerId, vote.Choice);
-        StoryChanged?.Invoke();
-        ResolveIfClosed();
-    }
-
-    /// <summary>Counts the vote timer down. Every machine shows it; only the host's closes the vote.</summary>
-    public void Tick(double dt)
-    {
-        if (Votes == null || Resolution != null) return;
-        Votes.Tick(dt);
-        ResolveIfClosed();
-    }
-
-    /// <summary>Host: once everyone voted (or the timer ran out), the final votes go to everyone.</summary>
-    private void ResolveIfClosed()
-    {
-        if (!IsHost || _resolveSent || Votes?.IsClosed != true) return;
-        _resolveSent = true;
-        _hub.ToEveryone(NetMessages.StoryResolved, new Dictionary<int, int>(Votes.Votes));
-    }
-
-    /// <summary>Everyone resolves the same votes the same way, so every machine gets the same outcome.</summary>
-    private void OnStoryResolved(Dictionary<int, int> votes)
-    {
-        if (Run?.Current?.IsStory != true || Resolution != null) return;
-        Resolution = Run.ResolveStory(votes);
-        StoryChanged?.Invoke();
-    }
-
-    // ---- the weapon shop ----
-
-    private void OpenShop()
-    {
-        Shop = new ShopVisit(Run.Data.Party.Select(m => m.PlayerId));
-        StopOpened?.Invoke(RunStop.Shop);
-    }
-
-    /// <summary>This player wants an item for their own hero. The host checks it and tells everyone.</summary>
-    public void Buy(string itemId) => _hub.ToHost(NetMessages.ShopBuy, itemId);
-
-    /// <summary>This player has finished shopping. Once everyone has, the host moves the run on.</summary>
-    public void LeaveShop() => _hub.ToHost(NetMessages.ShopDone);
-
-    /// <summary>Host: a purchase is shared only if the player is still shopping and the shop's rules allow it.</summary>
-    private void OnBuyRequest(int from, string itemId)
-    {
-        var member = Run?.Data.Member(from);
-        if (Shop == null || Shop.IsDone(from) || member == null) return;
-        if (Run.Shop.Offer(member, itemId).CanBuy) _hub.ToEveryone(NetMessages.ShopBought, new Purchase(from, itemId));
-    }
-
-    /// <summary>Every machine makes the same purchase in the same order, so gold and weapons match everywhere.</summary>
-    private void OnBought(Purchase purchase)
-    {
-        if (Shop == null) return;
-        Run.Buy(purchase.PlayerId, purchase.ItemId);
-        ShopChanged?.Invoke();
-    }
-
-    private void OnDoneRequest(int from)
-    {
-        if (Shop != null && !Shop.IsDone(from) && Run.Data.Member(from) != null)
-            _hub.ToEveryone(NetMessages.ShopFinished, from);
-    }
-
-    private void OnFinishedShopping(int playerId)
-    {
-        Shop?.MarkDone(playerId);
-        ShopChanged?.Invoke();
-        LeaveShopIfEveryoneIsDone();
-    }
-
-    /// <summary>Host: once every player is done, everyone moves on (once).</summary>
-    private void LeaveShopIfEveryoneIsDone()
-    {
-        if (!IsHost || Shop?.IsClosed != true || _stopFinished) return;
-        _stopFinished = true;
-        _hub.ToEveryone(NetMessages.Advance);
     }
 
     // ---- players leaving ----

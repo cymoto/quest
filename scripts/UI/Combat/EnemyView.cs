@@ -131,10 +131,10 @@ public partial class EnemyView : UnitView
     {
         float top = -34 * (float)state.DrawScale;
         _hpBar.Position = new Vector2(-BarWidth / 2 - 1, top - 1);
-        _hpBar.Share = state.Hp / state.MaxHp;
+        _hpBar.Fill = state.Hp / state.MaxHp;
         _shieldBar.Position = new Vector2(-BarWidth / 2 - 1, top - 5);
         _shieldBar.Visible = state.Shield > 0;
-        _shieldBar.Share = state.MaxShield > 0 ? state.Shield / state.MaxShield : 0;
+        _shieldBar.Fill = state.MaxShield > 0 ? state.Shield / state.MaxShield : 0;
         _bossName.Visible = state.IsBoss && !string.IsNullOrEmpty(state.Name);
         _bossName.Text = state.Name ?? "";
         _bossName.Position = new Vector2(_bossName.Position.X, top - 3 - Ui.Font.GetAscent(Ui.Small));

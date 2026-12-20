@@ -92,9 +92,9 @@ public partial class HeroView : UnitView
         _hpBar.Visible = up;
         _hpBar.ShowHp(state.Hp / state.MaxHp);
         _shieldBar.Visible = up && state.Shield > 0;
-        _shieldBar.Share = state.Shield / state.MaxHp;
+        _shieldBar.Fill = state.Shield / state.MaxHp;
         _busyBar.Visible = up && state.BusyProgress >= 0;
-        _busyBar.Share = state.BusyProgress;
+        _busyBar.Fill = state.BusyProgress;
     }
 
     /// <summary>

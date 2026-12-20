@@ -68,13 +68,13 @@ public partial class AbilitySlot : Control
         bool isReady = ready >= 1;
         _box.Texture = UiArt.Texture(isReady ? "box_panel_lit" : "box_panel");
         _recharge.Visible = !isReady;
-        _recharge.Share = ready;
+        _recharge.Fill = ready;
         Ui.SetColour(_key, isReady ? Ui.AccentBright : Ui.Dim);
         _name.Text = ClassInfo.AbilityName(hero.ClassKey, _slot, hero.Weapon);
         _state.Text = StateText(hero, ready);
         Ui.SetColour(_state, isReady ? Ui.Accent : Ui.Dim);
         _charge.Visible = _slot == 1 && hero.ChargeSeconds >= 0;
-        if (_charge.Visible) _charge.Share = hero.ChargeSeconds / hero.ChargeMax;
+        if (_charge.Visible) _charge.Fill = hero.ChargeSeconds / hero.ChargeMax;
     }
 
     private string StateText(HeroState hero, double ready)

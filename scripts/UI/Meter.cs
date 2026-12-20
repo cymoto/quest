@@ -4,7 +4,7 @@ namespace Quest.UI;
 
 /// <summary>
 /// A small bar (HP, shield, faith, charge) made of two pictures: a black frame (bar_back) and a white fill
-/// (bar_fill) that is tinted to the bar's colour. Set Share from 0 (empty) to 1 (full).
+/// (bar_fill) that is tinted to the bar's colour. Set Fill from 0 (empty) to 1 (full).
 ///
 /// It is a TextureProgressBar: Godot's progress bar that is drawn from textures. "Under" is drawn first, then
 /// "Progress" cut to how full the bar is. NinePatchStretch lets both stretch to any size while their 1-pixel
@@ -47,8 +47,11 @@ public partial class Meter : TextureProgressBar
         return meter;
     }
 
-    /// <summary>How full the bar is, 0 to 1.</summary>
-    public double Share
+    /// <summary>
+    /// How full the bar is, 0 to 1 (it sets the progress bar's Value). Named Fill because Godot's Range, which every
+    /// progress bar extends, already has a method called Share (it links two ranges together).
+    /// </summary>
+    public double Fill
     {
         get => Value;
         set => Value = Mathf.Clamp(value, 0, 1);
@@ -61,7 +64,7 @@ public partial class Meter : TextureProgressBar
     /// <summary>Shows an HP share, colouring the bar to match.</summary>
     public void ShowHp(double share)
     {
-        Share = share;
+        Fill = share;
         TintProgress = HpColour(share);
     }
 }
