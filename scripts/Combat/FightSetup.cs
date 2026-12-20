@@ -11,6 +11,8 @@ public sealed class HeroSetup
     public double Hp;
     public double MaxHp;
     public StatBlock Stats;
+    /// <summary>The weapon in hand and its upgrades, copied so the shop can't change a fight under way.</summary>
+    public Loadout Loadout;
     public bool PlayerControlled = true;
     /// <summary>Starting square, or null for the class's start square from tuning.json.</summary>
     public GridPos? Start;
@@ -18,6 +20,7 @@ public sealed class HeroSetup
     public static HeroSetup FromMember(PartyMember m) => new()
     {
         PlayerId = m.PlayerId, ClassKey = m.ClassKey, Hp = m.Hp, MaxHp = m.MaxHp, Stats = m.Stats.Clone(),
+        Loadout = m.Loadout.Clone(),
     };
 
     /// <summary>A fresh hero at full HP with the class's base stats (for debug fights).</summary>

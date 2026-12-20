@@ -10,7 +10,7 @@ using Quest.Story;
 namespace Quest.Net;
 
 /// <summary>Where the run is now, so the game knows which screen to open.</summary>
-public enum RunStop { Story, Fight, End }
+public enum RunStop { Story, Fight, Shop, End }
 
 /// <summary>
 /// The current run, shared between machines (PLAN.md section 12). Every machine builds the same run from the
@@ -24,6 +24,8 @@ public sealed class RunSync
     public sealed record RunStart(string Seed, List<RunPlayer> Players, int HostId, int VoteTimerSeconds);
     /// <summary>A player's story vote, sent to the host: who voted, and for which choice (0 is A).</summary>
     public sealed record CastVote(int PlayerId, int Choice);
+    /// <summary>A purchase the host accepted: which player bought which shop item.</summary>
+    public sealed record Purchase(int PlayerId, string ItemId);
 
     private readonly NetHub _hub;
     private readonly CampaignGenerator _generator;
@@ -44,6 +46,10 @@ public sealed class RunSync
         _hub.On<object>(NetMessages.Advance, (_, _) => AdvanceAndOpen());
         _hub.On<FightResult>(NetMessages.FightFinished, (_, result) => OnFightFinished(result));
         _hub.On<int>(NetMessages.PlayerLeft, (_, id) => RemovePlayer(id));
+        _hub.OnRequest<string>(NetMessages.ShopBuy, OnBuyRequest);
+        _hub.On<Purchase>(NetMessages.ShopBought, (_, purchase) => OnBought(purchase));
+        _hub.OnRequest<object>(NetMessages.ShopDone, (from, _) => OnDoneRequest(from));
+        _hub.On<int>(NetMessages.ShopFinished, (_, id) => OnFinishedShopping(id));
     }
 
     public CampaignRun Run { get; private set; }
@@ -51,7 +57,11 @@ public sealed class RunSync
     public VoteSession Votes { get; private set; }
     /// <summary>The outcome of the current story stop once its vote has closed, else null.</summary>
     public StoryResolution Resolution { get; private set; }
+    /// <summary>Who is still shopping at the current shop stop, or null.</summary>
+    public ShopVisit Shop { get; private set; }
     public bool IsHost => _hub.IsHost;
+    /// <summary>This machine's player id.</summary>
+    public int MyId => _hub.MyId;
 
     /// <summary>A new stop is open: the story, a fight or the end of the run.</summary>
     public event Action<RunStop> StopOpened;
@@ -59,6 +69,8 @@ public sealed class RunSync
     public event Action StoryChanged;
     /// <summary>A player left mid-run (the Combat screen removes their hero).</summary>
     public event Action<int> PlayerRemoved;
+    /// <summary>Someone bought something or finished shopping, so the Shop screen can redraw.</summary>
+    public event Action ShopChanged;
 
     // ---- starting and ending ----
 
@@ -85,6 +97,7 @@ public sealed class RunSync
         Run = null;
         Votes = null;
         Resolution = null;
+        Shop = null;
     }
 
     // ---- moving through the run ----
@@ -95,8 +108,10 @@ public sealed class RunSync
         _resolveSent = false;
         Votes = null;
         Resolution = null;
+        Shop = null;
         if (Run.IsOver) StopOpened?.Invoke(RunStop.End);
         else if (Run.Current.IsStory) OpenStory();
+        else if (Run.Current.IsShop) OpenShop();
         else StopOpened?.Invoke(RunStop.Fight);
     }
 
@@ -178,6 +193,57 @@ public sealed class RunSync
         StoryChanged?.Invoke();
     }
 
+    // ---- the weapon shop ----
+
+    private void OpenShop()
+    {
+        Shop = new ShopVisit(Run.Data.Party.Select(m => m.PlayerId));
+        StopOpened?.Invoke(RunStop.Shop);
+    }
+
+    /// <summary>This player wants an item for their own hero. The host checks it and tells everyone.</summary>
+    public void Buy(string itemId) => _hub.ToHost(NetMessages.ShopBuy, itemId);
+
+    /// <summary>This player has finished shopping. Once everyone has, the host moves the run on.</summary>
+    public void LeaveShop() => _hub.ToHost(NetMessages.ShopDone);
+
+    /// <summary>Host: a purchase is shared only if the player is still shopping and the shop's rules allow it.</summary>
+    private void OnBuyRequest(int from, string itemId)
+    {
+        var member = Run?.Data.Member(from);
+        if (Shop == null || Shop.IsDone(from) || member == null) return;
+        if (Run.Shop.Offer(member, itemId).CanBuy) _hub.ToEveryone(NetMessages.ShopBought, new Purchase(from, itemId));
+    }
+
+    /// <summary>Every machine makes the same purchase in the same order, so gold and weapons match everywhere.</summary>
+    private void OnBought(Purchase purchase)
+    {
+        if (Shop == null) return;
+        Run.Buy(purchase.PlayerId, purchase.ItemId);
+        ShopChanged?.Invoke();
+    }
+
+    private void OnDoneRequest(int from)
+    {
+        if (Shop != null && !Shop.IsDone(from) && Run.Data.Member(from) != null)
+            _hub.ToEveryone(NetMessages.ShopFinished, from);
+    }
+
+    private void OnFinishedShopping(int playerId)
+    {
+        Shop?.MarkDone(playerId);
+        ShopChanged?.Invoke();
+        LeaveShopIfEveryoneIsDone();
+    }
+
+    /// <summary>Host: once every player is done, everyone moves on (once).</summary>
+    private void LeaveShopIfEveryoneIsDone()
+    {
+        if (!IsHost || Shop?.IsClosed != true || _stopFinished) return;
+        _stopFinished = true;
+        _hub.ToEveryone(NetMessages.Advance);
+    }
+
     // ---- players leaving ----
 
     /// <summary>Host: a player's connection ended mid-run; their hero leaves the run on every machine.</summary>
@@ -191,8 +257,11 @@ public sealed class RunSync
         if (Run == null) return;
         Run.RemovePlayer(playerId);
         Votes?.RemovePlayer(playerId);
+        Shop?.RemovePlayer(playerId);
         PlayerRemoved?.Invoke(playerId);
         StoryChanged?.Invoke();
+        ShopChanged?.Invoke();
         ResolveIfClosed();
+        LeaveShopIfEveryoneIsDone();
     }
 }

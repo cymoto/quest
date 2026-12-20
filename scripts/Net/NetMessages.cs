@@ -19,6 +19,10 @@ public static class NetMessages
     public const string Advance = "advance";           // → all: on to the next stop
     public const string FightFinished = "fight_finished"; // → all: the fight's result; on to the next stop
     public const string PlayerLeft = "player_left";    // → all: a player left; their hero leaves the run
+    public const string ShopBuy = "shop_buy";          // → host: buy this item for my hero
+    public const string ShopBought = "shop_bought";    // → all: a purchase the host accepted; everyone makes it
+    public const string ShopDone = "shop_done";        // → host: I've finished shopping
+    public const string ShopFinished = "shop_finished"; // → all: that player has finished shopping
 
     // combat
     public const string Command = "cmd";               // → host: a combat command

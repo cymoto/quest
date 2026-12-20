@@ -194,8 +194,9 @@ public class CampaignTests
     public void A_run_follows_the_campaign_shape_with_ten_different_events()
     {
         var run = Generate("shape", "paladin", "cleric", "elf", "pirate");
-        Assert.Equal(13, run.Nodes.Count);
-        Assert.Equal(new[] { 3, 7, 12 }, run.Nodes.Where(n => n.IsFight).Select(n => n.Index));
+        Assert.Equal(15, run.Nodes.Count);
+        Assert.Equal(new[] { 3, 8, 14 }, run.Nodes.Where(n => n.IsFight).Select(n => n.Index));
+        Assert.Equal(new[] { 4, 9 }, run.Nodes.Where(n => n.IsShop).Select(n => n.Index));
         var events = run.Nodes.Where(n => n.IsStory).Select(n => n.Event.Id).ToList();
         Assert.Equal(10, events.Distinct().Count());
         Assert.False(string.IsNullOrEmpty(run.Data.Villain));

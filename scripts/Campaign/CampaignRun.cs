@@ -10,7 +10,7 @@ namespace Quest.Campaign;
 public enum RunOutcome { Ongoing, Won, Lost }
 
 /// <summary>
-/// A run in progress: the 13 nodes, where the party is, the vote log and fight totals.
+/// A run in progress: the stops (campaign.shape), where the party is, the vote log and fight totals.
 /// Story results and fight results come in here; the run moves itself on.
 /// </summary>
 public sealed class CampaignRun
@@ -24,6 +24,7 @@ public sealed class CampaignRun
         Nodes = nodes;
         _resolver = resolver;
         _tuning = tuning;
+        Shop = new WeaponShop(tuning);
     }
 
     public RunData Data { get; }
@@ -32,6 +33,8 @@ public sealed class CampaignRun
     public RunOutcome Outcome { get; private set; } = RunOutcome.Ongoing;
     public List<VoteLogEntry> VoteLog { get; } = new();
     public List<FightResult> Fights { get; } = new();
+    /// <summary>The weapon shop's rules, for the shop stops.</summary>
+    public WeaponShop Shop { get; }
 
     public CampaignNode Current => Position < Nodes.Count ? Nodes[Position] : null;
     public bool IsOver => Outcome != RunOutcome.Ongoing;
@@ -80,13 +83,14 @@ public sealed class CampaignRun
         return !villain.Contains('.') && _tuning.Has(path) ? _tuning.Str(path) : CampaignNode.BossKind;
     }
 
-    /// <summary>Carries HP forward, gets downed heroes up, clears next-fight changes. A loss ends the run.</summary>
+    /// <summary>Carries HP forward, gets downed heroes up, pays out gold, clears next-fight changes. A loss ends the run.</summary>
     public void ApplyFightResult(FightResult result)
     {
         Fights.Add(result);
         foreach (var hero in result.Heroes) Data.Member(hero.PlayerId)?.SetHpAfterFight(hero.IsDown ? 0 : hero.Hp);
         if (!result.Won) { Outcome = RunOutcome.Lost; return; }
         GetDownedHeroesUp();
+        PayGold(Current.Kind);
         Data.NextFight.Clear();
         if (Current.IsBoss) Outcome = RunOutcome.Won;
     }
@@ -95,6 +99,23 @@ public sealed class CampaignRun
     {
         double getUpHp = _tuning.Num("campaign.downedGetUpHp");
         foreach (var member in Data.Party.Where(m => m.Hp <= 0)) member.SetHpAfterFight(getUpHp);
+    }
+
+    /// <summary>Every hero gets the fight's gold (shop.goldPerFight), to spend at the next weapon shop.</summary>
+    private void PayGold(string fightKind)
+    {
+        string path = $"shop.goldPerFight.{fightKind}";
+        int gold = _tuning.Has(path) ? _tuning.Int(path) : 0;
+        foreach (var member in Data.Party) member.AddGold(gold);
+    }
+
+    // ---- shop nodes ----
+
+    /// <summary>A player's purchase at the shop. False when it isn't allowed (wrong class, too little gold).</summary>
+    public bool Buy(int playerId, string itemId)
+    {
+        var member = Data.Member(playerId);
+        return Current?.IsShop == true && member != null && Shop.Buy(member, itemId);
     }
 
     /// <summary>Moves to the next node (after the result screen or the fight).</summary>

@@ -57,7 +57,17 @@
     "start": [
       2,
       3
-    ]
+    ],
+    "lance": {
+      "_note": "His starting weapon (the user calls it the sword): the lance and shield. Shop upgrade lance_parry adds parryDmgPerLevel to parryDmg per level. Guess.",
+      "parryDmgPerLevel": 10
+    },
+    "hammer": {
+      "_note": "Shop weapon in place of the lance and shield: a slow overhead swing on the square in front. Parries still block but never hit back. He can't move or act while it comes down. Guesses.",
+      "dmg": 45,
+      "cd": 2.2,
+      "hitDelay": 0.4
+    }
   },
   "cleric": {
     "STR": 3,
@@ -129,7 +139,19 @@
       4,
       1
     ],
-    "fireTicksPerSecond": 4
+    "fireTicksPerSecond": 4,
+    "cannon": {
+      "_note": "His starting cannon. A ball flies `range` squares ahead and then drops; shop upgrade cannon_range adds rangePerLevel per level. Guess (it used to fly to the edge).",
+      "range": 6,
+      "rangePerLevel": 2
+    },
+    "grapeshot": {
+      "_note": "Shop cannon: hits every enemy in a block `depth` squares deep and `rows` rows tall right in front of him (his row first, then the row below, or above at the bottom edge). Still needs loading. Shop upgrade grapeshot_dmg adds dmgPerLevel per level. Guesses.",
+      "dmg": 22,
+      "dmgPerLevel": 8,
+      "depth": 2,
+      "rows": 2
+    }
   },
   "enemies": {
     "skeleton": {
@@ -547,10 +569,12 @@
       "story",
       "story",
       "fight1",
+      "shop",
       "story",
       "story",
       "story",
       "fight2",
+      "shop",
       "story",
       "story",
       "story",
@@ -564,6 +588,95 @@
       "Lady Marrow": "boss_lich",
       "Mother Ossuary": "boss_lich",
       "the Grave Admiral": "boss_admiral"
+    }
+  },
+  "shop": {
+    "_note": "The weapon shop (shop stops in campaign.shape). Every hero gets goldPerFight for each fight the party wins. Weapons: buy once, then swap for free. Upgrades: prices lists the cost of each level, so its length is the top level. Guesses.",
+    "goldPerFight": {
+      "fight1": 100,
+      "fight2": 150,
+      "boss": 0
+    },
+    "startWeapons": {
+      "paladin": "lance",
+      "pirate": "cannon"
+    },
+    "items": {
+      "lance": {
+        "class": "paladin",
+        "kind": "weapon",
+        "weapon": "lance",
+        "prices": [
+          0
+        ],
+        "name": "Lance and shield",
+        "text": "Parries hit back. Fast jabs."
+      },
+      "lance_parry": {
+        "class": "paladin",
+        "kind": "upgrade",
+        "weapon": "lance",
+        "prices": [
+          60,
+          90,
+          120
+        ],
+        "name": "Sharper parry",
+        "text": "Parries hit back harder."
+      },
+      "hammer": {
+        "class": "paladin",
+        "kind": "weapon",
+        "weapon": "hammer",
+        "prices": [
+          100
+        ],
+        "name": "War hammer",
+        "text": "A slow, huge overhead smash. Parries block but don't hit back."
+      },
+      "cannon": {
+        "class": "pirate",
+        "kind": "weapon",
+        "weapon": "cannon",
+        "prices": [
+          0
+        ],
+        "name": "Long cannon",
+        "text": "One heavy ball down the row."
+      },
+      "cannon_range": {
+        "class": "pirate",
+        "kind": "upgrade",
+        "weapon": "cannon",
+        "prices": [
+          60,
+          90
+        ],
+        "name": "Longer barrel",
+        "text": "The ball flies further."
+      },
+      "grapeshot": {
+        "class": "pirate",
+        "kind": "weapon",
+        "weapon": "grapeshot",
+        "prices": [
+          100
+        ],
+        "name": "Grape shot cannon",
+        "text": "Short range, but blasts every enemy in the block in front."
+      },
+      "grapeshot_dmg": {
+        "class": "pirate",
+        "kind": "upgrade",
+        "weapon": "grapeshot",
+        "prices": [
+          60,
+          90,
+          120
+        ],
+        "name": "Heavier shot",
+        "text": "Grape shot hits harder."
+      }
     }
   }
 }

@@ -144,6 +144,94 @@ public abstract class RunSyncTests
         Assert.All(kit.Everyone, m => Assert.Equal(RunStop.Fight, m.Stops.Last()));
     }
 
+    /// <summary>The host's fight screen reports a win with everyone standing.</summary>
+    private static void WinFight(CoopTestKit kit)
+    {
+        var party = kit.Host.Run.Run.Data.Party;
+        kit.Host.Run.FinishFight(new FightResult { Won = true, Heroes = party.Select(m => new HeroResult(m.PlayerId, m.ClassKey, m.Hp, false, 0, 0, 0, 0)).ToList() });
+        kit.Flush();
+    }
+
+    /// <summary>An Elf host with a Paladin (Client) and a Pirate (Clients[1]), standing in the first weapon shop.</summary>
+    private CoopTestKit AtTheShop()
+    {
+        var kit = new CoopTestKit(NewNetwork(), HeroClasses.Elf, HeroClasses.Paladin, HeroClasses.Pirate);
+        kit.StartRun();
+        GoToFight(kit);
+        WinFight(kit);
+        return kit;
+    }
+
+    private static PartyMember Hero(CoopTestKit.Machine machine, int playerId) => machine.Run.Run.Data.Member(playerId);
+
+    [Fact]
+    public void After_the_first_fight_every_machine_opens_the_shop()
+    {
+        var kit = AtTheShop();
+        Assert.All(kit.Everyone, m => Assert.Equal(RunStop.Shop, m.Stops.Last()));
+        Assert.All(kit.Everyone, m => Assert.True(m.Run.Run.Current.IsShop));
+        Assert.All(kit.Everyone, m => Assert.All(m.Run.Run.Data.Party, p => Assert.True(p.Gold > 0)));
+    }
+
+    [Fact]
+    public void A_purchase_the_host_accepts_is_made_on_every_machine()
+    {
+        var kit = AtTheShop();
+        int paladin = kit.Client.Id;
+        int goldBefore = Hero(kit.Host, paladin).Gold;
+        kit.Client.Run.Buy("hammer");
+        Assert.Equal(Weapons.Lance, Hero(kit.Client, paladin).Loadout.Weapon); // nothing until the host says so
+        kit.Flush();
+        foreach (var machine in kit.Everyone)
+        {
+            Assert.Equal(Weapons.Hammer, Hero(machine, paladin).Loadout.Weapon);
+            Assert.True(Hero(machine, paladin).Gold < goldBefore);
+        }
+    }
+
+    [Fact]
+    public void A_player_can_only_buy_their_own_classes_items()
+    {
+        var kit = AtTheShop();
+        int pirate = kit.Clients[1].Id;
+        kit.Clients[1].Run.Buy("hammer");
+        kit.Flush();
+        Assert.All(kit.Everyone, m => Assert.Equal(Weapons.Cannon, Hero(m, pirate).Loadout.Weapon));
+        Assert.All(kit.Everyone, m => Assert.Equal(Weapons.Lance, Hero(m, kit.Client.Id).Loadout.Weapon));
+    }
+
+    [Fact]
+    public void The_run_moves_on_once_every_player_is_done_shopping()
+    {
+        var kit = AtTheShop();
+        int shopAt = kit.Host.Run.Run.Position;
+        kit.Host.Run.LeaveShop();
+        kit.Client.Run.LeaveShop();
+        kit.Flush();
+        Assert.All(kit.Everyone, m => Assert.Equal(shopAt, m.Run.Run.Position));
+        Assert.All(kit.Everyone, m => Assert.True(m.Run.Shop.IsDone(kit.Client.Id)));
+        kit.Client.Run.Buy("hammer"); // done means done
+        kit.Clients[1].Run.LeaveShop();
+        kit.Flush();
+        Assert.All(kit.Everyone, m => Assert.Equal(shopAt + 1, m.Run.Run.Position));
+        Assert.All(kit.Everyone, m => Assert.Equal(RunStop.Story, m.Stops.Last()));
+        Assert.All(kit.Everyone, m => Assert.Equal(Weapons.Lance, Hero(m, kit.Client.Id).Loadout.Weapon));
+    }
+
+    [Fact]
+    public void A_player_who_leaves_at_the_shop_isnt_waited_for()
+    {
+        var kit = AtTheShop();
+        int shopAt = kit.Host.Run.Run.Position;
+        var leaver = kit.Clients[1];
+        kit.Host.Run.LeaveShop();
+        kit.Client.Run.LeaveShop();
+        kit.Flush();
+        leaver.Lobby.End("closed the game");
+        kit.Flush();
+        Assert.All(kit.Everyone.Where(m => m != leaver), m => Assert.Equal(shopAt + 1, m.Run.Run.Position));
+    }
+
     [Fact]
     public void A_player_who_leaves_mid_story_loses_their_hero_and_nobody_waits_for_their_vote()
     {
