@@ -6,8 +6,8 @@ using Quest.Core;
 namespace Quest.UI.Story;
 
 /// <summary>
-/// The run map across the top of the story screen: the road through all 13 stops, with a sun or moon on each
-/// story stop already reached (its time of day), crossed swords for fights, a skull for the boss, and the
+/// The run map across the top of the story and shop screens: the road through every stop, with a sun or moon on each
+/// story stop already reached (its time of day), crossed swords for fights, a coin bag for shops, a skull for the boss, and the
 /// party's leader (your hero's face) on the current stop. When the party moves on, the face walks along the
 /// road from the stop it left. (The "nodes" are steps of the campaign, not Godot nodes.)
 /// The icons and the face are small pictures (TextureRects) placed on the stops; only the road itself, a
@@ -89,6 +89,7 @@ public partial class RunMap : Control
     private static (string picture, Color tint) Icon(CampaignNode node, bool visited)
     {
         if (node.IsBoss) return ("map_skull", visited ? Ui.Dim : Ui.Bad);
+        if (node.IsShop) return ("map_shop", visited ? Ui.Dim : Colors.White);
         if (node.IsFight) return ("map_swords", visited ? Ui.Dim : Ui.Text);
         if (visited) return (node.Event.Scenery.IsNight ? "map_moon" : "map_sun", Colors.White);
         return ("map_unknown", Ui.Text);

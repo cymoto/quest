@@ -48,6 +48,13 @@ public static class ClassInfo
         },
     };
 
+    /// <summary>Shop weapons that replace the basic attack, with its HUD line (the name before the colon).</summary>
+    private static readonly Dictionary<string, string> WeaponBasics = new()
+    {
+        [Weapons.Hammer] = "Hammer: a slow, huge overhead smash",
+        [Weapons.Grapeshot] = "Grape shot: blasts the block in front",
+    };
+
     /// <summary>The parry line, with the number of arrows from tuning.json (paladin.parryArrows).</summary>
     private static string ParryLine() => $"Parry: enter {Tuning.Data.Int("paladin.parryArrows")} arrows to block a hit";
 
@@ -56,6 +63,10 @@ public static class ClassInfo
     /// <summary>The short name of an ability (slot 0 basic, 1 skill, 2 ult): the text before the colon.</summary>
     public static string AbilityName(string classKey, int slot) =>
         Abilities.TryGetValue(classKey, out var lines) && slot < lines.Length ? lines[slot].Split(':')[0] : "";
+
+    /// <summary>The same, for a hero holding a shop weapon that changes their basic attack (the hammer, grape shot).</summary>
+    public static string AbilityName(string classKey, int slot, string weapon) =>
+        slot == 0 && WeaponBasics.TryGetValue(weapon ?? "", out var line) ? line.Split(':')[0] : AbilityName(classKey, slot);
 
     /// <summary>A tint per class for small markers such as vote portraits.</summary>
     public static Color Colour(string classKey) => classKey switch

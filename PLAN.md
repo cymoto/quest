@@ -10,7 +10,7 @@ This plan contains no game code. It describes what to build, how to lay it out, 
 
 ## 1. The game in one paragraph
 
-One to four players team up online through Steam. Each picks a different hero: Paladin, Cleric, Elf or Pirate. A run is a randomly generated campaign of 13 stops: 3 story events, a fight, 3 story events, a fight, 4 story events, then a boss. At each story event everyone votes on what to do at the same time; the winning choice happens, and losing choices that got votes can still have their own effects, such as stat boosts for the players who voted that way. Fights are real-time on a grid 6 rows tall and 10 columns wide, against waves of skeletons, shielded spearmen, archers, troll giants, ice wizards and necromancers. Each hero has STR, DEF, AGI and FAI stats, plus a basic attack, a skill and an ult on cooldowns. The Paladin parries with arrow-key prompts, and the Cleric's healing ult needs an arrow sequence too. Nothing carries over between runs.
+One to four players team up online through Steam. Each picks a different hero: Paladin, Cleric, Elf or Pirate. A run is a randomly generated campaign of 15 stops: 3 story events, a fight, a weapon shop, 3 story events, a fight, a weapon shop, 4 story events, then a boss. At each story event everyone votes on what to do at the same time; the winning choice happens, and losing choices that got votes can still have their own effects, such as stat boosts for the players who voted that way. Fights are real-time on a grid 6 rows tall and 10 columns wide, against waves of skeletons, shielded spearmen, archers, troll giants, ice wizards and necromancers. Each hero has STR, DEF, AGI and FAI stats, plus a basic attack, a skill and an ult on cooldowns. The Paladin parries with arrow-key prompts, and the Cleric's healing ult needs an arrow sequence too. Nothing carries over between runs.
 
 ## 2. Design pillars
 
@@ -42,7 +42,7 @@ Suggested folders for code and scenes (create them in milestone 1):
 - **scripts/** – grouped as Core (run state, seeded random, tuning loader), Data (JSON loading and checking), Story (events, effects, conditions, voting), Campaign (generator), Combat (simulation, heroes, abilities, enemy types, waves, prompts), Net (session layer, messages), UI.
 - **tests/** – rules tests.
 
-Suggested autoloads: **Tuning** (loads data/tuning.json once), **GameSession** (players, classes, who is host), **RunState** (seed, the 13 nodes, position, party HP and stats, pending next-fight changes), **NetSession** (section 12).
+Suggested autoloads: **Tuning** (loads data/tuning.json once), **GameSession** (players, classes, who is host), **RunState** (seed, the run's stops, position, party HP and stats, pending next-fight changes), **NetSession** (section 12).
 
 Keep the combat simulation free of nodes and drawing, as the combat demo did: one plain C# class that holds the grid, heroes, enemies, shots and timed zones and advances by a time step, sending out events (hero moved, enemy hit, shield broke, parry prompt started, and so on). Scenes only draw what the simulation reports and send it inputs. This makes the rules testable and lets the host run them for everyone.
 
@@ -331,12 +331,23 @@ A drowned ghost captain with a tricorn hat, a cutlass and an anchor on a chain (
 
 ## 8. Campaign
 
-- The run shape is in tuning.json: story, story, story, fight1, story, story, story, fight2, story, story, story, story, boss.
+- The run shape is in tuning.json: story, story, story, fight1, shop, story, story, story, fight2, shop, story, story, story, story, boss.
 - The host picks a seed string and shares it. Every random roll in a run (which events appear, `chance` conditions, `random` targets, tie coin flips) comes from one generator seeded with it, so every machine builds the same run.
 - Each run picks a place, a villain (the boss) and a quest line from the lists in events.json, then 10 different events from the pool, each placed in a location by tags and weights (9.4).
 - Events whose `requires` the party can't meet are left out of the pool. Choices whose `requires` isn't met are hidden.
 - Within a run, HP and stat changes carry forward. Nothing carries over between runs.
 - Add a debug option to start a run from a typed seed.
+
+### 8.1 The weapon shop (added 2026-12-20)
+
+Asked by the designer: "after every boss battle add a store where players can buy or upgrade weapons". The only boss is the run's last stop, so (**guess**) a shop stop follows fight 1 and fight 2 instead. Every number and name is in `shop`, `paladin.lance`, `paladin.hammer`, `pirate.cannon` and `pirate.grapeshot` in tuning.json.
+
+- **Gold (guess):** every hero gets `shop.goldPerFight` for each fight the party wins (100 for fight 1, 150 for fight 2). Gold carries forward through the run.
+- **Weapons** are bought once and then swapped back and forth for free. **Upgrades** have one price per level (their `prices` list), need their weapon owned, and stay with that weapon when the hero swaps.
+- **Paladin (asked by the designer):** he can swap his lance and shield (the designer calls it the sword) for a **war hammer**. The hammer's basic attack is a big, slow overhead swing: 45 damage to every enemy in the square in front, landing 0.4 s after he starts, 2.2 s cooldown, and he can't move or act while it comes down (**guesses**). With the hammer a passed parry still blocks the hit but doesn't hit back: no damage to a melee attacker, and a parried shot just drops. **Sharper parry** upgrades the lance: +10 parry damage per level, 3 levels (**guess**). Skills and ult are unchanged; with the hammer he points it forward for the holy lance.
+- **Pirate (asked by the designer):** he can convert his long cannon to a **grape shot cannon**: shorter range, but every shot hits every enemy in a block 2 squares deep and 2 rows tall right in front of him (his row and the one below, or above on the bottom row; the designer said "4 block square", read as 2 by 2, **guess**), 22 damage. It still needs loading. **Heavier shot** adds 8 damage per level, 3 levels. **Longer barrel** upgrades the long cannon's range: the ball now drops after 6 squares (it used to fly to the edge), +2 per level, 2 levels (**guesses**).
+- The Cleric and the Elf have nothing to buy yet.
+- **Co-op:** each player shops for their own hero. A purchase goes to the host, who checks it and tells everyone; every machine then makes the same purchase. The run moves on when every player has pressed Done (a player who leaves isn't waited for).
 
 ## 9. Story mode
 
@@ -360,7 +371,7 @@ A drowned ghost captain with a tricorn hat, a cutlass and an anchor on a chain (
 
 ### 9.3 Story screen layout (as built in the demo)
 
-- A progress track across the top: the 13 nodes, with the current one highlighted.
+- A progress track across the top: every stop of the run, with the current one highlighted.
 - A scene strip with the party walking a side-scrolling road, a background per event mood (day, dusk, night, forest, crypt), and a small crown on the host's hero.
 - The event's scene picture above the text (added 2026-12-12): `image` names a 96 by 54 PNG in assets/story/scenes/, shown scaled up in whole steps with Nearest filtering; an event with no picture, or an unknown name, shows the text with no gap.
 - The story text and up to 4 lettered choices, with each player's vote shown on the choice.
@@ -384,7 +395,7 @@ The designer decided against bots. Nobody plays a class that no player picked: a
 
 ## 11. Screens and flow
 
-Boot → Main Menu (Play solo, Host game, Join, Settings, Quit) → Lobby → Class Select → campaign loop (Story or Combat for each node) → Run End (victory or defeat, the vote log, per-hero totals) → back to the Lobby with the same group.
+Boot → Main Menu (Play solo, Host game, Join, Settings, Quit) → Lobby → Class Select → campaign loop (Story, Combat or Shop for each node) → Run End (victory or defeat, the vote log, per-hero totals) → back to the Lobby with the same group.
 
 - **Lobby:** player list with Steam names, the host's options (vote timer, seed field for debugging), Start for the host only.
 - **Class Select:** four class cards with the idle sprite, stats and three abilities. A class someone picked is greyed out with their name. Players can change until they lock. The host starts when everyone has locked.
@@ -589,3 +600,11 @@ Items marked confirmed or decided are settled. The rest are still guesses to con
 50. **Run tags (guess):** feeding the hungry wolves gives `wolf_friends`, recruiting the honest deserter (not its spy twin) gives `skeleton_scout`. Nothing on screen says a tag was earned.
 51. **Slip through the cover (guess):** succeeds with chance 0.2 + 0.08 × the best AGI among its voters (an elf with 8 AGI has 84%); success gives a head start, failure an ambush.
 52. **Running out (guess):** if a party could meet fewer events than a run has stops, used events come back and a warning is logged, as before.
+53. **Shop stops (guess, 2026-12-20):** the designer asked for a shop after every boss battle; the run has one boss, at its end, so the shop follows fight 1 and fight 2 (`campaign.shape`). Move it by editing the shape.
+54. **Gold (guess):** 100 gold per hero for winning fight 1, 150 for fight 2, nothing for the boss (the run ends); losing pays nothing.
+55. **Prices (guess):** war hammer and grape shot cannon 100 each; sharper parry and heavier shot 60, 90 and 120 for their three levels; longer barrel 60 and 90. Swapping back to a weapon already owned is free.
+56. **War hammer (guess):** 45 damage on the square in front, lands 0.4 s after the press, 2.2 s cooldown, holds him in place while it comes down; going down mid-swing cancels it. Parries with it block without hitting back.
+57. **Sharper parry (guess):** +10 parry damage per level, also for parried shots flying back.
+58. **Grape shot (guess):** "4 block square" read as 2 squares deep by 2 rows tall, starting at his row and going down (up on the bottom row); 22 damage to every enemy in it, +8 per heavier shot level; still loaded and reloaded like the cannon.
+59. **Cannon range (guess):** the long cannon's ball now drops after 6 squares instead of flying to the edge, so the range upgrade means something; +2 squares per longer barrel level, 2 levels (10 squares covers the grid).
+60. **Shop in co-op (guess):** players shop at the same time, each for their own hero; Done can't be taken back, and the run moves on when everyone is done. There's no timer.

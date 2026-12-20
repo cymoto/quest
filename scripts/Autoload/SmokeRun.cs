@@ -9,7 +9,8 @@ namespace Quest.Autoload;
 /// <summary>
 /// Debug autoload that plays a whole run by itself, to check every screen connects. It does nothing unless
 /// Godot is started with one of these after "--":
-///   --smoke-run              solo: menu, class pick, every story event (votes A), every fight (won with F7), Run End
+///   --smoke-run              solo: menu, class pick, every story event (votes A), every fight (won with F7),
+///                            every shop (buys what it can), Run End
 ///   --smoke-host N           host a game, wait for N players in all, then play the run as host
 ///   --smoke-join             join 127.0.0.1 and play along (votes B, answers nothing in fights)
 ///   --smoke-quit-in-fight    with --smoke-join: close the game in the first fight (tests a player leaving)
@@ -73,6 +74,7 @@ public partial class SmokeRun : Node
             case ClassSelectScreen: PickAndStart(); break;
             case StoryScreen: Vote(); break;
             case CombatScreen: Fight(); break;
+            case ShopScreen: Shop(); break;
             case RunEndScreen: AtRunEnd(); break;
         }
     }
@@ -114,6 +116,17 @@ public partial class SmokeRun : Node
         PressKey(_actions++ % 2 == 0 ? Key.F7 : Key.Enter);
     }
 
+    /// <summary>Buys whatever the local hero can afford, one item a step (to exercise the shop), then leaves.</summary>
+    private void Shop()
+    {
+        var me = State.Run.Data.Member(Session.LocalPlayerId);
+        if (State.Shop == null || me == null || State.Shop.IsDone(me.PlayerId)) return;
+        var shop = State.Run.Shop;
+        var item = shop.ItemsFor(me.ClassKey).FirstOrDefault(i => shop.Offer(me, i.Id) is { CanBuy: true, Price: > 0 });
+        if (item != null) State.Buy(item.Id);
+        else State.LeaveShop();
+    }
+
     /// <summary>Clients report right away; the host waits a moment so clients reach Run End before it closes.</summary>
     private void AtRunEnd()
     {
@@ -125,10 +138,11 @@ public partial class SmokeRun : Node
         if (_atEnd >= HostLingerSeconds) Finish(summary);
     }
 
-    /// <summary>Each hero's HP and stats, so the logs of different machines can be compared.</summary>
+    /// <summary>Each hero's HP, stats, gold and weapon, so the logs of different machines can be compared.</summary>
     private static string Digest(RunData data) =>
         string.Join(" ", data.Party.Select(m => $"{m.ClassKey}:{m.Hp:0}/{m.MaxHp:0}:" +
-                                                string.Join(".", StatBlock.Names.Select(n => m.Stats[n]))));
+                                                string.Join(".", StatBlock.Names.Select(n => m.Stats[n])) +
+                                                $":{m.Gold}g:{m.Loadout.Weapon}"));
 
     /// <summary>
     /// Sends a key press as if the player pressed it. A key event (not an InputEventAction) is needed so a

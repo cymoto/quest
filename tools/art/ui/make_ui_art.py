@@ -195,6 +195,7 @@ MAP_ICONS = {
     'map_unknown': (['.......', '..xxx..', '.x...x.', '.x...x.', '.x...x.', '..xxx..', '.......'], rgba(WHITE)),
     'map_swords': (['x.....x', '.x...x.', '..x.x..', '...x...', '..x.x..', 'xxx.xxx', 'xx...xx'], rgba(WHITE)),
     'map_skull': (['.xxxxx.', 'xxxxxxx', 'x..x..x', 'xxxxxxx', '.xxxxx.', '.x.x.x.', '.......'], rgba(WHITE)),
+    'map_shop': (['..x.x..', '...x...', '.xxxxx.', 'xxxxxxx', 'xxx.xxx', 'xxxxxxx', '.xxxxx.'], (247, 214, 89, 255)),
 }
 
 

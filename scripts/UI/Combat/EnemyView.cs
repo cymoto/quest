@@ -46,14 +46,6 @@ public partial class EnemyView : UnitView
     public Vector2 Anchor(string name) =>
         Sheet == null ? Position : Position + Sheet.AnchorFromFeet(name, Sprite.FlipH) * Sprite.Scale;
 
-    /// <summary>The first of these animations the sheet has (sheets name the same idea differently), or the first name.</summary>
-    public string FirstAnimation(params string[] names)
-    {
-        foreach (var name in names)
-            if (Sheet != null && Sheet.HasAnimation(name)) return name;
-        return names[0];
-    }
-
     public static EnemyView Create(EnemyState state)
     {
         var view = new EnemyView();

@@ -64,6 +64,14 @@ public abstract partial class UnitView : Node2D
         _hit?.Play(direction, share);
     }
 
+    /// <summary>The first of these animations the sheet has (sheets name the same idea differently), or the first name.</summary>
+    public string FirstAnimation(params string[] names)
+    {
+        foreach (var name in names)
+            if (Sheet != null && Sheet.HasAnimation(name)) return name;
+        return names[0];
+    }
+
     /// <summary>Plays an animation once, then goes back to resting. Does nothing if the sheet lacks it.</summary>
     public void PlayOnce(string anim)
     {

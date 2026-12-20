@@ -137,7 +137,10 @@ public partial class Gallery : Node2D
         for (int i = 0; i < 4; i++) AddEffect(EffectSprites.ChainLink, new Vector2(x + 150 + i * 4, y - 6));
         AddEffect(Frame(EffectSprites.FrostBeamSheet, EffectSprites.FrostBeamFrames, 0), new Vector2(x + 195, y));
         AddChild(new Sprite2D { Texture = Frame(EffectSprites.TideSheet, EffectSprites.TideFrames, 0), Position = new Vector2(x + 235, y), Scale = Vector2.One * 0.2f });
-        AddLabel("warning, explosion, rubble, anchor and chain, frost beam, tide (shrunk)", new Vector2(x, y + 20), Ui.Small, Ui.Dim);
+        AddChild(new Sprite2D { Texture = Frame(EffectSprites.HammerImpactSheet, EffectSprites.HammerImpactFrames, 1), Position = new Vector2(x + 290, y) });
+        AddChild(new Sprite2D { Texture = Frame(EffectSprites.GrapeshotSheet, EffectSprites.GrapeshotFrames, 1), Position = new Vector2(x + 350, y), Scale = Vector2.One * 0.5f });
+        AddLabel("warning, explosion, rubble, anchor and chain, frost beam, tide (shrunk), hammer impact, grape shot (shrunk)",
+                 new Vector2(x, y + 20), Ui.Small, Ui.Dim);
     }
 
     /// <summary>

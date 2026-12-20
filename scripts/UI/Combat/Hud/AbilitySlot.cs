@@ -70,7 +70,7 @@ public partial class AbilitySlot : Control
         _recharge.Visible = !isReady;
         _recharge.Share = ready;
         Ui.SetColour(_key, isReady ? Ui.AccentBright : Ui.Dim);
-        _name.Text = ClassInfo.AbilityName(hero.ClassKey, _slot);
+        _name.Text = ClassInfo.AbilityName(hero.ClassKey, _slot, hero.Weapon);
         _state.Text = StateText(hero, ready);
         Ui.SetColour(_state, isReady ? Ui.Accent : Ui.Dim);
         _charge.Visible = _slot == 1 && hero.ChargeSeconds >= 0;

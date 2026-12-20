@@ -37,9 +37,13 @@ public partial class RunState : Node
     public VoteSession Votes => Sync.Votes;
     /// <summary>The outcome of the current story stop once its vote has closed, else null.</summary>
     public StoryResolution Resolution => Sync.Resolution;
+    /// <summary>Who is still shopping at the current shop stop, or null.</summary>
+    public ShopVisit Shop => Sync.Shop;
 
     /// <summary>Raised when a vote arrives or the story resolves, so the Story screen can redraw.</summary>
     public event Action StoryChanged;
+    /// <summary>Raised when someone buys something or finishes shopping, so the Shop screen can redraw.</summary>
+    public event Action ShopChanged;
     /// <summary>Raised with a player's id when they leave mid-run (the Combat screen removes their hero).</summary>
     public event Action<int> PlayerRemoved;
 
@@ -54,6 +58,7 @@ public partial class RunState : Node
         Sync.StopOpened += OpenStop;
         Sync.StoryChanged += () => StoryChanged?.Invoke();
         Sync.PlayerRemoved += id => PlayerRemoved?.Invoke(id);
+        Sync.ShopChanged += () => ShopChanged?.Invoke();
         CoopWiring.Connect(GameSession.Instance.Sync, Sync);
     }
 
@@ -123,6 +128,7 @@ public partial class RunState : Node
         {
             case RunStop.Story: ChangeScene(Screens.Story); break;
             case RunStop.Fight: OpenFight(); break;
+            case RunStop.Shop: ChangeScene(Screens.Shop); break;
             default: ChangeScene(Screens.RunEnd); break;
         }
     }
@@ -145,6 +151,14 @@ public partial class RunState : Node
 
     /// <summary>This player's vote. It goes to the host, who shares it with everyone.</summary>
     public void CastLocalVote(int choice) => Sync.CastLocalVote(choice);
+
+    // ---- the weapon shop ----
+
+    /// <summary>This player buys an item for their hero. It goes to the host, who checks it and tells everyone.</summary>
+    public void Buy(string itemId) => Sync.Buy(itemId);
+
+    /// <summary>This player has finished shopping; the run moves on once everyone has.</summary>
+    public void LeaveShop() => Sync.LeaveShop();
 
     // _Process runs every frame: here it counts the vote timer down by delta (seconds since the last frame).
     public override void _Process(double delta) => Sync.Tick(delta);

@@ -1,0 +1,69 @@
+{
+  "name": "pirate_grapeshot_sheet",
+  "files": {
+    "1x": "pirate_grapeshot_sheet_1x.png",
+    "3x": "pirate_grapeshot_sheet_3x.png"
+  },
+  "layout": "one horizontal row of frames, left to right, no padding, transparent background",
+  "frame_width": 40,
+  "frame_height": 30,
+  "frame_count": 2,
+  "coordinates": "All x/y values are in 1x pixels from the top-left of a frame. Multiply by 3 for the 3x sheet.",
+  "facing": "right",
+  "kind": "heroe",
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle"
+    },
+    {
+      "index": 1,
+      "name": "fire"
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "loop": true
+    },
+    "attack": {
+      "frames": [
+        1,
+        0
+      ],
+      "ms_per_frame": [
+        200,
+        300
+      ],
+      "loop": false,
+      "note": "ball leaves 0.05 s in"
+    }
+  },
+  "feet_anchor": {
+    "x": 20,
+    "y": 29,
+    "note": "bottom-centre of the frame, at the feet line; set the sprite origin here and put it on the grid cell floor"
+  },
+  "palette": {
+    "C": "#454b5e",
+    "D": "#565e70",
+    "G": "#e0b13a",
+    "K": "#1b1b24",
+    "R": "#c23b3b",
+    "U": "#e0a47c",
+    "c": "#272b38",
+    "q": "#4e331f",
+    "u": "#a8674a"
+  },
+  "anchors": {
+    "muzzle": {
+      "frame": "fire",
+      "x": 30,
+      "y": 22.5,
+      "note": "bell mouth in the fire pose; the spray starts here"
+    }
+  },
+  "notes": "The Pirate with the shop grape shot cannon: short barrel, wide bell mouth. Drawn by tools/art/shop_weapons/make_shop_weapons.py."
+}

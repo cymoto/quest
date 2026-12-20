@@ -151,3 +151,23 @@ than this script, so play-test before changing numbers.
   in any order. A library with no pieces.json skips those checks and puts events "anywhere".
 - Guesses are PLAN.md section 17, items 46 to 52 (weights, kinds, location fits, run tags, the AGI roll).
 - There is no save file yet; the seed lives on `RunData.Seed` and is what clients are sent.
+
+## Weapon shop (2026-12-20, PLAN.md 8.1)
+
+- Shop stops are ordinary campaign nodes (`shop` in `campaign.shape`); `CampaignNode.IsFight` now means "not story
+  and not shop". `RunProgress` and the run map skip shops when looking for the next fight.
+- Rules: `WeaponShop` (offers and purchases), `ShopItem` (one entry of `shop.items`), `ShopVisit` (who is done),
+  `Loadout` on `PartyMember` (weapon in hand, owned weapons, upgrade levels), `Weapons` (the item ids the kits use).
+  A fight copies the loadout into `HeroSetup`, so buying can't change a fight under way.
+- Co-op: `shop_buy` and `shop_done` go to the host; `shop_bought` and `shop_finished` go to everyone. The host checks
+  the offer before sharing a purchase, and every machine applies the same purchases in the same order, so gold and
+  weapons match without sending them. When everyone is done the host sends the usual `advance`.
+- Combat: `HammerSwing` (the hammer's delayed hit), `ParryQueue` now takes its counter damage (0 with the hammer),
+  `Projectile.LastCol` (the cannon's range), `GrapeshotBlock` (the squares grape shot covers, shared with the screen).
+  New events `HammerLanded` and `GrapeShot`; `HeroState.Weapon` picks the sprite sheet (`HeroSheets`).
+- Art: `tools/art/shop_weapons/make_shop_weapons.py` draws `paladin_hammer_sheet`, `pirate_grapeshot_sheet`, and the
+  `hammer_impact` and `grapeshot` effects. The run map's shop icon is `map_shop` in `tools/art/ui/make_ui_art.py`.
+- Not checked in Godot here (no Godot binary in the cloud session): the shop screen layout, the new sprites in a
+  fight, and the two effects need a look with F5.
+- Guesses are PLAN.md section 17, items 53 to 60.
+

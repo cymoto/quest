@@ -14,6 +14,7 @@ public static class Screens
     public const string ClassSelect = "res://scenes/ClassSelect.tscn";
     public const string Story = "res://scenes/Story.tscn";
     public const string Combat = "res://scenes/Combat.tscn";
+    public const string Shop = "res://scenes/Shop.tscn";
     public const string RunEnd = "res://scenes/RunEnd.tscn";
     public const string Settings = "res://scenes/Settings.tscn";
 }

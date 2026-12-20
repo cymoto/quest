@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Quest.Combat.Units;
 using Quest.Core;
@@ -57,25 +56,10 @@ public sealed class PirateKit : HeroKit
     private void FireGrapeshot()
     {
         double damage = Num("grapeshot.dmg") + Hero.Loadout.Level(Weapons.GrapeshotDamage) * Num("grapeshot.dmgPerLevel");
-        foreach (var square in GrapeshotBlock())
+        var block = GrapeshotBlock.Squares(Hero.Pos, Hero.Facing, (int)Num("grapeshot.depth"), (int)Num("grapeshot.rows"), Sim.Grid);
+        foreach (var square in block)
             foreach (var enemy in Sim.Grid.EnemiesAt(square).ToList()) Sim.DamageEnemy(enemy, damage, Hero);
         Sim.Emit(new CombatEvent(CombatEventKind.GrapeShot, Hero.Id, Amount: Hero.Facing, Pos: Hero.Pos));
-    }
-
-    /// <summary>
-    /// The squares grape shot covers: `depth` columns ahead of him, `rows` rows tall. The block starts at his row
-    /// and grows downward, and moves up when it would hang off the bottom of the grid.
-    /// </summary>
-    public IEnumerable<GridPos> GrapeshotBlock()
-    {
-        int rows = (int)Num("grapeshot.rows");
-        int top = Math.Clamp(Hero.Pos.Row, 0, Math.Max(0, Sim.Grid.Rows - rows));
-        for (int row = top; row < top + rows; row++)
-            for (int step = 1; step <= (int)Num("grapeshot.depth"); step++)
-            {
-                var square = new GridPos(row, Hero.Pos.Col + Hero.Facing * step);
-                if (Sim.Grid.Contains(square)) yield return square;
-            }
     }
 
     /// <summary>Takes reloadTime divided by his AGI rate. Fails if he's already loaded.</summary>

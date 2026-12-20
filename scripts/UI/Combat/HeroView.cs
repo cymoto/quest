@@ -31,7 +31,7 @@ public partial class HeroView : UnitView
     public static HeroView Create(HeroState state)
     {
         var view = new HeroView();
-        view.UseSheet(state.ClassKey);
+        view.UseSheet(HeroSheets.For(state.ClassKey, state.Weapon));
         view.AddMarks();
         view.Sync(state);
         view.SnapToTarget();

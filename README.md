@@ -3,8 +3,8 @@
 A co-op grid adventure for one to four players, made in Godot 4 with C#.
 
 Each player picks a different hero: **Paladin**, **Cleric**, **Elf** or **Pirate**. Together you travel through a
-randomly generated campaign of 13 stops: story events where everyone votes on what to do, two fights, and a
-boss. Nothing carries over between runs.
+randomly generated campaign of 15 stops: story events where everyone votes on what to do, two fights each
+followed by a weapon shop, and a boss. Nothing carries over between runs.
 
 ## The game
 
@@ -22,6 +22,14 @@ Every hero has four stats: **STR** (damage), **DEF** (damage taken), **AGI** (fa
 
 The Paladin **parries**: when an attack is about to hit him, eight arrows appear above his head. Enter them
 before the timer runs out and he takes no damage and hits back.
+
+### The weapon shop
+
+After fight 1 and fight 2 the party stops at a weapon shop. Every hero earns gold for each fight won. The Paladin
+can swap his lance and shield for a war hammer (a slow, huge overhead smash; parries still block but no longer
+hit back) or upgrade the lance's parry damage. The Pirate can convert his cannon to a grape shot cannon (it blasts
+every enemy in the 2 by 2 block in front of him) and upgrade its damage, or give his long cannon a longer range.
+Weapons are bought once and swapped for free after that. The Cleric and the Elf have nothing to buy yet.
 
 ### Combat
 
@@ -186,13 +194,13 @@ Rules (pure C#):
 
 | Folder | What's in it |
 |---|---|
-| `scripts/Core` | `LobbyState` (players and class picks), `TuningData` (reads tuning.json by path, e.g. `Num("paladin.basicDmg")`), `SeededRandom`, `StatRules` (the four stat formulas), `PartyMember` (a hero across a run), `RunData`, `NextFightChanges` |
+| `scripts/Core` | `LobbyState` (players and class picks), `TuningData` (reads tuning.json by path, e.g. `Num("paladin.basicDmg")`), `SeededRandom`, `StatRules` (the four stat formulas), `PartyMember` (a hero across a run, with gold and a `Loadout`: weapon in hand, owned weapons, upgrade levels), `Weapons` (shop item ids), `RunData`, `NextFightChanges` |
 | `scripts/Data` | `EventLoader`, `EventParser` and `PieceParser`: read story JSON (events and pieces.json), `LibraryChecks` checks tags and locations once every file is in; bad ones are skipped with a clear message |
-| `scripts/Campaign` | `CampaignGenerator` (builds a run's 13 stops from a seed), `EventPicker` and `WeightedPicker` (pick each story stop's event and location by tags and weights), `CampaignRun` (where the party is, story votes, fight results, the vote log) |
+| `scripts/Campaign` | `CampaignGenerator` (builds a run's stops from a seed), `EventPicker` and `WeightedPicker` (pick each story stop's event and location by tags and weights), `CampaignRun` (where the party is, story votes, fight results and gold, purchases, the vote log), `WeaponShop`, `ShopItem` and `ShopVisit` (the shop's prices and rules, and who is still shopping) |
 | `scripts/Story` | `VoteSession` and `VoteCounter` (collecting and counting votes, tie-breaks), `EventResolver` (applies the winning and outvoted outcomes), the story event model, `EventComposer` (puts an event in a location: fills `{spot}`, `{path}` and `{cover}`, adds shared choices) and three registries of small handlers: `Effects/` (stat, heal, spawn, if...), `Conditions/` (votes, share, chance...), `Targets/` (voters, weakest, a class...) |
 | `scripts/Combat/Net` | `HostedCombatSession` and `RemoteCombatSession` (the host's and a client's side of a shared fight), `CombatWire` (JSON for snapshots, events, commands) |
-| `scripts/Net` | Online co-op rules (plain C#, unit tested): `INetTransport` (the swappable pipe) with `LoopbackNetwork` for tests, `PlayerNames` (lobby names), `NetHub` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetPacket`, `NetMessages`, `LobbySync` (joining, refusals, picks, leaving), `RunSync` (the shared run: seed, votes, outcomes, fight results, leavers), `CombatLink` (puts a fight on the network), `CoopWiring` (the co-op rules between lobby and run) |
-| `scripts/Combat` | `CombatSim`, the whole fight as data, advanced by `Step(dt)`. `Units/` (heroes, enemies), `Heroes/` (one kit per class with its abilities), `Enemies/` (the enemy registry and shared moves), `Waves/` (fight plans and the wave director), `Prompts/` (arrow prompts) |
+| `scripts/Net` | Online co-op rules (plain C#, unit tested): `INetTransport` (the swappable pipe) with `LoopbackNetwork` for tests, `PlayerNames` (lobby names), `NetHub` (requests go `ToHost`, results go `ToEveryone`; offline both are delivered locally, so solo and co-op share one path), `NetPacket`, `NetMessages`, `LobbySync` (joining, refusals, picks, leaving), `RunSync` (the shared run: seed, votes, outcomes, fight results, shop purchases, leavers), `CombatLink` (puts a fight on the network), `CoopWiring` (the co-op rules between lobby and run) |
+| `scripts/Combat` | `CombatSim`, the whole fight as data, advanced by `Step(dt)`. `Units/` (heroes, enemies), `Heroes/` (one kit per class with its abilities, plus `HammerSwing`, `ParryQueue` and `GrapeshotBlock`), `Enemies/` (the enemy registry and shared moves), `Waves/` (fight plans and the wave director), `Prompts/` (arrow prompts) |
 
 Godot code:
 
@@ -201,7 +209,7 @@ Godot code:
 | `scripts/Net/Steam` | Steam play as plain C#, tested on a fake Steam: `SteamTransport` (an `INetTransport` over Steam's peer-to-peer connections), `SteamLobbyFlow` (making and joining the friends-only Steam lobby that tells guests the host's Steam id), `SteamPeerIds`, and the `ISteamSockets` / `ISteamLobbies` interfaces |
 | `scripts/Platform` | The thin Steamworks.NET adapters behind those interfaces: `SteamworksSockets`, `SteamworksLobbies` (need Steam running, so they're checked by playing) |
 | `scripts/Autoload` | Nodes that live for the whole game: `SteamService` (starts Steam as the app in data/steam.json, runs its callbacks each frame, friends and invites; fails soft without Steam), `Settings` (input actions), `Look` (puts the shared theme on the root window), `Tuning` (loads tuning.json), `GameSession` (opens connections for `LobbySync` and changes screens), `RunState` (loads the story, owns `RunSync`, switches screens for each stop), `NetSession` (owns the `NetHub` and the `SteamLobbyFlow`, opens ENet connections and polls both each frame), `ENetTransport` (LAN / direct-IP packets), `SmokeRun` (the self-playing check), `Screenshot` (`--screenshot`) |
-| `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `RunEndScreen`, `Gallery` |
+| `scripts/Scenes` | One script per screen: `MainMenu` (Play solo, Quick fight), `LobbyScreen`, `ClassSelectScreen`, `StoryScreen`, `CombatScreen`, `ShopScreen`, `RunEndScreen`, `Gallery` |
 | `scripts/UI` | Sprite loading (`SpriteLibrary`, `SheetLoader`), UI helpers (`Ui` with the colour palette, `QuestTheme`, `UiArt` for the pictures in assets/ui, `Meter` and `LabelledMeter` bars, `PortraitBox`, `ClassInfo`, `ClassCard`, `HeroPortrait`), `Menu/` (the main menu's castle backdrop and drifting clouds), `Story/` (run map, scene strip, scene motion shader settings, choices, outcomes, party panel) and `Combat/` views: fight backdrop, grid, heroes, enemies, shots, prompts, `GroundMarks` (warning squares, rubble, the lich's crystal links), `Effects/` (explosions and the frost beam as `Flipbook`s, the `TideSweep`, `ScreenShake`), and the HUD (`CombatHud` plus its pieces in `Combat/Hud/`: a `PartyFrame` per hero, player panel, an `AbilitySlot` per ability, fight info, wave banner) |
 
 New to Godot? The Godot scripts are commented for programmers new to game development: start with
@@ -209,7 +217,7 @@ New to Godot? The Godot scripts are commented for programmers new to game develo
 `scripts/Scenes/CombatScreen.cs` (`_Process` and delta time) and `scripts/UI/Combat/FloatingText.cs` (tweens).
 
 How a run flows: `RunState` builds a `CampaignRun` from the lobby's picks and a seed, then opens the Story
-screen for story stops and the Combat screen for fights. Votes go to `CampaignRun.ResolveStory`; a finished
+screen for story stops, the Combat screen for fights and the Shop screen for shops. Votes go to `CampaignRun.ResolveStory`; a finished
 fight comes back through `FightLauncher` to `CampaignRun.ApplyFightResult`. After the last stop (or a lost
 fight) it opens Run End.
 
@@ -270,6 +278,8 @@ The Cleric was reworked to her charged holy arrow and faith heal. After the firs
 first enemy they reach, the spearman's reach is 1, melee enemies chase the nearest hero, story runs pick one
 event from each twin pair (49 events), and the UI has the black and teal theme with a fuller combat HUD.
 Story events now use tags with random picks (PLAN.md 9.4): locations, shared choices, villain-weighted picks and run tags.
+The weapon shop (PLAN.md 8.1) follows fight 1 and fight 2: the Paladin's war hammer and sharper parry, the Pirate's
+grape shot cannon, heavier shot and longer barrel. It is unit tested; the screen and the new art still need a look in Godot.
 
 **Online co-op:** the networking code for M7 (local network) is in with unit tests, on a swappable transport,
 and the smoke runs play whole runs over ENet with two and three windows; it still needs a four-window playtest by

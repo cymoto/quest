@@ -107,6 +107,20 @@ public static class EffectSprites
     public static Texture2D TideSheet => Load("tide_wave_1x.png");
     public const int TideFrames = 3;
 
+    // ---- the shop weapons (drawn by tools/art/shop_weapons/make_shop_weapons.py) ----
+
+    /// <summary>Where the war hammer lands: a flash, dust and cracks; four 40x32 frames, one grid square each.</summary>
+    public static Texture2D HammerImpactSheet => Load("hammer_impact_1x.png");
+    public const int HammerImpactFrames = 4;
+
+    /// <summary>
+    /// The grape shot spray: four 80x64 frames, drawn for a 2 by 2 block of squares in front of a Pirate facing right.
+    /// It fans out from its left edge, at muzzle height in the top row, over both rows.
+    /// </summary>
+    public static Texture2D GrapeshotSheet => Load("grapeshot_1x.png");
+    public const int GrapeshotFrames = 4;
+    public static readonly Vector2 GrapeshotFrameSize = new(80, 64);
+
     /// <summary>One frame of a sheet whose frames sit side by side.</summary>
     private static AtlasTexture Frame(string file, Vector2 size, int index, int count) => new()
     {
